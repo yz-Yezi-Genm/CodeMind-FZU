@@ -36,7 +36,7 @@ DOMAINS = {"competition": ["S1"], "innovation": ["S1"], "scholarship": ["S2"],
 EXPECTED_REVIEW_DECISIONS = {
     "competition": "approved_scoped", "scholarship": "approved_scoped",
     "college-scholarship": "approved_scoped", "xinghuo": "approved_scoped",
-    "recommendation": "deferred", "innovation": "approved_scoped",
+    "recommendation": "approved_scoped", "innovation": "approved_scoped",
     "retest": "approved_scoped", "qinghe": "not_migrated",
 }
 NOTES = {

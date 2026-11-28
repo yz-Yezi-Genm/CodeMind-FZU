@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "checked_on": "2026-11-25",
+  "checked_on": "2026-11-29",
   "source_ledger": "docs/assignment-03/beta/beta-human-review-ledger.md",
   "package_count": 8,
-  "human_approved_packages": 6,
+  "human_approved_packages": 7,
   "enabled_packages": 0,
   "retrieval_status": "blocked",
   "release_policy": "本登记仅镜像限定范围人工签核；human_approved=true不代表正式检索放行。所有候选包在另行授权、独立技术验收与正式放行前必须保持retrieval_status=blocked。",
@@ -60,16 +60,16 @@
       "scope_limitations": "仅作为2026年度历史规则参考，限于通知正文已核实的2026年条款；教师奖教金与学生奖学金严格隔离，学生问答不得引用教师资格、人数、金额或材料。不得用于当前或2027年度申请资格、开放状态、剩余名额或个人获奖承诺；不得推断学生项目团队独立奖项、学生专用申请表、参评年度统计口径或未载明的类别名额；2026推荐名单公示不等于捐赠方最终获奖审批。RAR中的教师表格不作为学生填写指导。"
     },
     "recommendation": {
-      "decision": "deferred",
+      "decision": "approved_scoped",
       "reviewer": "组长",
-      "reviewed_on": "2026-11-25",
-      "checked_on": "2026-11-23",
-      "check_method": "official snapshot/hash/structure comparison; AI review, not human signoff",
+      "reviewed_on": "2026-11-29",
+      "checked_on": "2026-11-29",
+      "check_method": "official source/snapshot, PDF page-4 layout review, and PR #57 scoring/Agent regression review; group-lead scoped human signoff 2026-11-29",
       "timeliness_verification_status": "expired",
-      "policy_status": "本批次截止/首批安排已过，仅历史参考；待最终审核",
-      "verification_note": "2027届本科推荐资格方案；2026-09-09 21:00截止，已过期。新下载4页PDF与Alpha原件同哈希，沿用第4页按行保留表头/个人集体列的版式对照。不得当作下一届现行方案；志愿服务30/60小时重叠边界仍待官方解释及人工签核。",
-      "scope_limitations": "2027届本科推荐资格方案；2026-09-09 21:00截止，已过期。新下载4页PDF与Alpha原件同哈希，沿用第4页按行保留表头/个人集体列的版式对照。不得当作下一届现行方案；志愿服务30/60小时重叠边界仍待官方解释及人工签核。",
-      "decision_reason": "组长已确认项目解释口径，但确定性计分实现、0/30/60/100及以上边界回归、多轮拒答与不误拦测试尚未完成，故整体签核暂缓。"
+      "policy_status": "expired（2027届本科生推免推荐资格方案；组长于2026-11-29限定范围人工审核通过，仅作2027届历史参考）",
+      "verification_note": "2027届本科推荐资格方案；2026-09-09 21:00截止，已过期。官方页面发布日期、原始HTML/PDF及4页PDF来源已核验，候选包20/20片段与来源单元及定位一致；第4页竞赛表8行、论文表4行及合并单元格版式问题已关闭。志愿服务计分采用组长确认的项目解释口径（0≤h<30计2分含0小时、30≤h<60计4分、h≥60计6分，不重复累加且不设100小时封顶；须明确为项目解释而非官方原文左闭右开区间）。PR #57（179e618）已通过志愿服务专项68 passed/32 subtests与Agent/HTTP回归395 passed/230 subtests；全量测试730 passed/2 failed/3 skipped，2个失败位于test_beta_reextraction.py并有合并前main基线复现记录。组长于2026-11-29完成限定范围人工签核；本次签核不等于正式检索放行，retrieval_status继续保持blocked。",
+      "scope_limitations": "仅限2027届本科生推免推荐资格历史参考（申请截止2026-09-09 21:00、综测材料截止2026-09-08 12:00均已过；低年级仅作升学准备参考），不得外推下一届或回答当前报名开放，不得保证个人推免结果。志愿服务原始分按组长确认的项目解释口径确定性计算（0≤h<30计2分含0小时、30≤h<60计4分、h≥60计6分，不重复累加且不设100小时封顶），回答时必须明确为项目解释，不得伪称为官方原文明确规定左闭右开区间；原始分档（PDF第4页）、百分制公式及0.3%权重（PDF第2页）须分别引用对应页证据。不得从旧年度方案补入省部级/校级竞赛行或知识产权表；国际组织实习条款缺失闭合书名号保持原文。retrieval_status继续blocked，暂不开放正式检索。",
+      "decision_reason": "组长已于2026-11-29完成限定范围人工审核签核：来源与PDF第4页版式核验关闭，志愿服务项目解释口径已确认，PR #57（179e618）已通过专项68 passed及Agent/HTTP回归395 passed复审；仅作2027届历史参考并保持retrieval_status=blocked，正式检索放行另行审批。"
     },
     "innovation": {
       "decision": "approved_scoped",
