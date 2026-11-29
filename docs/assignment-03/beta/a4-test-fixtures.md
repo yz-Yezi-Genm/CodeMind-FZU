@@ -83,7 +83,9 @@ contact@example.invalid
 | B2 | 3 个 R4 名录（2024 / 2025 / 2026） |
 | B3 | 2 个 R3（2024 甲老师 / 2026 乙老师，同一 EDA 实验室） |
 | B4 | 2 个 R3（2025 / 2026，同一实验室同一联系人丙老师） |
-| B5-① | 同 `record_code`、`version_no` 为 import-1 / import-2，内容一致 |
+| B5-①(p) | 同 record，两 version，仅**标点**差异（`。`→`！`） |
+| B5-①(t) | 同 record，两 version，仅**错别字**差异（`试`→`式`） |
+| B5-①(l) | 同 record，两 version，仅**排版**差异（名称内部多余空格） |
 | B5-② | 同年度 1×R4 + 1×R3，不同 `record_code`，均无批次标注 |
 | B6 | R4(2025, enabled) + R4(2026, review_only) |
 | B7 | 1 个 R4(2026) + 枚举桩（两种） |
@@ -95,6 +97,8 @@ contact@example.invalid
 | B13 | 同年度 2×R4（不同 record_code，version i1/i2），无批次 |
 | B14 | 同年度 2×R4 + 2×R3，4 个包、无批次，验证不得按包/版本拆批 |
 | B15 / B16 / B17 | 同年度 2×R3，第一批/第二批；B15/B16 联系人不同，B17 联系人相同 |
+| S4-08 | 1 个 R3（expired，deadline=2026-10-31），标题与正文含「青禾计划」——否则问句匹配不到资料 |
+| S4-08 阻塞态 | 同上但 `retrieval_status=blocked`（模拟真实资料未签核放行） |
 | S4-24 | 1 个 R3（expired，deadline=2026-10-31），无当前 R3 |
 
 ### 4.1 裁决补充用例（B18—B25、S4-23b）的数据
@@ -112,7 +116,7 @@ contact@example.invalid
 | B20-b | 1×R3，正文含 `联系人（E3）：\n甲老师、乙老师` |
 | B21-a | 2×R3（同 2026，第一批/第二批），**均 current**，deadline=2027-03-31，联系人甲/乙 |
 | B22 | 需可追溯 `temporal_notes["资料批次"]` 审批样本（**BLOCKED**） |
-| B23 | 同年度 R3 + R4 两类包（批次身份归一化，**BLOCKED**） |
+| B23 | 同年度 R3 + R4 **并存**，用于验证问名录只枚举 R4、问联系人只枚举 R3（批次身份归一化由 B5② 负责） |
 | B24-a | 1×R4，`applicability_raw={"适用届别": "2027届"}`，year=None |
 | B24-b | 同上，届别为无法换算的「某届」 |
 | B25-a | 1×R4 名录 24 条，`top_k=20` |
@@ -123,7 +127,9 @@ contact@example.invalid
 > 1. 批次名必须写进 `title` 或 `chunk.content`（`资料批次：第二批`）。`temporal_notes["资料批次"]`
 >    当前**不会**被 `public_lab_batch()` 读取（这正是 B22 的待实现项）。
 > 2. 首尾空白差异会被 `ContractModel(str_strip_whitespace=True)` 归一化，无法用来构造
->    「排版差异」；此类用例改用**标点差异**。
+>    首尾空白差异；**排版差异**用「名称内部多余空格」构造（`_lab_key` 归一化后名称相同）。
+> 3. 问句实体（如「青禾计划」）必须真实出现在资料标题或正文里，否则检索不命中——
+>    S4-08 早期误判为 BLOCKED 就是这个原因。
 
 ### 4.2 B22 批次字段技术约定（v1.5，尚未实现）
 

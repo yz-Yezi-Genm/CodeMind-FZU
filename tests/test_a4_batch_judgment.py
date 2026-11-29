@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import re
 import unittest
+from unittest.mock import patch
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
@@ -98,7 +99,8 @@ def roster(code, names, *, year, batch=None, version="v1", suffix="", **kw):
                     chunks=chunks, batch=batch, version=version, **kw)
 
 
-def r3_notice(code, lab, *, year, contact="甲老师", batch=None, status="historical", deadline=None):
+def r3_notice(code, lab, *, year, contact="甲老师", batch=None, status="historical",
+              deadline=None, **kw):
     """R3 招募通知包：实验室 + 联系人 + 接收人数。"""
     heading = f"## {year}年{batch}实验室招募通知\n\n" if batch else f"## {year}年实验室招募通知\n\n"
     content = (
@@ -106,7 +108,7 @@ def r3_notice(code, lab, *, year, contact="甲老师", batch=None, status="histo
         "联系电话或邮箱（F3）：\ncontact@example.invalid\n\n计划接收人数（G3）：\n8人"
     )
     pkg = _package(code, year=year, category=R3, title=f"{year}年学院实验室招募通知",
-                   chunks=[(1, content, "E3")], batch=batch, status=status)
+                   chunks=[(1, content, "E3")], batch=batch, status=status, **kw)
     if deadline:
         pkg.metadata.deadline_on = deadline
     return pkg
@@ -276,20 +278,48 @@ class A4BatchJudgmentTests(A4TestCase):
             self.assertIn(year, result.answer)
 
     @unittest.expectedFailure
-    async def test_b5a_same_record_only_typo_or_layout_diff_still_merges(self):
-        """B5-①（v1.5 新口径）：同 record_code 多版本仅错别字/标点/排版差异 → 归并。
+    async def test_b5a1_punctuation_diff_still_merges(self):
+        """B5-①(p)（v1.5 新口径）：同 record 多版本仅**标点**差异 → 归并。
 
         裁决 #2：只比较相关业务事实（名称/研究方向/联系人），不比较完整正文。
-        已知缺陷 D-A4-02：现实现按 (content, locator) 全文严格比较，空白差异即报
-        POLICY_VERSION_CONFLICT。修复后本测试应转为通过。
+        已知缺陷 D-A4-02：现实现按 (content, original_locator) 全文严格比较。
         """
-        p1 = roster("b5a", ["EDA实验室"], year=2026, version="import-1")
-        p2 = roster("b5a", ["EDA实验室"], year=2026, version="import-2")
-        # 仅标点差异（句号→感叹号）：相关业务事实完全一致
-        # 注：首尾空白差异会被 ContractModel(str_strip_whitespace) 归一化，故用标点构造差异
+        p1 = roster("b5a", ["EDA实验室"], year=2026, version="p1")
+        p2 = roster("b5a", ["EDA实验室"], year=2026, version="p2")
         self.assertIn("研究方向为合成测试内容。", p2.chunks[0].content)
         p2.chunks[0].content = p2.chunks[0].content.replace(
             "研究方向为合成测试内容。", "研究方向为合成测试内容！")
+        self.assertNotEqual(p1.chunks[0].content, p2.chunks[0].content)
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertIsNone(result.clarifying_question, msg="仅标点差异时不应追问批次")
+
+    @unittest.expectedFailure
+    async def test_b5a2_typo_diff_still_merges(self):
+        """B5-①(t)（v1.5 新口径）：同 record 多版本仅**错别字**差异 → 归并（同 D-A4-02）。"""
+        p1 = roster("b5a2", ["EDA实验室"], year=2026, version="t1")
+        p2 = roster("b5a2", ["EDA实验室"], year=2026, version="t2")
+        self.assertIn("研究方向为合成测试内容。", p2.chunks[0].content)
+        # 「试」→「式」：错别字，不改变业务事实
+        p2.chunks[0].content = p2.chunks[0].content.replace(
+            "研究方向为合成测试内容。", "研究方向为合成测式内容。")
+        self.assertNotEqual(p1.chunks[0].content, p2.chunks[0].content)
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertIsNone(result.clarifying_question, msg="仅错别字差异时不应追问批次")
+
+    @unittest.expectedFailure
+    async def test_b5a3_layout_diff_still_merges(self):
+        """B5-①(l)（v1.5 新口径）：同 record 多版本仅**排版**差异 → 归并（同 D-A4-02）。
+
+        排版差异用「实验室名称内部多余空格」构造：`_lab_key` 归一化后名称相同，
+        业务事实一致；首尾空白无法用来构造（`ContractModel` 会 strip）。
+        """
+        p1 = roster("b5a3", ["EDA实验室"], year=2026, version="l1")
+        p2 = roster("b5a3", ["EDA实验室"], year=2026, version="l2")
+        self.assertIn("实验室名称（B3）：\nEDA实验室", p2.chunks[0].content)
+        p2.chunks[0].content = p2.chunks[0].content.replace(
+            "实验室名称（B3）：\nEDA实验室", "实验室名称（B3）：\nEDA  实验室")
         self.assertNotEqual(p1.chunks[0].content, p2.chunks[0].content)
         result = await self.make([p1, p2], "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
@@ -567,6 +597,10 @@ class A4RulingSupplementTests(A4TestCase):
         result = await self.make([p1, p2], "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
         self.assertEqual([c.excerpt for c in result.citations], ["EDA实验室"])
+        # 修复后须保留真实来源定位：citation 的 original_locator 应可追溯到其中一个版本
+        self.assertEqual(len(result.citations), 1)
+        self.assertIn(result.citations[0].original_locator, {"Sheet1!A2:C2", "Sheet2!A99:C99"},
+                      msg="引用的 citation 必须保留真实 original_locator")
 
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
@@ -624,9 +658,41 @@ class A4RulingSupplementTests(A4TestCase):
     async def test_b22_batch_field_three_cases(self):
         """B22（裁决 #7）：批次字段 有效 / 不合格 / 原文冲突 三类。前置未满足，BLOCKED。"""
 
-    @unittest.skip("BLOCKED：B23 待业务层归一化单测（吴诗莹）；本文件只留位置")
-    async def test_b23_cross_category_batch_identity(self):
-        """B23（裁决 #8）：跨类别批次身份归一化。前置未满足，BLOCKED。"""
+    async def test_b23_actual_question_stays_category_isolated(self):
+        """B23（裁决 #8）：R3、R4 同时存在时，实际问句仍严格按类别隔离。
+
+        分工说明：
+        - **批次身份归一化**已由 B5② 覆盖（R3/R4 分别枚举 → 相同 `PublicLabBatch`），此处不重复；
+        - 本用例补 B23 尚缺的部分：问名录只枚举 R4、问联系人只枚举 R3，不跨类别取证据；
+        - 业务层归一化**单测**由吴诗莹补，不影响本用例对问句隔离的验收。
+        """
+        r4_pkg = roster("b23r4", ["EDA实验室"], year=2026)
+        r3_pkg = r3_notice("b23r3", "EDA实验室", year=2026, contact="甲老师")
+        _, wf = await self.make_with_workflow([r4_pkg, r3_pkg], "学院有哪些实验室？")
+
+        def categories_for(query):
+            async def run():
+                with patch.object(wf.retriever, "list_document_metadata",
+                                  wraps=wf.retriever.list_document_metadata) as spy:
+                    result = await wf.run(
+                        AgentRequest(request_id=uuid4(), conversation_id=uuid4(),
+                                     query=query, history=[]))
+                return result, [c.kwargs.get("category_name") for c in spy.call_args_list]
+            return run()
+
+        # 问名录 → 只应枚举 R4
+        directory, dir_cats = await categories_for("2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(directory)
+        self.assertIn(R4, dir_cats)
+        self.assertNotIn(R3, dir_cats, msg="问名录不得枚举 R3")
+        self.assertEqual([c.excerpt for c in directory.citations], ["EDA实验室"])
+
+        # 问联系人 → 只应枚举 R3
+        contact, con_cats = await categories_for("2026年EDA实验室联系人是谁？")
+        self.assertAnsweredHistorical(contact)
+        self.assertIn(R3, con_cats)
+        self.assertNotIn(R4, con_cats, msg="问联系人不得枚举 R4")
+        self.assertIn("甲老师", contact.answer)
 
     # ---- B24 适用届别换算（裁决 #9）----
 
@@ -644,12 +710,21 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertNotIn("以下为2027年历史名录", result.answer)
 
     async def test_b24b_unconvertible_cohort_is_treated_as_missing(self):
-        """B24-b：届别无法换算 → 按缺失处理，不参与批次归并。"""
+        """B24-b：届别无法换算 → 按缺失处理：不生成虚构批次年度、不使用不合格证据回答。
+
+        裁决 #9：无法换算按缺失；年度冲突拒绝参与批次归并。
+        """
         pkg = roster("b24b", ["EDA实验室"], year=None)
         pkg.metadata.applicability_raw = {"适用届别": "某届", "适用对象": "全体本科生"}
         result = await self.make([pkg], "学院有哪些实验室？")
-        # 年度缺失 → 不应凭空产生批次年
-        self.assertNotEqual(result.answer_mode, None)
+        # 1) 不得生成虚构批次年度（不得出现「20xx 年历史名录」一类表述）
+        self.assertNotRegex(result.answer or "", r"20\d{2}\s*年历史",
+                            msg="年度无法换算时不得凭空生成批次年")
+        self.assertNotIn("历史名录", result.answer or "")
+        # 2) 不得用不合格证据作答：既不能答成名录，也不能给出 citation
+        self.assertIn(result.status, ("needs_clarification", "insufficient_evidence"),
+                      msg=f"实际 {result.status}/{result.answer_mode}")
+        self.assertEqual(result.citations, [], msg="不得引用无法确定年度的证据")
 
     # ---- B25 名录统计句（裁决 #6）----
 
@@ -767,13 +842,36 @@ class A4S4RegressionTests(A4TestCase):
         self.assertEqual(result.citations, [], msg="不得引用已截止的历史通知")
         self.assertNotIn("8人", result.answer or "", msg="不得把历史名额当作当前招募")
 
-    async def test_s4_08_past_closure_can_answer_its_own_year(self):
-        """S4-08 对照：明确问「2026 年截止了吗」→ 可回答该年已截止（historical）。"""
-        expired = r3_notice("s408", "EDA创新实验室", year=2026, status="expired",
-                            deadline=date(2026, 10, 31))
-        result = await self.make([expired], "2026 年青禾计划报名截止了吗？")
-        self.assertEqual(result.status, "insufficient_evidence")
-        self.assertEqual(result.citations, [])
+    async def test_s4_08_past_closure_answers_its_own_year(self):
+        """S4-08：明确问「2026 年青禾计划报名截止了吗」→ answered/historical。
+
+        合成资料已人工签核且 enabled，按 A4 v1.5 应回答该年度已截止（2026-10-31）并给 citation。
+        注意：这是**合成资料**的正向验收；真实资料未签核的阻塞态由下一条用例单独覆盖。
+        """
+        pkg = r3_notice("s408", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            pkg.chunks[0].content
+            .replace("## 2026年实验室招募通知", "## 2026年青禾计划实验室招募通知")
+            .replace("计划接收人数（G3）：\n8人", "计划接收人数（G3）：\n8人\n\n本通知为青禾计划实验室招募。")
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026年10月31日", result.answer, msg="应说明该年度的截止日期")
+        self.assertIn("截止", result.answer)
+        self.assertEqual(len(result.citations), 1, msg="应给出该年度通知的 citation")
+
+    async def test_s4_08_blocked_when_source_not_released(self):
+        """S4-08 阻塞态（P1）：资料未开放检索（retrieval_status=blocked）→ 证据不足。
+
+        这一态表示「真实资料尚未签核放行」，不能用它反推 S4-08 通过，也不能当作失败。
+        """
+        pkg = r3_notice("s408b", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31), retrieval="blocked")
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
 
 
 if __name__ == "__main__":
