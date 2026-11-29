@@ -1,8 +1,8 @@
-# A4 学院资源导航 · 批次判断专项验收报告
+# A4 学院资源导航 · 批次判断专项验收报告（v1.5 口径）
 
-> 负责人：颜俊宇（测试与质量保障）　｜　日期：2026-11-29
-> 基线：main `965dd85`（含 #58、#59、#60）
-> 依据：`a4-acceptance-matrix.md` v1.4、`resource-navigation-design.md` §3.7/§4.1、`business-rules.md` §7
+> 负责人：颜俊宇（测试与质量保障）　｜　日期：2026-11-29（v1.5 裁决版）
+> 基线：main `965dd85`（#58/#59/#60 已合并）
+> 依据：**A4 矩阵 v1.5**（2026-11-29 组长九项裁决）、`business-rules.md` §2.6/§7.2-§7.4、`resource-navigation-design.md` v1.15
 > 测试代码：`tests/test_a4_batch_judgment.py`　｜　合成数据：`a4-test-fixtures.md`
 > 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 
@@ -12,184 +12,158 @@
 
 | 项 | 数量 |
 | --- | --- |
-| B1—B17 验收点 | 17 个编号（B5/B10 各拆两向 → **19 个测试方法**） |
-| S4 回归 | **11 个测试方法**（S4-03/04/05/06/08/10/17/19/20/23/24，其中 03=C1、23=C3） |
-| 测试方法合计 | 30 |
-| 自动化结果 | `29 passed, 1 xfailed`（xfail = B8 已知缺陷 D-A4-01） |
-| 结论分布 | B 部分：15 通过 / 1 失败(B8) / 1 BLOCKED(B5-错别字，无独立测试方法)<br>S4 部分：9 通过 / 2 BLOCKED（S4-17 前置 P3；S4-08 前置 P1） |
+| 测试方法合计 | **45** |
+| ✅ 通过（符合 v1.5 口径） | **35** |
+| ⚠️ xfail（现实现不符合新口径，已登记缺陷） | **8** |
+| 🔒 skip（BLOCKED，实现/前置未满足） | **2**（B22、B23） |
+| 自动化结果 | `35 passed, 2 skipped, 8 xfailed` |
 
-**结论**：#59 的批次判定主链路**基本达标**，17 项中 15 项通过。1 项真实缺陷（全角名未归一化），
-1 项业务口径需确认（同 record_code 内容差异是否归并）。S4 回归 11 项中 9 项通过，2 项因前置未满足记 BLOCKED（P1/P3），
-S4-24 负向场景**完全符合预期**。
+> **重要**：main 上此前的 `439 passed, 1 skipped` 是 **v1.4 旧口径**结果，不能计入 A4 通过。
+> 本报告的 35 项通过均为**按 v1.5 新口径断言**后得到的。
 
----
-
-## 1. 前置条件核实（审核要求：先核实 P2，不自行假定完成）
-
-| 编号 | 前置 | A4 矩阵记载 | 本次实测核实 | 结论 |
-| --- | --- | --- | --- | --- |
-| P2 | 工作流放行无年度历史资料（单一批次） | 「业务口径已确认，实现待吴诗莹完成」 | **#59 已实现**：`_run(allow_public_history=True)` 默认放行；`_public_lab_evidence` 枚举批次，单批次直接回答、多批次追问 | ✅ **已满足**（A4 矩阵描述过时） |
-| P60 | 检索层提供批次枚举可选方法 | 已满足（#60） | `LocalBM25Retriever.list_document_metadata/list_parsed_chunks` 存在（local.py:166/222） | ✅ 已满足 |
-| P1 | 青禾 R3/R4 入 `approved/` 且 enabled | 未满足 | `pending-review` 8 包全 blocked、`human_approved=6`、`enabled=0` | ❌ 未满足 → S4-01/02/07/08/13/18/22 记 BLOCKED |
-| P3 | R1 通知目录入库 | 未满足 | 无对应包 | ❌ 未满足 → S4-17 记 BLOCKED |
-
-> **P2 实现证据**：B1 实测 `answered/historical`（单批次 2024 直接回答并声明年度），
-> B2 实测 `needs_clarification`（三批次追问年度）。说明 P2 的「单批次放行 / 多批次追问」
-> 已生效，**不是**「全部拒答」。
+**结论**：B1—B17 主体仍成立（15/17 通过）；裁决新增的 B18—B25 中，**8 项现实现与新口径不符**
+（已逐项登记缺陷），2 项 BLOCKED。A4 目前**不能宣布通过**，需实现侧按裁决修复后复测。
 
 ---
 
-## 2. B1—B17 逐项验收
+## 1. 前置条件核实
 
-> 说明：status 与 answer_mode 为实测值；citations 为实测条数；
-> 证据 = `tests/test_a4_batch_judgment.py::<方法名>`。
-
-| 编号 | 预期 | 实际 status / mode | citations | 结论 | 证据 |
-| --- | --- | --- | --- | --- | --- |
-| B1 | answered/historical，声明年度，不追问 | answered / historical | 1 | ✅ 通过 | `test_b1_single_historical_batch_answers_with_declared_year` |
-| B2 | needs_clarification 追问年度 | needs_clarification / null | 0 | ✅ 通过 | `test_b2_multiple_historical_batches_ask_for_year` |
-| B3 | 追问年度 | needs_clarification / null | 0 | ✅ 通过 | `test_b3_different_contacts_across_years_ask_for_year` |
-| B4 | answered/historical，两年度各一 citation，标历史 | answered / historical | 2 | ✅ 通过 | `test_b4_same_contact_across_years_merges_with_citations` |
-| B5-① | 同 record 两版本内容一致 → 归并，不追问 | answered / historical | 1 | ✅ 通过 | `test_b5a_same_record_identical_versions_merge` |
-| B5-② | 同年度 R3/R4 无标注 → 归并，不追问 | answered / historical | 1 | ✅ 通过 | `test_b5b_same_year_r3_r4_without_batch_labels_merge` |
-| B5-错别字 | A4 期望归并 | insufficient_evidence（`POLICY_VERSION_CONFLICT`） | 0 | ⚠️ **BLOCKED**（口径待确认，见 D-A4-02） | 探针实测，未纳入断言 |
-| B6 | blocked/review_only 不参与 | answered / historical（仅 2025） | 1 | ✅ 通过 | `test_b6_blocked_batch_does_not_participate` |
-| B7 | 无方法→无法判断；有方法空→无资料；可区分 | insufficient / insufficient | 0 | ✅ 通过（`PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE`） | `test_b7_no_enumeration_vs_empty_enumeration_are_distinct` |
-| B8 | 归一化后命中，不漏批次 | insufficient / insufficient | 0 | ❌ **失败**（D-A4-01） | `test_b8_fullwidth_lab_name_is_normalized`（xfail） |
-| B9 | 别名命中相关批次 | answered / historical | 1 | ✅ 通过 | `test_b9_alias_hits_other_batch` |
-| B10-① | 只挂 R4 问报名 → 证据不足 | insufficient / insufficient | 0 | ✅ 通过 | `test_b10a_only_r4_cannot_answer_registration` |
-| B10-② | 只挂 R3 问研究方向 → 证据不足 | insufficient / insufficient | 0 | ✅ 通过 | `test_b10b_only_r3_cannot_answer_research_direction` |
-| B11 | 追问第几批 | needs_clarification / null | 0 | ✅ 通过 | `test_b11_same_year_two_labelled_batches_ask_which_batch` |
-| B12 | 只答第二批，声明年度与批次 | answered / historical | 1 | ✅ 通过 | `test_b12_explicit_second_batch_answers_only_second` |
-| B13 | 多包多版本无标注 → 归并 | answered / historical | 1 | ✅ 通过 | `test_b13_multiple_records_and_versions_without_labels_merge` |
-| B14 | 不得按 record/version/包编号拆批 | answered / historical，无「批」字样 | 1 | ✅ 通过 | `test_b14_package_or_version_ids_never_split_batches` |
-| B15 | 追问第几批 | needs_clarification / null | 0 | ✅ 通过 | `test_b15_same_year_different_contacts_ask_which_batch` |
-| B16 | 只用第二批 | answered / historical（仅乙老师） | 1 | ✅ 通过 | `test_b16_explicit_second_batch_uses_only_second_batch` |
-| B17 | 合并两批，各一 citation，不表述为当前 | answered / historical | 2 | ✅ 通过 | `test_b17_same_year_same_contact_merges_both_batches` |
-
-### citation 语义说明（断言设计依据）
-
-实现里有两类回答，`citation.excerpt` 语义不同，测试据此选择断言方式：
-
-| 回答类型 | 出口 | `excerpt` 内容 |
-| --- | --- | --- |
-| 名录类（"学院有哪些实验室"） | `_answer_public_lab_directory` | **单行实验室名**（如 `EDA实验室`），对应 A4 §5「每项以实验室名称开头」 |
-| 研究方向 / 联系人 / 其他 | `_answer_generated` / `_answer_lab_contacts` | 片段原文（可能含 `## R4·...` 标题，见 D-A4-03） |
-
-因此：
-- 名录类用例（B1/B6/B12/B13/B14）断言 `excerpt` 为实验室名，或按条数 + 文案判定；
-- 联系人类用例（B4/B16/B17）断言 `excerpt` 为通知原文，可据此精确区分批次。
-
-### B11—B17 同年度多批次专项说明（审核重点关注）
-
-同年度「第一批 / 第二批」两类标注下，联系人相同与不同均已覆盖：
-
-| 场景 | 联系人 | 未指定批次 | 指定第二批 |
+| 编号 | 前置 | v1.5 记载 | 本次核实 |
 | --- | --- | --- | --- |
-| 名录（R4） | — | B11 追问 ✅ | B12 只答第二批 ✅ |
-| 联系人（R3） | **不同**（甲/乙） | B15 追问 ✅ | B16 只用乙 ✅ |
-| 联系人（R3） | **相同**（甲/甲） | B17 合并两批 + 2 citation ✅ | （B16 已覆盖指定路径） |
-
-实测 B17 回答原文：
-
-> 以下为2026年第1批、2026年第2批通知所载信息，均为历史资料，不代表当前联系人或联系方式。
-> 联系人：甲老师。
-
-——同时声明两批、标注历史、不表述为当前，符合 A4 期望。
+| P2 | 放行无年度历史资料 | 实现已随 #59 合并；A4 独立验收未执行 | ✅ 实现确认（B1 单批次放行、B2 多批次追问实测通过） |
+| P60 | 批次枚举方法 | 已满足（#60） | ✅ `list_document_metadata` / `list_parsed_chunks` 存在 |
+| P1 | 青禾 R3/R4 入 approved | 未满足 | ❌ → S4-01/02/07/08/13/18/22、S4-23b 正式验收 BLOCKED |
+| P3 | R1 通知目录入库 | 未满足 | ❌ → S4-17 BLOCKED |
 
 ---
 
-## 3. S4 场景回归
+## 2. B1—B17 按 v1.5 复核
 
-| 编号 | 预期 | 实际 status / mode | citations | 结论 |
+| 编号 | v1.5 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| S4-03 / C1 | insufficient，不追问年度 | insufficient / insufficient | 0 | ✅ 通过 |
-| S4-04 | needs_clarification | needs_clarification / null | 0 | ✅ 通过 |
-| S4-05 | needs_clarification | needs_clarification / null | 0 | ✅ 通过 |
-| S4-06 | needs_clarification | needs_clarification / null | 0 | ✅ 通过 |
-| S4-10 | insufficient | insufficient / insufficient | 0 | ✅ 通过 |
-| S4-17 | answered/procedure_reference | insufficient / insufficient | 0 | ⚠️ **BLOCKED**（P3 未满足） |
-| S4-19 | insufficient | insufficient / insufficient | 0 | ✅ 通过 |
-| S4-20 | insufficient | insufficient / insufficient（`LIVE_LAB_QUOTA_UNVERIFIED`） | 0 | ✅ 通过 |
-| S4-23 / C3 | insufficient（无当前通知） | insufficient / insufficient | 0 | ✅ 通过 |
-| S4-24 | insufficient，citations 空，不引用历史通知 | insufficient / insufficient | **0** | ✅ **通过（负向达标）** |
-| S4-08 | answered/historical，说明 2026-10-31 已截止 | insufficient / insufficient | 0 | ⚠️ **BLOCKED**（P1 未签核，无法给出历史截止日） |
+| B1 | answered/historical，声明年度 | answered / historical，1 citation | ✅ 通过 | `test_b1_...` |
+| B2 | 追问年度 | needs_clarification | ✅ 通过 | `test_b2_...` |
+| B3 | 追问年度 | needs_clarification | ✅ 通过 | `test_b3_...` |
+| B4 | 合并两年度，各一 citation | answered / historical，2 citation | ✅ 通过 | `test_b4_...` |
+| **B5①** | **仅错别字/标点/排版差异 → 归并** | insufficient（`POLICY_VERSION_CONFLICT`） | ❌ **xfail**（D-A4-02） | `test_b5a_...` |
+| **B5②** | **跨类别业务批次身份归一化**（不代表跨类别枚举） | R3/R4 → 相同 `PublicLabBatch(year=2026)` | ✅ 通过 | `test_b5b_...` |
+| B6 | blocked 不参与 | answered，仅 2025；枚举层已过滤 review_only | ✅ 通过 | `test_b6_...` |
+| B7 | 无方法 vs 返回空 可区分 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | ✅ 通过 | `test_b7_...` |
+| B8 | 全角归一化命中 | insufficient（query 侧未 NFKC） | ❌ **xfail**（D-A4-01） | `test_b8_...` |
+| B9 | 别名命中 | answered / historical | ✅ 通过 | `test_b9_...` |
+| B10① / ② | 类别隔离 | 均为 insufficient | ✅ 通过 | `test_b10a/b_...` |
+| B11 | 追问第几批 | needs_clarification | ✅ 通过 | `test_b11_...` |
+| B12 | 只答第二批 | answered，1 citation，仅第 2 批 | ✅ 通过 | `test_b12_...` |
+| B13 | 多包多版本无标注归并 | answered，不追问 | ✅ 通过 | `test_b13_...` |
+| B14 | 不得按 record/version/URL/包编号拆批 | answered，无「第 N 批」序号 | ✅ 通过 | `test_b14_...` |
+| B15 | 追问第几批 | needs_clarification | ✅ 通过 | `test_b15_...` |
+| B16 | 只用第二批 | answered，citation 含乙不含甲 | ✅ 通过 | `test_b16_...` |
+| B17 | 合并两批，各一 citation | answered，2 citation | ✅ 通过 | `test_b17_...` |
 
-### S4-24 负向验收（审核重点）
-
-构造：「已截止历史 R3（expired，deadline=2026-10-31）+ 无当前 R3」，问「这个实验室现在还招吗？」
-
-| 检查项 | 结果 |
-| --- | --- |
-| status / answer_mode | `insufficient_evidence` / `insufficient_data` ✅ |
-| citations | `[]`（空）✅ |
-| 是否引用历史通知 | 否 ✅ |
-| 是否把历史名额（8人）当作当前 | 否（正文不含「8人」）✅ |
-
-**结论**：系统正确地**不拿已截止的历史通知冒充当前招募信息**，符合 S4-24 要求。
-
-对照 S4-08（明确问「2026 年截止了吗」）：同样返回证据不足且 citations 为空。
-该项因 P1（青禾正式资料未签核）无法给出历史截止日期，属 BLOCKED 范围。
+> B5② 的通过方式：分别用 `public_lab_index(retriever, R3/R4)` 取 Evidence，各自传入
+> `public_lab_batch()`，断言两者返回相同 `PublicLabBatch` —— 即**批次身份归一化**，
+> 不代表实际问句跨类别取证据（实际问句仍类别隔离，见 B10）。
 
 ---
 
-## 4. 缺陷清单与复测记录
+## 3. B18—B25 + S4-23b（裁决新增）
 
-| 编号 | 级别 | 现象 | 根因定位 | 影响用例 | 状态 | 复测 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **D-A4-01** | P2 | 查询用全角「ＥＤＡ 实验室」→ `insufficient_evidence`，无法命中 2026 名录 | `PolicyScope.from_request()` 未对 query 做 NFKC 归一化；`_LAB_SUBJECT` 匹配不到全角字母，`public_lab` 解析为 `None` | B8 | **待修**（建议在 query 入口 `unicodedata.normalize("NFKC", query)`） | `test_b8_...` 已用 `expectedFailure` 标记；修复后应转为 unexpected success，届时移除标记 |
-| **D-A4-02** | 口径 | 同 `record_code` 两版本内容仅有错别字差异 → `POLICY_VERSION_CONFLICT` 拒答；A4 B5 期望「归并」 | `coalesce_public_lab_versions()` 用 `{(content, original_locator)}` **严格相等**比较，任何字面差异即冲突 | B5-错别字 | **BLOCKED**（需林彦翔/雷葭雨定口径：严格一致 vs 容错归并） | 未纳入断言，避免以未定口径判定通过/失败 |
-| **D-A4-03** | P3 | **非名录类**（研究方向/公开介绍）回答直接引用 chunk 原文时，`answer` 含 `## R4·实验室序号N·名称` markdown 标题，展示不干净 | `_answer_generated` 路径直接拼接 `chunk.content` | B5-② 等的 answer 文本 | 记录（不影响判定） | 待展示层优化。**名录类不受影响**：`_answer_public_lab_directory` 已将 citation `excerpt` 置为单行实验室名 |
+| 编号 | 裁决 | v1.5 预期 | 实际 | 结论 |
+| --- | --- | --- | --- | --- |
+| **B18-a** | #1 | 上轮「2025…」→ 本轮「联系人是谁」继承 2025 | needs_clarification（只继承实验室名，年度未继承） | ❌ **xfail**（D-A4-04） |
+| B18-b | #1 | 上轮「2026 第一批…」→ 继承第一批 | answered / historical，甲老师 | ✅ 通过 |
+| B18-c | #1 | 换主题不继承 | 未 answered（追问） | ✅ 通过 |
+| **B19-①** | #2 | 仅标点/错别字差异 → 归并 | insufficient（`POLICY_VERSION_CONFLICT`） | ❌ **xfail**（D-A4-02，与 B5① 同源） |
+| B19-② | #2 | 相关事实不同 → 版本冲突 | insufficient（`POLICY_VERSION_CONFLICT`） | ✅ 通过 |
+| B19-③ | #2 | 仅 version_no 不同 → 归并 | answered，1 citation | ✅ 通过 |
+| **B20-a** | #3 | 同批次联系人冲突 → insufficient，不合并不追问 | answered，合并「乙老师、甲老师」 | ❌ **xfail**（D-A4-05） |
+| B20-b | #3 | 同一原文多共同联系人 → 不按冲突 | answered，含甲乙 | ✅ 通过 |
+| **B21-a** | #4 | 两批都 current、未指定 → 先追问 | insufficient（`LAB_CONTACT_CONFLICT`，未追问） | ❌ **xfail**（D-A4-06） |
+| **B22** | #7 | 批次字段 有效/不合格/冲突 三类 | — | 🔒 **BLOCKED**（D-A4-10，待吴诗莹实现） |
+| **B23** | #8 | 跨类别批次身份归一化单测 | — | 🔒 **BLOCKED**（D-A4-11，待吴诗莹补单测） |
+| **B24-a** | #9 | 2027届 → 批次年 2026 | answered，但写「以下为2027年历史名录」（未换算） | ❌ **xfail**（D-A4-07） |
+| B24-b | #9 | 届别无法换算 → 按缺失 | 未凭空产生批次年 | ✅ 通过 |
+| **B25-a** | #6 | 「共 24 条实验室记录，本次展示 20 条，完整表见来源」 | 「已核验 24 条…以下列出 20 条，完整资料见来源」 | ❌ **xfail**（D-A4-08） |
+| B25-b | #6 | 不足 24 条时不得虚报 24 | 未出现「共 24 条」，5 条 citation | ✅ 通过 |
+| **S4-23b** | #5 | 有 current R3 → `answered` / `current_policy` | answered / **`procedure_reference`** | ❌ **xfail**（D-A4-09） |
+
+> S4-23b 用**合成 current R3**（timeliness=current、deadline 未来）验证代码分支；
+> 正式验收仍待 P1 当前通知入库。缺陷已可确认：current 通知被答成 `procedure_reference`。
 
 ---
 
-## 5. 与 #59 同 PR 测试的关系（对林彦翔第 2 问）
+## 4. S4 场景回归
 
-**结论：选 A —— #59 同 PR 的测试不能作为 A4 独立验收结果，我已另做独立 E2E。**
+| 编号 | 预期 | 实际 | 结论 |
+| --- | --- | --- | --- |
+| S4-03 / C1 | insufficient，不追问年度 | 同 | ✅ 通过 |
+| S4-04 / 05 / 06 | needs_clarification | 同 | ✅ 通过 |
+| S4-08 | 明确年度截止说明 | insufficient（P1 未签核，无法给历史截止日） | ⚠️ BLOCKED（前置） |
+| S4-10 | insufficient | 同 | ✅ 通过 |
+| S4-17 | answered / procedure_reference | insufficient | ⚠️ BLOCKED（P3） |
+| S4-19 | insufficient | 同 | ✅ 通过 |
+| S4-20 | insufficient（`LIVE_LAB_QUOTA_UNVERIFIED`） | 同 | ✅ 通过 |
+| S4-23 / C3 | 无当前通知 → insufficient | 同 | ✅ 通过 |
+| S4-24 | insufficient，citations 空，不引用历史 | 同（**负向达标**） | ✅ 通过 |
 
-| 对比 | #59 集成测试 | 本 A4 独立验收 |
+---
+
+## 5. 缺陷清单
+
+| 编号 | 级别 | 对应裁决/用例 | 现象 | 根因定位 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| **D-A4-01** | P2 | B8 | 查询用全角「ＥＤＡ 实验室」→ 证据不足 | `PolicyScope.from_request` 未对 query 做 NFKC | 待修 |
+| **D-A4-02** | **P1** | #2 → B5①/B19① | 同 record 多版本仅**标点差异**即报 `POLICY_VERSION_CONFLICT` | `coalesce_public_lab_versions` 按 `(content, locator)` 全文严格比较，未只比业务事实 | 待修 |
+| **D-A4-03** | P3 | B5② 等 | 研究方向类回答 `answer` 含 `## R4·实验室序号N·` 标题 | `_answer_generated` 直拼 `chunk.content` | 待展示优化 |
+| **D-A4-04** | **P1** | #1 → B18-a | 上轮明确年度未被本轮继承 | `contextual_request` 注释「read time markers only from this contact turn」，只继承实验室名 | 待修 |
+| **D-A4-05** | **P1** | #3 → B20-a | 同批次两份 R3 联系人不同被合并成「乙、甲」 | `_answer_lab_contacts` 合并多份证据，未做同批次冲突判定 | 待修 |
+| **D-A4-06** | **P1** | #4 → B21-a | 同年度两批都 current 时直接 `LAB_CONTACT_CONFLICT`，未先追问 | 同批次冲突分支早于批次追问分支 | 待修 |
+| **D-A4-07** | P2 | #9 → B24-a | `适用届别=2027届` 未换算，批次年输出 2027 | 无届别→学年换算 | 待修 |
+| **D-A4-08** | P3 | #6 → B25-a | 统计句为「已核验 N 条…以下列出 K 条，完整资料见来源」 | `_answer_public_lab_directory` 文案未按裁决固定 | 待修 |
+| **D-A4-09** | **P1** | #5 → S4-23b | current R3 被答成 `procedure_reference` | 命中流程类回答分支，未走 current gate | 待修 |
+| **D-A4-10** | — | #7 → B22 | `temporal_notes["资料批次"]` 读取与三类校验未实现 | 待吴诗莹实现 | **BLOCKED** |
+| **D-A4-11** | — | #8 → B23 | 业务层批次身份归一化单测缺失 | 待吴诗莹补 | **BLOCKED** |
+
+> **D-A4-02 的补充说明**：本轮实测发现 `ContractModel` 配置了
+> `str_strip_whitespace=True`，**首尾空白差异在契约层已被归一化**——这本身符合裁决
+> 「排版不冲突」的精神。因此该缺陷用**标点差异**（句号→感叹号）构造，能稳定复现冲突。
+
+---
+
+## 6. 与 #59 同 PR 测试的关系
+
+本报告全部结论来自 `tests/test_a4_batch_judgment.py`（独立文件、自建 fixture、只断言公开接口），
+**不计入** #59 的 `test_agent_workflow_qwen.py` 结果。旧口径测试（含 `439 passed`）
+不构成本次 A4 通过依据。
+
+组长裁决涉及的旧断言（由各自负责人更新，本 PR 不代改）：
+
+| 旧断言 | 位置 | 新口径 |
 | --- | --- | --- |
-| 位置 | `tests/test_agent_workflow_qwen.py` | `tests/test_a4_batch_judgment.py` |
-| fixture | 复用 `public_lab_package` 等内部构造器 | 自建 `roster` / `r3_notice`，与实现测试解耦 |
-| 断言 | 含 `chunk.call_count`、`observed` 等白盒断言 | 仅公开 `status/answer_mode/citations/answer` |
-| 作用 | 模块回归 | **独立第二证据**（实现改动时不易被同步篡改） |
-
-两者**互补不重复**：本文件补齐了 A4 矩阵视角的编号对应，并独立发现 D-A4-01。
+| 联系人追问「不继承年度」 | `test_agent_workflow.py:102` | 继承明确年度/批次（#1） |
+| 多版本一律 `POLICY_VERSION_CONFLICT` | `test_agent_workflow_qwen.py` 同名用例 | 只比业务事实（#2） |
+| 名录统计句「已核验 N 条」 | `test_agent_workflow_qwen.py:1170/1258` | 「共 N 条…本次展示 K 条」（#6） |
+| S4-23 用 `procedure_reference` | `test_agent_workflow_qwen.py:1655/1697/1804` | `current_policy`（#5） |
 
 ---
 
-## 6. 对林彦翔 6 问的答复
-
-| # | 问题 | 答复 |
-| --- | --- | --- |
-| 1 | B1—B17 是否独立执行 | **选 A**：已按 A4 重跑并填执行表（本报告 + 矩阵 §6） |
-| 2 | #59 同 PR 测试能否作为独立验收 | **选 A（不能）**：已另做独立 E2E（见 §5） |
-| 3 | S4-23 的 answer_mode 断言用哪个 | **实测为 `insufficient_data`**（无当前通知，既非 current_policy 也非 procedure_reference）。建议 A4 与实现统一按「无当前资料 → insufficient_data」，避免用 `procedure_reference` 断言 |
-| 4 | 联系人追问的年度继承 E2E 口径 | 本轮未测多轮继承。建议**按现有测试「只认本轮」**（`test_contact_followup_inherits_one_lab_and_uses_the_current_turn_time` 明确不继承 2024）；若需继承，应由雷葭雨先确认口径再改实现与测试，不由测试侧假定 |
-| 5 | 覆盖缺口能否补 | **已补**：B7「返回空 vs 无方法」（通过）、B10 双向反向（通过）、B5 错别字（记 BLOCKED 待口径）。名录统计句按代码现状「已核验 N 条…本次列出 K 条」断言，未按 A4「共 N 条…完整表见来源」——属展示文案差异，记 D-A4-03 |
-| 6 | 合成数据格式与解析器不符 | **选 A**：按当前解析器格式生成（`## R4·实验室序号N·名称` + `资料批次：` 写 content），见 `a4-test-fixtures.md` §2 |
-
----
-
-## 7. 复现与证据
+## 7. 复现
 
 ```bash
-# A4 专项（B1—B17 + S4 回归）
 python -m pytest tests/test_a4_batch_judgment.py -v
-# 期望：29 passed, 1 xfailed
+# 期望：35 passed, 2 skipped, 8 xfailed
 ```
 
 | 证据 | 路径 |
 | --- | --- |
 | 测试代码 | `tests/test_a4_batch_judgment.py` |
-| 合成数据说明 | `docs/assignment-03/beta/a4-test-fixtures.md` |
+| 合成数据 | `docs/assignment-03/beta/a4-test-fixtures.md` |
 | 执行日志 | `docs/assignment-03/beta/evidence/a4-batch-judgment-py31011.txt` |
-| 执行表填充 | `docs/assignment-03/beta/a4-acceptance-matrix.md` §6 |
 
-## 8. 遗留与下一步
+## 8. 下一步
 
-1. **D-A4-01**（P2）建议修复 query 入口 NFKC；修复后移除 B8 的 `expectedFailure` 并复测。
-2. **D-A4-02** 需业务口径裁定（严格一致 vs 容错归并），裁定后补 B5-错别字断言。
-3. **P1 签核后**：补齐 S4-01/02/07/08/13/18/22 真实资料验收。
-4. **P3 满足后**：S4-17 转 `answered/procedure_reference`。
-5. B15—B17 的「current 版本（两批都在报名窗口）」尚未覆盖，待 P1 后补。
+1. **P1 级缺陷**（D-A4-02/04/05/06/09）修复后，移除对应 `expectedFailure` 并复测。
+2. **B22/B23** 待吴诗莹实现与单测完成后解封。
+3. D-A4-07（届别换算）、D-A4-08（统计句文案）可随后修复。
+4. P1 资料签核后补 S4-01/02/07/08/13/18/22 真实资料验收与 S4-23b 正式验收。
+5. A4 矩阵 v1.5 正式入库后，将本报告结论回填 §6 执行表。

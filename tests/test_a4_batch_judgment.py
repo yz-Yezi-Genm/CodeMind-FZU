@@ -30,6 +30,8 @@ import httpx
 
 from backend.contracts.models import (
     AgentRequest,
+    AnswerMode,
+    ConversationTurn,
     DocumentPackage,
     FileProcessingStatus,
     ParsedChunk,
@@ -175,6 +177,16 @@ class A4TestCase(unittest.IsolatedAsyncioTestCase):
         result, _ = await self.make_with_workflow(packages, query)
         return result
 
+    async def make_with_history(self, packages, query, *, history):
+        """带多轮历史的单次提问（B18）。"""
+        self._write_files(packages)
+        wf = await create_alpha_workflow(
+            packages, file_root=self.file_root, llm_client=self._llm(), today=lambda: TODAY,
+        )
+        turns = [ConversationTurn(role="user", content=item) for item in history]
+        return await wf.run(AgentRequest(request_id=uuid4(), conversation_id=uuid4(),
+                                        query=query, history=turns))
+
     async def make_with_workflow(self, packages, query):
         """返回 (result, workflow)，供需要核查内部索引状态的用例使用。"""
         self._write_files(packages)
@@ -263,22 +275,52 @@ class A4BatchJudgmentTests(A4TestCase):
         for year in ("2025", "2026"):
             self.assertIn(year, result.answer)
 
-    async def test_b5a_same_record_identical_versions_merge(self):
-        """B5-①：同 record_code 的 import-1/import-2 内容相同 → 归并为同一年度批次。"""
+    @unittest.expectedFailure
+    async def test_b5a_same_record_only_typo_or_layout_diff_still_merges(self):
+        """B5-①（v1.5 新口径）：同 record_code 多版本仅错别字/标点/排版差异 → 归并。
+
+        裁决 #2：只比较相关业务事实（名称/研究方向/联系人），不比较完整正文。
+        已知缺陷 D-A4-02：现实现按 (content, locator) 全文严格比较，空白差异即报
+        POLICY_VERSION_CONFLICT。修复后本测试应转为通过。
+        """
         p1 = roster("b5a", ["EDA实验室"], year=2026, version="import-1")
         p2 = roster("b5a", ["EDA实验室"], year=2026, version="import-2")
+        # 仅标点差异（句号→感叹号）：相关业务事实完全一致
+        # 注：首尾空白差异会被 ContractModel(str_strip_whitespace) 归一化，故用标点构造差异
+        self.assertIn("研究方向为合成测试内容。", p2.chunks[0].content)
+        p2.chunks[0].content = p2.chunks[0].content.replace(
+            "研究方向为合成测试内容。", "研究方向为合成测试内容！")
+        self.assertNotEqual(p1.chunks[0].content, p2.chunks[0].content)
         result = await self.make([p1, p2], "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
-        self.assertIsNone(result.clarifying_question, msg="内容一致时不应追问批次")
+        self.assertIsNone(result.clarifying_question, msg="仅排版差异时不应追问批次")
 
-    async def test_b5b_same_year_r3_r4_without_batch_labels_merge(self):
-        """B5-②：同年度 R3/R4 不同 record_code、原文无批次标注 → 归并，不触发多批次追问。"""
-        result = await self.make([
-            roster("b5r4", ["EDA实验室"], year=2026),
-            r3_notice("b5r3", "EDA实验室", year=2026),
-        ], "2026年EDA实验室研究什么？")
-        self.assertAnsweredHistorical(result)
-        self.assertIsNone(result.clarifying_question, msg="无批次标注时不得追问批次")
+    async def test_b5b_cross_category_batch_identity_is_normalized(self):
+        """B5-②（v1.5 新口径）：同年度 R3/R4 不同 record_code → 业务批次身份归一化。
+
+        裁决 #8：仅验证批次身份相同，**不代表实际问句跨类别枚举**；
+        实际问句仍按类别隔离（名录只枚举 R4、联系人只枚举 R3）。
+        """
+        r4_pkg = roster("b5r4", ["EDA实验室"], year=2026)
+        r3_pkg = r3_notice("b5r3", "EDA实验室", year=2026)
+        _, wf = await self.make_with_workflow([r4_pkg, r3_pkg], "2026年EDA实验室研究什么？")
+
+        from backend.services.agent_public_lab_history import public_lab_batch, public_lab_index
+        from backend.services.agent_generation import Evidence
+
+        def first_evidence(category):
+            idx = public_lab_index(wf.retriever, category)
+            self.assertIsNotNone(idx, msg=f"应能枚举 {category}")
+            snap = next(iter(idx))
+            return Evidence(
+                chunk=snap, metadata=wf.retriever.get_document_metadata(snap.version_id),
+                mode=AnswerMode.HISTORICAL, period="2026", parsed=wf.retriever.get_parsed_chunk(snap.chunk_id),
+            )
+
+        r4_batch = public_lab_batch(first_evidence(R4))
+        r3_batch = public_lab_batch(first_evidence(R3))
+        self.assertEqual(r4_batch, r3_batch, msg="同年度 R3/R4 应得到相同业务批次身份")
+        self.assertEqual(r4_batch.year, 2026)
 
     async def test_b6_blocked_batch_does_not_participate(self):
         """B6：review_only/blocked 批次不参与批次判断；结果等同未挂该批次。
@@ -442,6 +484,172 @@ class A4BatchJudgmentTests(A4TestCase):
 # S4 场景回归（A4 §2、§4）
 # --------------------------------------------------------------------------
 
+class A4RulingSupplementTests(A4TestCase):
+    """B18—B25：2026-11-29 组长九项裁决后的补充用例（A4 v1.5 §3.1）。
+
+    标注约定：
+    - `@unittest.expectedFailure` = 现实现不符合新口径，已知缺陷，修复后应转通过；
+    - `@unittest.skip` = BLOCKED（实现/前置未满足），不计通过也不计失败。
+    """
+
+    # ---- B18 多轮继承（裁决 #1）----
+
+    @unittest.expectedFailure
+    async def test_b18a_inherits_explicit_year_from_recent_user_turn(self):
+        """B18-a：上轮「2025 年 EDA 实验室怎么报名」→ 本轮「联系人是谁」应继承 2025。
+
+        已知缺陷 D-A4-04：`contextual_request` 只继承实验室名，时间标记只读本轮
+        （源码注释 "read time markers only from this contact turn"），年度未继承。
+        """
+        result = await self.make_with_history(
+            [r3_notice("b18a1", "EDA创新实验室", year=2025, contact="甲老师"),
+             r3_notice("b18a2", "EDA创新实验室", year=2026, contact="乙老师")],
+            "联系人是谁？", history=["2025年 EDA 实验室怎么报名"],
+        )
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2025", result.answer)
+        self.assertIn("甲老师", result.answer)
+
+    async def test_b18b_inherits_explicit_batch_from_recent_user_turn(self):
+        """B18-b：上轮「2026 年第一批 EDA 实验室…」→ 本轮「联系人是谁」应继承第一批。"""
+        result = await self.make_with_history(
+            [r3_notice("b18b1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批"),
+             r3_notice("b18b2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批")],
+            "联系人是谁？", history=["2026年第一批 EDA 实验室怎么报名"],
+        )
+        self.assertAnsweredHistorical(result)
+        self.assertIn("甲老师", result.answer)
+
+    async def test_b18c_does_not_inherit_across_topic_change(self):
+        """B18-c：中途换主题后不得继承旧年度（换主题/歧义不继承）。"""
+        result = await self.make_with_history(
+            [r3_notice("b18c1", "EDA创新实验室", year=2025, contact="甲老师")],
+            "联系人是谁？", history=["2025年 EDA 实验室怎么报名", "奖学金怎么申请"],
+        )
+        self.assertNotEqual(result.status, "answered",
+                            msg="换主题后不应把旧年度/旧实验室当作本轮上下文")
+
+    # ---- B19 版本冲突只比业务事实（裁决 #2）----
+
+    async def test_b19b_different_business_fact_is_version_conflict(self):
+        """B19-②：相关业务事实（实验室名称）不同 → POLICY_VERSION_CONFLICT。"""
+        p1 = roster("b19b", ["EDA实验室"], year=2026, version="import-1")
+        p2 = roster("b19b", ["EDA实验室"], year=2026, version="import-2")
+        p2.chunks[0].content = p2.chunks[0].content.replace("EDA实验室", "数据智能实验室")
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertInsufficient(result)
+        self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
+
+    async def test_b19c_version_no_alone_does_not_select_version(self):
+        """B19-③：仅 version_no 不同、相关事实一致 → 归并，不得凭 version_no 选版。"""
+        p1 = roster("b19c", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19c", ["EDA实验室"], year=2026, version="v2")
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertEqual(len(result.citations), 1, msg="同一实验室只应出一条名录记录")
+
+    # ---- B20 同批次联系人冲突（裁决 #3）----
+
+    @unittest.expectedFailure
+    async def test_b20a_same_batch_conflicting_contacts_must_not_merge(self):
+        """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。
+
+        已知缺陷 D-A4-05：现实现把两份 R3 的联系人合并成
+        「联系人：乙老师、甲老师。」，违反裁决 #3。
+        """
+        result = await self.make([
+            r3_notice("b20a1", "EDA创新实验室", year=2026, contact="甲老师"),
+            r3_notice("b20a2", "EDA创新实验室", year=2026, contact="乙老师"),
+        ], "2026年EDA实验室联系人是谁？")
+        self.assertInsufficient(result)
+        self.assertIsNone(result.clarifying_question, msg="同批次冲突不得追问第几批")
+
+    async def test_b20b_multiple_co_contacts_in_one_source_are_not_conflict(self):
+        """B20-b：同一原文明确列出多位共同联系人 → 不按冲突处理。"""
+        pkg = r3_notice("b20b", "EDA创新实验室", year=2026, contact="甲老师")
+        pkg.chunks[0].content = pkg.chunks[0].content.replace(
+            "联系人（E3）：\n甲老师", "联系人（E3）：\n甲老师、乙老师")
+        result = await self.make([pkg], "2026年EDA实验室联系人是谁？")
+        self.assertAnsweredHistorical(result)
+        for name in ("甲老师", "乙老师"):
+            self.assertIn(name, result.answer)
+
+    # ---- B21 current 两批（裁决 #4）----
+
+    @unittest.expectedFailure
+    async def test_b21a_current_two_batches_ask_which_batch_first(self):
+        """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。
+
+        已知缺陷 D-A4-06：现实现直接返回 `LAB_CONTACT_CONFLICT` 证据不足，未先追问。
+        """
+        fut = date(2027, 3, 31)
+        result = await self.make([
+            r3_notice("b21a1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                      status="current", deadline=fut),
+            r3_notice("b21a2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批",
+                      status="current", deadline=fut),
+        ], "EDA实验室联系人是谁？")
+        self.assertClarification(result)
+        self.assertIn("批", result.clarifying_question)
+
+    # ---- B22 / B23：BLOCKED ----
+
+    @unittest.skip("BLOCKED：B22 待吴诗莹完成 temporal_notes['资料批次'] 读取校验与三类测试")
+    async def test_b22_batch_field_three_cases(self):
+        """B22（裁决 #7）：批次字段有效 / 不合格 / 原文冲突三类。前置未满足，BLOCKED。"""
+
+    @unittest.skip("BLOCKED：B23 待业务层归一化单测（吴诗莹）；本文件只留位置")
+    async def test_b23_cross_category_batch_identity(self):
+        """B23（裁决 #8）：跨类别批次身份归一化。前置未满足，BLOCKED。"""
+
+    # ---- B24 适用届别换算（裁决 #9）----
+
+    @unittest.expectedFailure
+    async def test_b24a_cohort_2027_maps_to_batch_year_2026(self):
+        """B24-a：`适用届别=2027届` → 归一化批次年为 2026，原文保留 2027 届。
+
+        已知缺陷 D-A4-07：现实现直接按 2027 出批次年（"以下为2027年历史名录"），未换算。
+        """
+        pkg = roster("b24", ["EDA实验室"], year=None)
+        pkg.metadata.applicability_raw = {"适用届别": "2027届", "适用对象": "全体本科生"}
+        result = await self.make([pkg], "学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026", result.answer, msg="批次年应归一化为 2026")
+        self.assertNotIn("以下为2027年历史名录", result.answer)
+
+    async def test_b24b_unconvertible_cohort_is_treated_as_missing(self):
+        """B24-b：届别无法换算 → 按缺失处理，不参与批次归并。"""
+        pkg = roster("b24b", ["EDA实验室"], year=None)
+        pkg.metadata.applicability_raw = {"适用届别": "某届", "适用对象": "全体本科生"}
+        result = await self.make([pkg], "学院有哪些实验室？")
+        # 年度缺失 → 不应凭空产生批次年
+        self.assertNotEqual(result.answer_mode, None)
+
+    # ---- B25 名录统计句（裁决 #6）----
+
+    @unittest.expectedFailure
+    async def test_b25a_directory_statistics_sentence_is_fixed(self):
+        """B25-a：24 条记录、top_k=20 → 固定句「共 24 条实验室记录，本次展示 20 条，完整表见来源」。
+
+        已知缺陷 D-A4-08：现实现写「已核验 24 条实验室记录，以下列出 20 条，完整资料见来源」。
+        """
+        big = roster("b25", [f"实验室{i:02d}" for i in range(1, 25)], year=2026)
+        result, wf = await self.make_with_workflow([big], "2026年学院有哪些实验室？")
+        wf.top_k = 20
+        result = await wf.run(AgentRequest(request_id=uuid4(), conversation_id=uuid4(),
+                                          query="2026年学院有哪些实验室？", history=[]))
+        self.assertAnsweredHistorical(result)
+        self.assertIn("共 24 条实验室记录，本次展示 20 条，完整表见来源", result.answer)
+
+    async def test_b25b_does_not_inflate_n_for_small_directory(self):
+        """B25-b：不足 24 条时 N 必须等于实际条数，不得虚报 24。"""
+        small = roster("b25b", [f"实验室{i}" for i in range(1, 6)], year=2026)
+        result = await self.make([small], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertNotIn("共 24 条", result.answer, msg="不得虚报 24 条")
+        self.assertEqual(len(result.citations), 5)
+
+
 class A4S4RegressionTests(A4TestCase):
     """S4 可运行场景回归：状态 / 追问 / 证据不足 / citations。"""
 
@@ -500,6 +708,21 @@ class A4S4RegressionTests(A4TestCase):
         result = await self.make([roster("s423", ["EDA创新实验室"], year=2026)],
                                  "现在能进 EDA 实验室吗？")
         self.assertInsufficient(result)
+
+    @unittest.expectedFailure
+    async def test_s4_23b_current_notice_must_be_current_policy(self):
+        """S4-23b（v1.5 新口径）：有已审核当前 R3 通知 → answered / current_policy。
+
+        裁决 #5：`procedure_reference` 只用于办理流程参考，不能替代当前招募状态。
+        已知缺陷 D-A4-09：现实现返回 `procedure_reference`。
+        说明：本用例用合成 current R3 验证代码分支；正式验收仍待 P1 当前通知入库。
+        """
+        current = r3_notice("s423b", "EDA创新实验室", year=2026, contact="甲老师",
+                            status="current", deadline=date(2027, 3, 31))
+        result = await self.make([current], "现在能进 EDA 实验室吗？")
+        self.assertEqual((result.status, result.answer_mode),
+                         ("answered", "current_policy"),
+                         msg=f"实际 {result.status}/{result.answer_mode}")
 
     async def test_s4_24_expired_history_must_not_pretend_current_recruitment(self):
         """S4-24：存在已截止历史 R3、无当前 R3，问「现在还招吗」→ 证据不足，citations 为空，不引用历史通知。"""

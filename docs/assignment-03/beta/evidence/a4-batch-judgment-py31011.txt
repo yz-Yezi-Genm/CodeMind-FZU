@@ -1,49 +1,69 @@
-# A4 批次判断专项验收 + S4 回归 执行日志
+# A4 批次判断专项验收 + S4 回归（v1.5 裁决口径）执行日志
 # 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 # 命令：python -m pytest tests/test_a4_batch_judgment.py -v
-# main 基线：965dd85（含 #58/#59/#60）
+# main 基线：965dd85（#58/#59/#60）；口径：A4 矩阵 v1.5（2026-11-29 九项裁决）
 # 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
 #
-# 1 项 xfailed：test_b8_fullwidth_lab_name_is_normalized —— 已知缺陷 D-A4-01
-#   （查询侧未做 NFKC，全角「ＥＤＡ」解析不出实验室名），修复后应转通过。
-# 全量回归：745 passed + 3 skipped + 1 xfailed + 332 subtests（无回归）。
+# 结果：35 passed, 2 skipped, 8 xfailed
+# 8 项 xfailed = 现实现不符合 v1.5 新口径，已登记缺陷：
+#   D-A4-01 B8 全角未归一化 / D-A4-02 B5①B19① 版本比较全文
+#   D-A4-04 B18a 年度不继承 / D-A4-05 B20a 合并冲突联系人
+#   D-A4-06 B21a current 两批不追问 / D-A4-07 B24a 届别未换算
+#   D-A4-08 B25a 统计句文案 / D-A4-09 S4-23b procedure_reference
+# 2 项 skipped = BLOCKED：B22（批次字段三类）、B23（跨类别归一化单测）
+# 全量回归：751 passed + 5 skipped + 8 xfailed + 332 subtests（无回归）
 # ---------------------------------------------------------------------------
 ============================= test session starts =============================
 platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
 cachedir: .pytest_cache
 rootdir: <REPO>
 plugins: anyio-4.16.0
-collecting ... collected 30 items
+collecting ... collected 45 items
 
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10a_only_r4_cannot_answer_registration PASSED [  3%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10b_only_r3_cannot_answer_research_direction PASSED [  6%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b11_same_year_two_labelled_batches_ask_which_batch PASSED [ 10%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b12_explicit_second_batch_answers_only_second PASSED [ 13%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b13_multiple_records_and_versions_without_labels_merge PASSED [ 16%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b14_package_or_version_ids_never_split_batches PASSED [ 20%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b15_same_year_different_contacts_ask_which_batch PASSED [ 23%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b16_explicit_second_batch_uses_only_second_batch PASSED [ 26%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b17_same_year_same_contact_merges_both_batches PASSED [ 30%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b1_single_historical_batch_answers_with_declared_year PASSED [ 33%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b2_multiple_historical_batches_ask_for_year PASSED [ 36%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b3_different_contacts_across_years_ask_for_year PASSED [ 40%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b4_same_contact_across_years_merges_with_citations PASSED [ 43%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5a_same_record_identical_versions_merge PASSED [ 46%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5b_same_year_r3_r4_without_batch_labels_merge PASSED [ 50%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b6_blocked_batch_does_not_participate PASSED [ 53%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b7_no_enumeration_vs_empty_enumeration_are_distinct PASSED [ 56%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b8_fullwidth_lab_name_is_normalized XFAIL [ 60%]
-tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b9_alias_hits_other_batch PASSED [ 63%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_03_and_c1_personal_admission_without_year PASSED [ 66%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_04_resource_topic_is_clarified PASSED [ 70%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_05_vague_lab_question_is_clarified PASSED [ 73%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_06_curriculum_location_is_clarified PASSED [ 76%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_08_past_closure_can_answer_its_own_year PASSED [ 80%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_10_unknown_lab_is_insufficient PASSED [ 83%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_17_college_notice_blocked_by_p3 PASSED [ 86%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_19_current_contact_is_insufficient PASSED [ 90%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10a_only_r4_cannot_answer_registration PASSED [  2%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10b_only_r3_cannot_answer_research_direction PASSED [  4%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b11_same_year_two_labelled_batches_ask_which_batch PASSED [  6%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b12_explicit_second_batch_answers_only_second PASSED [  8%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b13_multiple_records_and_versions_without_labels_merge PASSED [ 11%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b14_package_or_version_ids_never_split_batches PASSED [ 13%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b15_same_year_different_contacts_ask_which_batch PASSED [ 15%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b16_explicit_second_batch_uses_only_second_batch PASSED [ 17%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b17_same_year_same_contact_merges_both_batches PASSED [ 20%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b1_single_historical_batch_answers_with_declared_year PASSED [ 22%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b2_multiple_historical_batches_ask_for_year PASSED [ 24%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b3_different_contacts_across_years_ask_for_year PASSED [ 26%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b4_same_contact_across_years_merges_with_citations PASSED [ 28%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5a_same_record_only_typo_or_layout_diff_still_merges XFAIL [ 31%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5b_cross_category_batch_identity_is_normalized PASSED [ 33%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b6_blocked_batch_does_not_participate PASSED [ 35%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b7_no_enumeration_vs_empty_enumeration_are_distinct PASSED [ 37%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b8_fullwidth_lab_name_is_normalized XFAIL [ 40%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b9_alias_hits_other_batch PASSED [ 42%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b18a_inherits_explicit_year_from_recent_user_turn XFAIL [ 44%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b18b_inherits_explicit_batch_from_recent_user_turn PASSED [ 46%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b18c_does_not_inherit_across_topic_change PASSED [ 48%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b19b_different_business_fact_is_version_conflict PASSED [ 51%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b19c_version_no_alone_does_not_select_version PASSED [ 53%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b20a_same_batch_conflicting_contacts_must_not_merge XFAIL [ 55%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b20b_multiple_co_contacts_in_one_source_are_not_conflict PASSED [ 57%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b21a_current_two_batches_ask_which_batch_first XFAIL [ 60%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b22_batch_field_three_cases SKIPPED [ 62%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b23_cross_category_batch_identity SKIPPED [ 64%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b24a_cohort_2027_maps_to_batch_year_2026 XFAIL [ 66%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b24b_unconvertible_cohort_is_treated_as_missing PASSED [ 68%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b25a_directory_statistics_sentence_is_fixed XFAIL [ 71%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b25b_does_not_inflate_n_for_small_directory PASSED [ 73%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_03_and_c1_personal_admission_without_year PASSED [ 75%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_04_resource_topic_is_clarified PASSED [ 77%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_05_vague_lab_question_is_clarified PASSED [ 80%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_06_curriculum_location_is_clarified PASSED [ 82%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_08_past_closure_can_answer_its_own_year PASSED [ 84%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_10_unknown_lab_is_insufficient PASSED [ 86%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_17_college_notice_blocked_by_p3 PASSED [ 88%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_19_current_contact_is_insufficient PASSED [ 91%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_20_live_quota_is_insufficient PASSED [ 93%]
-tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_entry_without_current_notice PASSED [ 96%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_entry_without_current_notice PASSED [ 95%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23b_current_notice_must_be_current_policy XFAIL [ 97%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-======================== 29 passed, 1 xfailed in 5.49s ========================
+================== 35 passed, 2 skipped, 8 xfailed in 8.22s ===================
