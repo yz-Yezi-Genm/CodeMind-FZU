@@ -67,6 +67,7 @@
       "check_method": "official source/snapshot, PDF page-4 layout review, and PR #57 scoring/Agent regression review; group-lead scoped human signoff 2026-11-29",
       "timeliness_verification_status": "expired",
       "policy_status": "expired（2027届本科生推免推荐资格方案；组长于2026-11-29限定范围人工审核通过，仅作2027届历史参考）",
+      "inclusion_reason": "组长已于2026-11-29完成限定范围人工审核，仅作2027届历史参考；正式检索仍处于blocked状态，等待独立技术验收及正式放行审批。",
       "verification_note": "2027届本科推荐资格方案；2026-09-09 21:00截止，已过期。官方页面发布日期、原始HTML/PDF及4页PDF来源已核验，候选包20/20片段与来源单元及定位一致；第4页竞赛表8行、论文表4行及合并单元格版式问题已关闭。志愿服务计分采用组长确认的项目解释口径（0≤h<30计2分含0小时、30≤h<60计4分、h≥60计6分，不重复累加且不设100小时封顶；须明确为项目解释而非官方原文左闭右开区间）。PR #57（179e618）已通过志愿服务专项68 passed/32 subtests与Agent/HTTP回归395 passed/230 subtests；全量测试730 passed/2 failed/3 skipped，2个失败位于test_beta_reextraction.py并有合并前main基线复现记录。组长于2026-11-29完成限定范围人工签核；本次签核不等于正式检索放行，retrieval_status继续保持blocked。",
       "scope_limitations": "仅限2027届本科生推免推荐资格历史参考（申请截止2026-09-09 21:00、综测材料截止2026-09-08 12:00均已过；低年级仅作升学准备参考），不得外推下一届或回答当前报名开放，不得保证个人推免结果。志愿服务原始分按组长确认的项目解释口径确定性计算（0≤h<30计2分含0小时、30≤h<60计4分、h≥60计6分，不重复累加且不设100小时封顶），回答时必须明确为项目解释，不得伪称为官方原文明确规定左闭右开区间；原始分档（PDF第4页）、百分制公式及0.3%权重（PDF第2页）须分别引用对应页证据。不得从旧年度方案补入省部级/校级竞赛行或知识产权表；国际组织实习条款缺失闭合书名号保持原文。retrieval_status继续blocked，暂不开放正式检索。",
       "decision_reason": "组长已于2026-11-29完成限定范围人工审核签核：来源与PDF第4页版式核验关闭，志愿服务项目解释口径已确认，PR #57（179e618）已通过专项68 passed及Agent/HTTP回归395 passed复审；仅作2027届历史参考并保持retrieval_status=blocked，正式检索放行另行审批。"

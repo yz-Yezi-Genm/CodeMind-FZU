@@ -28,7 +28,7 @@ class BetaCandidateTests(unittest.TestCase):
     def test_manifest_header_tampering_is_rejected(self):
         cases = [("stage", "approved"), ("stage", None)]
         cases += [("enabled_packages", value) for value in (1, -1, "0", False, None)]
-        cases += [("human_approved_packages", value) for value in (0, 6, 8, "7", False, None)]
+        cases += [("human_approved_packages", value) for value in (0, 5, 6, 8, "7", False, None)]
         cases += [("human_approval_registry", "elsewhere/registry.json")]
         for field, value in cases:
             with self.subTest(field=field, value=value):
