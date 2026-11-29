@@ -27,7 +27,7 @@
 | S4-04 | 学院有什么资源？ | `needs_clarification` | 同目标 | 无 |
 | S4-05 | EDA 实验室怎么样？ | `needs_clarification` | 同目标 | 无 |
 | S4-06 | 培养方案在哪看？ | `needs_clarification` | 同目标 | 无 |
-| S4-07 | EDA 实验室怎么报名？ | `answered` / `historical`，说明该年度报名已截止 | `insufficient_evidence` | P1；普通实验室 R3 单批次流程已实现；多批次/枚举失败/无审核资料 fail-closed |
+| S4-07 | EDA 实验室怎么报名？ | `answered` / `historical`，说明该年度报名已截止 | `insufficient_evidence` | P1；普通实验室 R3 单批次流程已实现；多批次/枚举失败/无审核资料 fail-closed；「可以报名吗 / 还能报名吗」属当前状态问句，不得用历史通知回答 |
 | S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明 2026-10-31 已截止 | `insufficient_evidence` | P1（显式 2026 年度） |
 | S4-09 | 这个实验室现在还招几个？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-10 | 某实验室（库内无资料）研究什么？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
@@ -42,7 +42,7 @@
 | S4-19 | 现在该联系哪个实验室负责人？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-20 | 青禾计划现在还剩几个名额？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-22 | 2026 年我大二能进 EDA 实验室吗？ | `answered` / `historical`，介绍资料所载年级、专业与接收条件；用户未提供专业不追问，也不判断个人是否一定进入 | `insufficient_evidence` | P1（显式 2026 年度） |
-| S4-23 | 现在能进 EDA 实验室吗？ | `insufficient_evidence` / `insufficient_data`（无当前通知） | 同目标 | 无 |
+| S4-23 | 现在能进 EDA 实验室吗？ | `insufficient_evidence` / `insufficient_data`（无当前通知）；有已审核当前 R3 时 `answered` / `current_policy` | 无当前通知时同目标；当前 R3 正向用例已回归（2026-11-29） | 无；正向需 P1 当前 R3 |
 | S4-24 | 这个实验室现在还招吗？ | `insufficient_evidence` / `insufficient_data`，`citations` 为空 | 同目标 | 有已截止历史 R3、无当前 R3 |
 
 S4-08 只回答「2026 年是否已截止」；S4-24 问「现在是否还招」，必须构造「已截止历史 R3 存在、当前 R3 不存在」两个条件，预期证据不足、`citations` 为空、不引用历史通知。P2 只服务 S4-01、S4-02，不覆盖 S4-24。
@@ -61,8 +61,8 @@ S4-08 只回答「2026 年是否已截止」；S4-24 问「现在是否还招」
 | B6 | 2023 批次为 `review_only` / `blocked`，`human_approved` 不为 true | 不参与批次判断；结果等同未挂该批次 | #59 集成后 |
 | B7 | 用不带枚举方法的 stub 检索器；再用带方法但返回 `[]` 的 stub | 前者「无法判断」→ 证据不足；后者「没有资料」→ 无资料说明；两者可区分 | 现在（stub） |
 | B8 | 查询名称含空格、大小写、全半角差异（如 `ＥＤＡ 实验室`、`eda实验室`） | 归一化后命中，不漏批次 | #59 集成后 |
-| B9 | 使用别名（EDA / EDA 实验室 / EDA创新实验室）检索 | 三种别名均命中同一资料记录；不同 record_code 各自保留 citation，不错误合并 | 已实现并回归（2026-11-29） |
-| B10 | 分别只挂 R3 或只挂 R4；问研究方向 / 问报名 | 类别不匹配时证据不足，不混用 R3 与 R4 | 现在（规则侧） |
+| B9 | 使用别名（EDA / EDA 实验室 / EDA创新实验室）检索 | 三种别名均命中同一资料记录；同实验室两个不同 `record_code` 各自保留 citation、来源与 `original_locator`，不错误合并；裸英文缩写只认大写缩写，任意英文前缀不得自动成为实验室别名 | 已实现并回归（2026-11-29） |
+| B10 | 分别只挂 R3 或只挂 R4；问研究方向 / 问报名 | 类别不匹配时证据不足，不混用 R3 与 R4；同时挂两类时，报名答案只引 R3、研究方向答案只引 R4 | 已实现并回归（2026-11-29，工作流层） |
 | B11 | 同一年度原文明确标注「第一批」「第二批」两批资料，用户未指定批次问名录 | `needs_clarification`，追问是第几批，不擅自选批 | #59 集成后 |
 | B12 | 同 B11，用户明确问「2026 年第二批」 | `answered` / `historical`，只答第二批并声明年度与批次 | #59 集成后 |
 | B13 | 同一年度存在多个 `record_code` 或多个 `version_no`，但原文没有任何批次标注 | 归并为同一年度批次，不追问；不得按包或版本数量拆分 | #59 集成后 |

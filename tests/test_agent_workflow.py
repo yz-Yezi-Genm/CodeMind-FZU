@@ -101,8 +101,10 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     def test_contact_followup_inherits_one_lab_and_uses_the_current_turn_time(self):
         for prior, query, subject, current, periods in (
-            ("2024年 EDA 实验室研究什么？", "那联系人是谁？", "eda实验室", False, set()),
-            ("2024年 EDA 实验室研究什么？", "那现在该联系谁？", "eda实验室", True, set()),
+            # The follow-up names no year: the year stated in the last related
+            # turn is inherited, while this turn's current intent still wins.
+            ("2024年 EDA 实验室研究什么？", "那联系人是谁？", "eda实验室", False, {2024}),
+            ("2024年 EDA 实验室研究什么？", "那现在该联系谁？", "eda实验室", True, {2024}),
             ("ＥＤＡ 实验室目前研究什么？", "那2025年联系人是谁？", "eda实验室", False, {2025}),
             ("人工智能自主创新实验室研究什么？", "这个实验室的邮箱呢？", "人工智能自主创新实验室", False, set()),
         ):

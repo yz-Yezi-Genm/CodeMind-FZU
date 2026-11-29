@@ -18,12 +18,13 @@ from fastapi.testclient import TestClient
 from backend.app.main import create_app
 from backend.app.config import AppSettings
 from backend.contracts.models import (
-    AgentRequest, DocumentPackage, FileProcessingStatus, RetrievalRequest, RetrievalStatus,
-    SourceVerificationStatus, TimelinessVerificationStatus,
+    AgentRequest, DocumentPackage, FileProcessingStatus, LLMResult, RetrievalRequest,
+    RetrievalStatus, SourceVerificationStatus, TimelinessVerificationStatus,
 )
 from backend.retrieval.alpha_corpus import load_approved_alpha_retriever
 from backend.retrieval.local import LocalBM25Retriever
 from backend.services import alpha_business_rules
+from backend.services.agent_policy_context import PolicyScope
 from backend.services.agent_workflow import AgentWorkflow, create_alpha_workflow
 from backend.services.alpha_runtime import ConversationAgentService, InMemoryConversationStore
 from backend.services.errors import LLMConfigurationError, ServiceError
@@ -601,6 +602,22 @@ class QwenLiveProbeOfflineTests(unittest.IsolatedAsyncioTestCase):
         factory.assert_not_called()
 
 
+class _AllEvidenceLLM:
+    """Offline model fixture that cites every evidence item it receives."""
+
+    def __init__(self):
+        self.prompts = []
+
+    async def generate(self, request):
+        payload = json.loads(request.messages[-1].content)
+        evidence = payload["evidence"]
+        self.prompts.append(payload)
+        return LLMResult(content=json.dumps({
+            "answer": "\n".join(item["content"] for item in evidence),
+            "used_evidence_ids": [item["evidence_id"] for item in evidence],
+        }, ensure_ascii=False), model="offline-all-evidence-fixture")
+
+
 class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
     """Use the checked-out rules and BM25 with a synthetic corpus and mock Qwen HTTP."""
 
@@ -975,25 +992,34 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_beta_s4_eda_bare_alias_matches_the_same_record(self):
         eda = self.public_lab_package("eda", "EDA创新实验室", year=2026)
+        eda.chunks[0].locator = "R4!B3:E3"
+        eda.chunks[0].original_locator = "需求一览表!B3:E3"
         workflow = await self.workflow(eda)
         for query in ("EDA研究什么？", "EDA 实验室研究什么？", "EDA创新实验室研究什么？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
                 self.assertEqual([item.excerpt for item in result.citations], [eda.chunks[0].content])
-        # Two distinct records with the same lab name must retain both citations;
-        # alias matching must not collapse them into one record.
+        # A bare acronym alias must be an uppercase acronym, not any English prefix.
+        for query in ("abc研究什么？", "eda研究什么？"):
+            with self.subTest(query=query):
+                self.assertIsNone(PolicyScope.from_request(self.request(query), workflow.today()).public_lab)
+
+        # Two distinct records with the same lab name must each keep their own
+        # citation, source and original locator; alias matching must not merge them.
         other = self.public_lab_package("eda-other", "EDA创新实验室", year=2026, source="eda-other")
+        other.chunks[0].locator = "R4!B7:E7"
+        other.chunks[0].original_locator = "需求一览表!B7:E7"
         await workflow.retriever.index_document(other)
-        # The model fixture cites only the first prompt item; verify the batch
-        # enumeration keeps both records and their independent locators.
-        from backend.services.agent_policy_context import PolicyScope
-        scope = PolicyScope.from_request(self.request("EDA 实验室研究什么？"), workflow.today())
-        batches = workflow._public_lab_evidence(
-            self.request("EDA 实验室研究什么？"), scope, {}
-        )
-        records = {item.metadata.record_code for items in batches.values() for item in items}
-        self.assertEqual(records, {"SYNTH-LAB-eda", "SYNTH-LAB-eda-other"})
+        workflow.llm_client = _AllEvidenceLLM()
+        result = await workflow.run(self.request("EDA 实验室研究什么？"))
+        self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+        self.assertEqual(len(result.citations), 2)
+        self.assertEqual({(item.excerpt, item.source_url, item.original_locator) for item in result.citations}, {
+            (eda.chunks[0].content, eda.metadata.source_url, eda.chunks[0].original_locator),
+            (other.chunks[0].content, other.metadata.source_url, other.chunks[0].original_locator),
+        })
+        self.assertEqual(len({item.document_id for item in result.citations}), 2)
 
     async def test_beta_s4_single_public_historical_batch_over_http(self):
         eda = self.public_lab_package("eda", "EDA创新实验室", year=2026)
@@ -1459,6 +1485,56 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([item["excerpt"] for item in selected["citations"]], [second.chunks[0].content])
         self.assertEqual(len(self.observed), 1)
 
+    async def test_beta_s4_contact_followup_inherits_year_and_batch(self):
+        first = self.historical_contact_package(2026, "甲老师", batch="第一批")
+        second = self.historical_contact_package(2026, "乙老师", batch="第二批")
+        older = self.historical_contact_package(2025, "丙老师")
+        workflow = await self.workflow(first)
+        for package in (second, older):
+            await workflow.retriever.index_document(package)
+        service = ConversationAgentService(workflow, InMemoryConversationStore())
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=service)),
+                                     base_url="http://test") as client:
+            opening = (await client.post("/api/v1/ask", json={
+                "query": "2026年第二批 EDA 实验室怎么报名？",
+            })).json()
+            self.assertEqual((opening["status"], opening["answer_mode"]), ("answered", "historical"))
+            self.assertIn("第2批", opening["answer"])
+            # The follow-up names neither year nor batch: both are inherited.
+            inherited = (await client.post("/api/v1/ask", json={
+                "query": "联系人是谁？", "conversation_id": opening["conversation_id"],
+            })).json()
+            self.assertEqual((inherited["status"], inherited["answer_mode"]), ("answered", "historical"))
+            self.assertIn("乙老师", inherited["answer"])
+            self.assertIn("2026年第2批", inherited["answer"])
+            self.assertNotIn("甲老师", inherited["answer"])
+            self.assertEqual([item["excerpt"] for item in inherited["citations"]], [second.chunks[0].content])
+            session = opening["conversation_id"]
+
+            # The current turn's own year outranks the inherited one.
+            start = (await client.post("/api/v1/ask", json={
+                "query": "2026年第一批 EDA 实验室联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((start["status"], start["answer_mode"]), ("answered", "historical"))
+            self.assertIn("甲老师", start["answer"])
+            override = (await client.post("/api/v1/ask", json={
+                "query": "2025年联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((override["status"], override["answer_mode"]), ("answered", "historical"))
+            self.assertIn("丙老师", override["answer"])
+            self.assertIn("2025年", override["answer"])
+            self.assertNotIn("甲老师", override["answer"])
+            self.assertNotIn("乙老师", override["answer"])
+            self.assertEqual([item["excerpt"] for item in override["citations"]], [older.chunks[0].content])
+
+    def _assert_conditions_without_verdict(self, answer: str) -> None:
+        """The answer states the recorded conditions and judges nobody."""
+        self.assertIn("大二", answer)
+        self.assertIn("软件工程", answer)
+        for judgement in ("一定", "能被录取", "会被录取", "可以录取", "能被接收", "肯定能",
+                          "不能录取", "无法进入", "你没资格", "符合条件", "不符合条件"):
+            self.assertNotIn(judgement, answer)
+
     async def test_beta_s4_r3_admission_gate_uses_production_rules_over_http(self):
         self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
         self.package.metadata.applicability_raw.update({"适用年级": "大二", "适用专业": "软件工程"})
@@ -1487,13 +1563,12 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             result = response.json()
             self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
             self.assertEqual([item["excerpt"] for item in result["citations"]], [archived])
-            self.assertIn("大二", result["answer"])
-            self.assertIn("软件工程", result["answer"])
-            self.assertNotIn("一定", result["answer"])
+            self._assert_conditions_without_verdict(result["answer"])
             response = await client.post("/api/v1/ask", json={"query": "2026年我大二软件工程专业能进 EDA 实验室吗？"})
             result = response.json()
             self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
             self.assertEqual([item["excerpt"] for item in result["citations"]], [archived])
+            self._assert_conditions_without_verdict(result["answer"])
             self.package.metadata.timeliness_verification_status = TimelinessVerificationStatus.CURRENT
             self.package.metadata.deadline_on = None
             self.package.metadata.title = "合成测试：EDA实验室现行接收条件"
@@ -1868,6 +1943,70 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((chosen.status, chosen.answer_mode), ("answered", "historical"))
         self.assertEqual([item.excerpt for item in chosen.citations], [second.chunks[0].content])
         self.assertIn("第2批", chosen.answer)
+
+    async def test_beta_s4_status_question_never_uses_a_historical_notice(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
+        workflow = await self.workflow()
+        # "可以报名吗 / 还能报名吗" ask whether the current window is open.  A
+        # historical notice may not answer them, and the process path must stay
+        # available for genuine how-to questions.
+        for query in ("EDA 实验室可以报名吗？", "EDA 实验室还能报名吗？", "现在 EDA 实验室还能报名吗？"):
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode),
+                                 ("insufficient_evidence", "insufficient_data"))
+                self.assertEqual(result.citations, [])
+                self.assertNotIn("报名截止日期", result.answer)
+        for query in ("EDA 实验室怎么报名？", "EDA 实验室报名流程是什么？", "EDA 实验室报名材料有哪些？"):
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+                self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+
+    async def test_beta_s4_b10_recruitment_and_research_stay_in_their_own_category(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
+        recruitment = self.package.model_copy(deep=True)
+        research = self.public_lab_package("eda-r4", "EDA创新实验室", year=2026)
+        workflow = await self.workflow(recruitment)
+        await workflow.retriever.index_document(research)
+        workflow.llm_client = _AllEvidenceLLM()
+        registration = await workflow.run(self.request("EDA 实验室怎么报名？"))
+        self.assertEqual((registration.status, registration.answer_mode), ("answered", "historical"))
+        self.assertEqual({item.source_url for item in registration.citations},
+                         {recruitment.metadata.source_url})
+        introduction = await workflow.run(self.request("EDA 实验室研究什么？"))
+        self.assertEqual((introduction.status, introduction.answer_mode), ("answered", "historical"))
+        self.assertEqual({item.source_url for item in introduction.citations}, {research.metadata.source_url})
+        # No answer may mix the other category's evidence.
+        self.assertNotIn(research.chunks[0].content, [item.excerpt for item in registration.citations])
+        self.assertNotIn(recruitment.chunks[0].content, [item.excerpt for item in introduction.citations])
+
+    async def test_beta_s4_23_current_notice_answers_current_policy(self):
+        direction = alpha_business_rules.RESOURCE_DIRECTION_CODE
+        metadata = self.package.metadata
+        metadata.record_code = "SYNTH-CURRENT-R3-2026"
+        metadata.title = "合成测试：2026年EDA实验室报名通知"
+        metadata.document_type = "报名通知"
+        metadata.category_name = "实验室与科研团队"
+        metadata.business_direction_codes = [direction]
+        metadata.source_url = "https://ccds.fzu.edu.cn/test/eda-current.htm"
+        metadata.applicability_raw = {
+            "适用年度": "2026年", "适用年级": "大二", "适用专业": "软件工程", "适用对象": "本科生",
+        }
+        metadata.deadline_on = date(2026, 12, 1)
+        metadata.timeliness_verification_status = TimelinessVerificationStatus.CURRENT
+        self.package.chunks[0].content = "EDA实验室2026年面向大二软件工程专业本科生接收报名，报名截止2026-12-01。"
+        workflow = await self.workflow()
+        # S4-23: an approved current R3 answers as current policy, not a procedure.
+        for query in ("现在能进 EDA 实验室吗？", "现在能进入 EDA 实验室吗？"):
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+                self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+        # How-to questions keep procedure_reference.
+        result = await workflow.run(self.request("EDA 实验室怎么报名？"))
+        self.assertEqual((result.status, result.answer_mode), ("answered", "procedure_reference"))
+        self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
 
     async def test_beta_s4_current_plan_counts_cannot_answer_live_quota(self):
         self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT)

@@ -62,6 +62,9 @@ _PUBLIC_LAB_LIST = re.compile(
     r"(?:里|内)?(?:当时|以前|往年|现在|目前|当前|最新|现有)?"
     r"(?:(?:都)?(?:有)?(?:哪些|什么)实验室|(?:的)?实验室(?:名单|名录|一览|列表|目录))"
 )
+# A bare lab alias must look like an acronym (EDA, ROIS, ...), not like an
+# arbitrary English word or prefix that happens to precede "研究什么".
+_BARE_ACRONYM_PATTERN = r"[A-Z][A-Z0-9]{1,5}(?![A-Za-z0-9_-])"
 _PUBLIC_LAB_RESEARCH = re.compile(
     r"(?:的|主要)?(?:当时|以前|现在|目前|当前)?(?:主要)?"
     r"(?:研究什么|研究哪些(?:内容|方向)|(?:的)?研究(?:方向|内容)(?:介绍|是什么|有哪些)?"
@@ -123,9 +126,18 @@ _RECRUITMENT_SUFFIX = rf"{_STILL}(?:{_RECRUITING}|{_QUOTA})(?:吗|么)?[？?。]
 _RECRUITMENT_FOLLOW_UP = re.compile(rf"(?:请问[，,]?\s*|那\s*)?(?P<question>{_RECRUITMENT_SUFFIX})")
 _TEAM_PURPOSE_REPLY = re.compile(r"(?:报名|怎么报名|怎么进|加入|研究方向|研究什么)[？?。]*")
 _TEAM_REGISTRATION = re.compile(r"报名|怎么进|如何进|加入|招新")
+# Only an explicit process request belongs on the annual how-to path.  Bare
+# "能报名吗/可以报名吗" asks about the current status or personal eligibility and
+# must not inherit a historical notice through this branch.
 _LAB_RECRUITMENT_PROCESS = re.compile(
     r"(?:怎么|如何)(?:报名|申请|进|加入)|报名(?:流程|材料|方式|入口|步骤|办法)"
-    r"|(?:还|仍)?(?:能|可以)报名(?:吗|么)?[？?。]*$"
+)
+# Admission/eligibility questions ask for the current receiving conditions, not a
+# procedure reference (S4-23).  How-to questions keep procedure_reference.
+_LAB_ADMISSION_INTENT = re.compile(
+    r"(?:能不能|能否|可不可以|是否可以|是否|能|可以)(?:够)?(?:进|进入|加入)"
+    r"|(?:接收|招募|招新|申请|报名|入组|加入)(?:对象|要求|条件|资格)|接收哪些|接收什么"
+    r"|我[^？?，,。]{0,20}(?:能|可|是否)[^？?，,。]{0,8}(?:进|加入)"
 )
 _LAB_ELIGIBILITY_PERSONAL = re.compile(
     r"(?:我|本人).{0,14}(?:能|可以|是否|能不能).{0,8}(?:进|加入|报名)"
@@ -289,25 +301,41 @@ def _previous_lab_topic(turns: list[ConversationTurn]) -> str | None:
     return None
 
 
-def _resolve_lab_contact(follow_up: re.Match[str], topic: str) -> str | None:
+def _clean_lab_label(text: str) -> str:
+    """Drop a leading year or batch so it never becomes part of the lab name."""
+    stripped = _PUBLIC_BATCH.sub("", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", text))
+    return stripped.strip().lstrip("的").strip()
+
+
+def _resolve_lab_contact(follow_up: re.Match[str], topic: str, query: str) -> str | None:
     labs = {
-        _lab_key(match["name"]): match["name"]
+        _lab_key(name): name
         for clause in _LAB_LIST_SEPARATOR.split(topic)
         for match in _LAB_SUBJECT.finditer(clause.strip())
-        if _lab_key(match["name"]) not in _GENERIC_LAB_NAMES
+        if (name := _clean_lab_label(match["name"])) and _lab_key(name) not in _GENERIC_LAB_NAMES
     }
-    if len(labs) == 1:
-        return f"{next(iter(labs.values()))} {follow_up['question']}？"
-    return None
+    if len(labs) != 1:
+        return None
+    # Inherit the year and batch named in the previous topic, but never override
+    # a value the current turn states itself.
+    question = follow_up["question"]
+    prefix = ""
+    if not (_PERIOD.search(question) or _PUBLIC_BATCH.search(question)):
+        year = _PERIOD.search(topic)
+        batch = _PUBLIC_BATCH.search(topic)
+        prefix = (year.group() if year else "") + (_batch_name(batch) if batch else "")
+    return f"{prefix}{next(iter(labs.values()))} {question}？"
 
 
 def contextual_request(request: AgentRequest) -> AgentRequest:
     """Keep one recent user topic and the latest values of recognized slots."""
     query = request.query.strip()
     if (contact := _CONTACT_FOLLOW_UP.fullmatch(query)) and (topic := _previous_lab_topic(request.history)):
-        # Carry the lab name, and read time markers only from this contact turn.
-        # If the previous topic does not name a unique lab, leave the subject open.
-        return request.model_copy(update={"query": _resolve_lab_contact(contact, topic) or query, "history": []})
+        # Carry the lab name plus the year and batch named in the previous topic;
+        # time markers written in this contact turn win.  If the previous topic
+        # does not name a unique lab, leave the subject open.
+        return request.model_copy(update={"query": _resolve_lab_contact(contact, topic, query) or query,
+                                         "history": []})
 
     batch_reply = _PUBLIC_BATCH.fullmatch(query.rstrip("呢。.!？?").strip())
     turns = request.history
@@ -322,7 +350,7 @@ def contextual_request(request: AgentRequest) -> AgentRequest:
             if batch_reply and (_year_reply(text) or _PUBLIC_BATCH.fullmatch(text.rstrip("呢。.!？?").strip())):
                 continue
             if (contact := _CONTACT_FOLLOW_UP.fullmatch(text)) and (topic := _previous_lab_topic(turns[:index])):
-                if resolved_contact := _resolve_lab_contact(contact, topic):
+                if resolved_contact := _resolve_lab_contact(contact, topic, text):
                     turns = [*turns[:index], turn.model_copy(update={"content": resolved_contact}), *turns[index + 1:]]
             break
     if batch_reply:
@@ -564,7 +592,7 @@ class PublicLabQuestion:
 
     @classmethod
     def parse(cls, query: str) -> PublicLabQuestion | None:
-        bare_prefix = re.match(r"[A-Za-z][A-Za-z0-9_-]*", query.strip())
+        bare_prefix = re.match(_BARE_ACRONYM_PATTERN, query.strip())
         if (_topics(query) != {3} and bare_prefix is None) or _PUBLIC_LAB_UNSAFE.search(query):
             return None
         text = re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", query)
@@ -580,7 +608,7 @@ class PublicLabQuestion:
         # The S4 matrix explicitly accepts a bare acronym (e.g. "EDA研究什么")
         # as a lab alias.  Keep it scoped to research questions; do not parse
         # arbitrary short words as resource subjects.
-        bare = re.match(r"[A-Za-z][A-Za-z0-9_-]*", text)
+        bare = re.match(_BARE_ACRONYM_PATTERN, text)
         if bare and _PUBLIC_LAB_RESEARCH.fullmatch(text[bare.end():].strip()):
             subject = _lab_key(bare.group())
             if subject not in _GENERIC_LAB_NAMES:
@@ -826,7 +854,13 @@ class PolicyScope:
                 or self.lab_recruitment is not None) and deadline is None:
             return None
         if notice:
-            return (AnswerMode.CURRENT_POLICY if self.lab_contact else AnswerMode.PROCEDURE_REFERENCE,
+            # A current college recruitment notice answers status, eligibility and
+            # plan facts as current_policy (S4-23).  Only how-to questions remain
+            # procedure_reference, and other annual notices keep their old mode.
+            current_scope = (self.lab_contact
+                             or (_is_college_resource(metadata, _R3_CATEGORY)
+                                 and bool(_LAB_ADMISSION_INTENT.search(self.fact_question))))
+            return (AnswerMode.CURRENT_POLICY if current_scope else AnswerMode.PROCEDURE_REFERENCE,
                     period.label if period else None)
         return (AnswerMode.CURRENT_POLICY,
                 period.label if period and (self.public_lab is not None or self.lab_recruitment is not None) else None)
