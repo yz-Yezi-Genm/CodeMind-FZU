@@ -172,10 +172,21 @@ _COMPETITION_TOPIC = re.compile(
 )
 _RECOMMENDATION_TOPIC = re.compile(r"推免|保研|免试攻读|直博")
 _SCHOLARSHIP_TOPIC = re.compile(r"奖学金|助学金|奖助|单项奖|励志奖")
+# A bare uppercase acronym is an explicit lab alias (EDA / ROIS).  Only a
+# how-to or research request counts; other words never become lab subjects.
+_BARE_LAB_ALIAS = r"(?<![A-Za-z])[A-Z][A-Z0-9]{1,5}(?![A-Za-z0-9_-])"
+_BARE_LAB_JOIN = re.compile(
+    rf"{_BARE_LAB_ALIAS}\s*(?:(?:怎么|如何)(?:报名|申请|进|加入)"
+    r"|报名(?:流程|材料|方式|入口|步骤|办法))"
+)
+_BARE_LAB_INTRO = re.compile(
+    rf"{_BARE_LAB_ALIAS}\s*(?:的|主要)?(?:研究什么|研究哪些|研究(?:方向|内容)|做什么研究)"
+)
 _RESOURCE_TOPIC = re.compile(
     r"资源|实验室|科研团队|课题组|进组|导师|培养方案|课程|选课|辅修|通识"
     r"|学位要求|科研项目|大创|开放探索|青禾计划|办事|渠道|通知公告|通知在哪|在哪看"
     r"|(?<![A-Za-z])[A-Za-z][A-Za-z0-9_-]*\s*(?:主要)?研究(?:什么|方向|内容)"
+    rf"|{_BARE_LAB_JOIN.pattern}"
     r"|办公地点|办公室|联系方式|电话|邮箱|官网|学院简介|系所简介|教师主页"
     r"|学院.*(?:竞赛|比赛).*(?:报名|目录|名单|有哪些)"
 )
@@ -978,9 +989,10 @@ def _resource_categories(text: str) -> set[str]:
         current = part.strip()
         if not current:
             continue
-        if _LAB_QUESTION.search(current) or r3_team_names(current):
-            join = bool(_LAB_JOIN.search(current))
-            intro = bool(_LAB_INTRO.search(current))
+        if (_LAB_QUESTION.search(current) or r3_team_names(current) or _BARE_LAB_JOIN.search(current)
+                or _BARE_LAB_INTRO.search(current)):
+            join = bool(_LAB_JOIN.search(current) or _BARE_LAB_JOIN.search(current))
+            intro = bool(_LAB_INTRO.search(current) or _BARE_LAB_INTRO.search(current))
             contact = bool(_LAB_CONTACT.search(current))
             if join or contact:
                 categories.add(RES_LAB)

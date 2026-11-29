@@ -161,6 +161,7 @@ _LAB_REFERENCE_TEXT = re.compile(r"(?:这[个所]|该|那[个所])实验室")
 _CONTACT_FOLLOW_UP = re.compile(
     rf"(?:(?:那么|那|请问)[，,：:\s]*)?(?:{_LAB_REFERENCE_TEXT.pattern}\s*(?:的)?)?"
     rf"(?P<question>(?:(?:{_PERIOD.pattern}|{_RELATIVE_PERIOD.pattern}|{_HISTORY.pattern}|"
+    rf"{_PUBLIC_BATCH.pattern}|"
     r"现在|目前|当前|如今|当下|现阶段|当年的)\s*(?:度|的)?\s*)?"
     r"(?:招募通知|报名通知|通知|资料)?(?:里|中)?(?:的)?\s*"
     r"(?:(?:联系人|负责人|联系方式|联系电话|电话|邮箱)(?:是(?:谁|什么|多少)|有吗)?"
@@ -301,6 +302,29 @@ def _previous_lab_topic(turns: list[ConversationTurn]) -> str | None:
     return None
 
 
+def _bare_lab_acronym(text: str) -> str | None:
+    """Read "EDA怎么报名" as the acronym alias of a lab, not any English prefix.
+
+    A bare alias only counts when it is an uppercase acronym and the rest of the
+    sentence is exactly a how-to request; the alias table itself stays in
+    ``_matches_lab``, so an acronym that names no approved resource matches
+    nothing.
+    """
+    bare = re.match(_BARE_ACRONYM_PATTERN, text)
+    rest = text[bare.end():].strip().rstrip("？?。！!") if bare else ""
+    if not bare or not re.fullmatch(rf"(?:{_LAB_RECRUITMENT_PROCESS.pattern})(?:是什么|有哪些|怎么走|在哪里)?",
+                                    rest):
+        return None
+    subject = _lab_key(bare.group())
+    return subject if subject not in _GENERIC_LAB_NAMES else None
+
+
+def _lab_question(text: str) -> bool:
+    """A lab question, including a bare-acronym one that names no "实验室"."""
+    return bool(PublicLabQuestion.parse(text) or LabContactQuestion.parse(text)
+                or LabRecruitmentQuestion.parse(text))
+
+
 def _clean_lab_label(text: str) -> str:
     """Drop a leading year or batch so it never becomes part of the lab name."""
     stripped = _PUBLIC_BATCH.sub("", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", text))
@@ -316,15 +340,23 @@ def _resolve_lab_contact(follow_up: re.Match[str], topic: str, query: str) -> st
     }
     if len(labs) != 1:
         return None
-    # Inherit the year and batch named in the previous topic, but never override
-    # a value the current turn states itself.
+    # The year, the batch and the lab name are independent slots: each one is
+    # taken from this turn when written here, otherwise from the previous topic.
+    # Asking "现在/目前/当前" must not drag the previous year or batch along.
     question = follow_up["question"]
-    prefix = ""
-    if not (_PERIOD.search(question) or _PUBLIC_BATCH.search(question)):
-        year = _PERIOD.search(topic)
-        batch = _PUBLIC_BATCH.search(topic)
-        prefix = (year.group() if year else "") + (_batch_name(batch) if batch else "")
-    return f"{prefix}{next(iter(labs.values()))} {question}？"
+    current_intent = bool(_CURRENT.search(question) or _RELATIVE_PERIOD.search(question))
+    slots: list[str] = []
+    for pattern, render in ((_PERIOD, lambda match: match.group()),
+                            (_PUBLIC_BATCH, _batch_name)):
+        if pattern.search(question):
+            # Written here already: the follow-up text carries it.
+            continue
+        if current_intent:
+            continue
+        inherited = pattern.search(topic)
+        if inherited:
+            slots.append(render(inherited))
+    return f"{''.join(slots)}{next(iter(labs.values()))} {question}？"
 
 
 def contextual_request(request: AgentRequest) -> AgentRequest:
@@ -416,18 +448,21 @@ def contextual_request(request: AgentRequest) -> AgentRequest:
         content = turn.content
         for start, end in sorted(set(removals), reverse=True):
             content = content[:start] + content[end:]
-        if topics or any(slot.search(content) for slot in _SLOTS) or _FOLLOW_UP.search(content):
+        lab_turn = _lab_question(content)
+        if (topics or any(slot.search(content) for slot in _SLOTS) or _FOLLOW_UP.search(content)
+                or lab_turn):
             if content.strip():
                 history.append(turn.model_copy(update={"content": content.strip()}))
-        if topics:
+        if topics or lab_turn:
             break
-    if history and not any(_topics(turn.content) for turn in history):
+    if history and not any(_topics(turn.content) or _lab_question(turn.content) for turn in history):
         history.clear()
     resolved_query = request.query
     if history:
         topic = history[-1].content
         year = _year_reply(query)
-        if year and (_HISTORY.search(topic) or LabContactQuestion.parse(topic)):
+        if year and (_HISTORY.search(topic) or LabContactQuestion.parse(topic)
+                     or PublicLabQuestion.parse(topic) or LabRecruitmentQuestion.parse(topic)):
             # The rules prioritize the current turn for year and time intent.
             # Pass both the inherited historical subject and the new year together.
             subject = history.pop().content.strip().rstrip("？?。！!")
@@ -558,7 +593,7 @@ class LabRecruitmentQuestion:
 
     @classmethod
     def parse(cls, query: str) -> LabRecruitmentQuestion | None:
-        if _topics(query) != {3} or not _LAB_RECRUITMENT_PROCESS.search(query):
+        if not _LAB_RECRUITMENT_PROCESS.search(query):
             return None
         # Verified R3 team names keep their dedicated registration path; do not
         # duplicate them into the ordinary-lab R3 enumeration here.
@@ -568,12 +603,19 @@ class LabRecruitmentQuestion:
         if (_LAB_ELIGIBILITY_PERSONAL.search(query)
                 and not re.search(r"怎么|如何|流程|材料|方式|入口|步骤|办法", query)):
             return None
-        text = _PUBLIC_BATCH.sub("", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", query))
-        subjects = _named_labs(text.strip())
+        text = _PUBLIC_BATCH.sub("", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", query)).strip()
+        subjects = _named_labs(text)
+        # "EDA怎么报名" carries no lab noun, so the bare acronym is what makes it
+        # an R3 recruitment question.  It stays limited to uppercase acronyms.
+        acronym = None if subjects or _QINGHE in query else _bare_lab_acronym(text)
+        if _topics(query) != {3} and acronym is None:
+            return None
         if len(subjects) == 1:
             subject = next(iter(subjects))
         elif not subjects and _QINGHE in query:
             subject = _QINGHE_LABS
+        elif acronym is not None:
+            subject = acronym
         else:
             return None
         return cls(subject)

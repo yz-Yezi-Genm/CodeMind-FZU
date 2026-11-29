@@ -1488,7 +1488,7 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_beta_s4_contact_followup_inherits_year_and_batch(self):
         first = self.historical_contact_package(2026, "甲老师", batch="第一批")
         second = self.historical_contact_package(2026, "乙老师", batch="第二批")
-        older = self.historical_contact_package(2025, "丙老师")
+        older = self.historical_contact_package(2025, "丙老师", batch="第二批")
         workflow = await self.workflow(first)
         for package in (second, older):
             await workflow.retriever.index_document(package)
@@ -1511,12 +1511,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([item["excerpt"] for item in inherited["citations"]], [second.chunks[0].content])
             session = opening["conversation_id"]
 
-            # The current turn's own year outranks the inherited one.
-            start = (await client.post("/api/v1/ask", json={
-                "query": "2026年第一批 EDA 实验室联系人是谁？", "conversation_id": session,
-            })).json()
-            self.assertEqual((start["status"], start["answer_mode"]), ("answered", "historical"))
-            self.assertIn("甲老师", start["answer"])
+            # The current turn's own year outranks the inherited one, while the
+            # batch slot is still inherited from the same previous topic.
             override = (await client.post("/api/v1/ask", json={
                 "query": "2025年联系人是谁？", "conversation_id": session,
             })).json()
@@ -1526,6 +1522,123 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("甲老师", override["answer"])
             self.assertNotIn("乙老师", override["answer"])
             self.assertEqual([item["excerpt"] for item in override["citations"]], [older.chunks[0].content])
+
+            # A batch written in this turn replaces the inherited one.
+            start = (await client.post("/api/v1/ask", json={
+                "query": "2026年第一批 EDA 实验室联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((start["status"], start["answer_mode"]), ("answered", "historical"))
+            self.assertIn("甲老师", start["answer"])
+
+    async def test_beta_s4_contact_followup_inherits_each_slot_independently(self):
+        first = self.historical_contact_package(2026, "甲老师", batch="第一批")
+        second = self.historical_contact_package(2026, "乙老师", batch="第二批")
+        older = self.historical_contact_package(2025, "丙老师", batch="第二批")
+        workflow = await self.workflow(first)
+        for package in (second, older):
+            await workflow.retriever.index_document(package)
+        service = ConversationAgentService(workflow, InMemoryConversationStore())
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=service)),
+                                     base_url="http://test") as client:
+            opening = (await client.post("/api/v1/ask", json={
+                "query": "2026年第二批 EDA 实验室怎么报名？",
+            })).json()
+            self.assertEqual((opening["status"], opening["answer_mode"]), ("answered", "historical"))
+            session = opening["conversation_id"]
+
+            # Own year, inherited batch: the two slots do not travel together.
+            by_year = (await client.post("/api/v1/ask", json={
+                "query": "2025年联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((by_year["status"], by_year["answer_mode"]), ("answered", "historical"))
+            self.assertIn("丙老师", by_year["answer"])
+            self.assertIn("2025年第2批", by_year["answer"])
+            self.assertNotIn("乙老师", by_year["answer"])
+            self.assertEqual([item["excerpt"] for item in by_year["citations"]], [older.chunks[0].content])
+
+            # Inherited year, own batch: the previous topic still supplies 2026.
+            by_batch = (await client.post("/api/v1/ask", json={
+                "query": "第一批联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((by_batch["status"], by_batch["answer_mode"]), ("answered", "historical"))
+            self.assertIn("甲老师", by_batch["answer"])
+            self.assertIn("2026年第1批", by_batch["answer"])
+            self.assertNotIn("乙老师", by_batch["answer"])
+            self.assertNotIn("丙老师", by_batch["answer"])
+            self.assertEqual([item["excerpt"] for item in by_batch["citations"]], [first.chunks[0].content])
+
+    async def test_beta_s4_contact_followup_drops_the_historical_year_when_asking_now(self):
+        archived = self.historical_contact_package(2024, "丁老师")
+        workflow = await self.workflow(archived)
+        service = ConversationAgentService(workflow, InMemoryConversationStore())
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=service)),
+                                     base_url="http://test") as client:
+            first = (await client.post("/api/v1/ask", json={
+                "query": "2024年 EDA 实验室联系人是谁？",
+            })).json()
+            self.assertEqual((first["status"], first["answer_mode"]), ("answered", "historical"))
+            self.assertIn("丁老师", first["answer"])
+            # "现在" must not inherit 2024; the historical contact stays out of it.
+            now = (await client.post("/api/v1/ask", json={
+                "query": "那现在该联系谁？", "conversation_id": first["conversation_id"],
+            })).json()
+        self.assertEqual((now["status"], now["answer_mode"]), ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(now["citations"], [])
+        self.assertNotIn("丁老师", now["answer"] or "")
+        self.assertNotIn("2024", now["answer"] or "")
+
+    async def test_beta_s4_r3_bare_alias_answers_the_registration_process(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
+        workflow = await self.workflow()
+        for query in ("EDA怎么报名？", "EDA 报名流程是什么？", "EDA报名材料有哪些？"):
+            with self.subTest(query=query):
+                scope = PolicyScope.from_request(self.request(query), workflow.today())
+                self.assertEqual(scope.lab_recruitment.subject, "eda")
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+                self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+                self.assertIn("2026", result.answer)
+        # A bare alias stays an uppercase acronym: no lowercase word or arbitrary prefix.
+        for query in ("eda怎么报名？", "abc怎么报名？", "奖学金怎么报名？"):
+            with self.subTest(query=query):
+                self.assertIsNone(PolicyScope.from_request(self.request(query), workflow.today()).lab_recruitment)
+                result = await workflow.run(self.request(query))
+                # No R3 alias is resolved, so nothing may be answered from the notice.
+                self.assertNotEqual(result.status, "answered")
+                self.assertEqual(result.citations, [])
+                self.assertNotIn("报名截止日期", result.answer or "")
+
+    async def test_beta_s4_b9_bare_alias_clarifies_year_and_keeps_its_own_locator(self):
+        newer = self.public_lab_package("eda-2026", "EDA创新实验室", year=2026, source="eda-2026")
+        newer.chunks[0].locator = "R4!B3:E3"
+        newer.chunks[0].original_locator = "需求一览表!B3:E3"
+        older = self.public_lab_package("eda-2024", "EDA创新实验室", year=2024, source="eda-2024")
+        older.chunks[0].locator = "R4!B9:E9"
+        older.chunks[0].original_locator = "需求一览表!B9:E9"
+        workflow = await self.workflow(newer)
+        await workflow.retriever.index_document(older)
+        service = ConversationAgentService(workflow, InMemoryConversationStore())
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=service)),
+                                     base_url="http://test") as client:
+            response = await client.post("/api/v1/ask", json={"query": "EDA研究什么？"})
+            self.assertEqual(response.status_code, 200)
+            ambiguous = response.json()
+            # Two different years behind one bare alias: ask the year, choose nothing.
+            self.assertEqual(ambiguous["status"], "needs_clarification")
+            self.assertIn("年度", ambiguous["clarifying_question"])
+            self.assertIsNone(ambiguous["answer"])
+            self.assertEqual(ambiguous["citations"], [])
+            self.assertEqual(self.observed, [])
+            chosen = (await client.post("/api/v1/ask", json={
+                "query": "2024年", "conversation_id": ambiguous["conversation_id"],
+            })).json()
+        self.assertEqual((chosen["status"], chosen["answer_mode"]), ("answered", "historical"))
+        self.assertEqual(len(chosen["citations"]), 1)
+        citation = chosen["citations"][0]
+        self.assertEqual(citation["excerpt"], older.chunks[0].content)
+        self.assertEqual(citation["source_url"], older.metadata.source_url)
+        self.assertEqual(citation["original_locator"], older.chunks[0].original_locator)
+        self.assertNotEqual(citation["excerpt"], newer.chunks[0].content)
 
     def _assert_conditions_without_verdict(self, answer: str) -> None:
         """The answer states the recorded conditions and judges nobody."""
