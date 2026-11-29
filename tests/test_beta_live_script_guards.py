@@ -68,6 +68,29 @@ class BetaLiveScriptGuardTests(unittest.TestCase):
         factory.assert_not_called()
         settings_factory.assert_not_called()
 
+    def test_stage3_env_file_without_live_is_not_loaded(self):
+        stderr = StringIO()
+        with (
+            redirect_stderr(stderr),
+            patch("dotenv.load_dotenv") as load_env,
+            patch.object(
+                check_stage3_backend_live,
+                "create_qwen_client_from_env",
+            ) as factory,
+            patch.dict(sys.modules, {"backend.app.alpha": None}),
+            patch.object(AppSettings, "from_env") as settings_factory,
+            self.assertRaises(SystemExit) as raised,
+        ):
+            check_stage3_backend_live.main(
+                ["--env-file", "must-not-be-read.env"]
+            )
+
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("Add --live", stderr.getvalue())
+        load_env.assert_not_called()
+        factory.assert_not_called()
+        settings_factory.assert_not_called()
+
 
 class BetaLiveSyntheticCorpusTests(unittest.IsolatedAsyncioTestCase):
     async def test_renamed_synthetic_corpus_loads_and_retrieves(self):

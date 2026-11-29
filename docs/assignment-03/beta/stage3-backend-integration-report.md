@@ -179,6 +179,8 @@ HTTP 200、`answered`、`current_policy` 和非空 Citation。第二次真实模
 完整响应记录见 [stage3-backend-live.txt](evidence/stage3-backend-live.txt)。
 联调脚本未传 `--live` 时以退出码 2 安全结束，见
 [stage3-script-guard.txt](evidence/stage3-script-guard.txt)。
+即使用户提供 `--env-file`、但没有提供 `--live`，也会在读取环境文件前退出；
+自动化记录见 [stage3-live-guard-tests.txt](evidence/stage3-live-guard-tests.txt)。
 
 ## 5. 模型与 Citation 安全边界
 
@@ -230,7 +232,7 @@ E1-4e1cadf2bd3b4364b482fda55787d5fc
 | Python 3.10.11 全量 | 716 passed, 1 failed, 3 skipped, 332 subtests |
 | 排除单一上游陈旧断言后，Python 3.14.4 | 716 passed, 3 skipped, 1 deselected |
 | 排除单一上游陈旧断言后，Python 3.10.11 | 716 passed, 3 skipped, 1 deselected |
-| Qwen live-entry guards | 4 passed |
+| `test_beta_live_script_guards.py` | 新增 env-file 场景后 `5 passed`（4 项安全门禁 + 1 项合成资料检索） |
 | Mock 异常与 evidence 边界 | 10 passed, 30 subtests |
 | 正式知识库风控 | 2 passed |
 | 候选资料隔离 | 9 包 / 514 片段，0 个可检索 |
