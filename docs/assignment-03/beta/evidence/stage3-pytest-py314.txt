@@ -1,0 +1,53 @@
+....................................................... [  7%]
+............................. [ 11%]
+.......................................................F........................s............................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+................................................................s....... [ 61%]
+................................................................... [ 70%]
+........................................................................ [ 80%]
+.................................s........................ [ 88%]
+........................................................ [ 96%]
+.........................                              [100%]
+================================== FAILURES ===================================
+_ MergedRulesRetrieverIntegrationTests.test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions _
+
+self = <test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests testMethod=test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions>
+
+    async def test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions(self):
+        self.volunteer_scoring_package()
+        approved = await self.workflow()
+        for question in ("2028届推免志愿服务30小时算多少分？", "最新推免志愿服务30小时算多少分？"):
+            result = await approved.run(self.request(question))
+            self.assertEqual(result.status, "insufficient_evidence")
+            self.assertEqual(result.citations, [])
+        switched = await approved.run(self.request("那30小时呢", ["2027届推免志愿服务计分？", "奖学金有哪些？"]))
+        self.assertEqual(switched.status, "needs_clarification")
+        self.assertEqual(self.observed, [])
+
+        # Unrelated requests still use the standard constrained generation path.
+        for question in ("2027届推免推荐资格申请流程是什么？", "2027届推免推荐资格要提交什么材料？"):
+            before = len(self.observed)
+            result = await approved.run(self.request(question, ["2027届志愿服务30小时加几分？"]))
+            self.assertEqual(result.status, "answered")
+            self.assertEqual(len(self.observed), before + 1)
+            self.assertNotIn("项目解释口径", result.answer)
+
+        source = (ROOT / "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json")
+        candidate = DocumentPackage.model_validate_json(source.read_bytes())
+        self.assertEqual(candidate.metadata.retrieval_status, "blocked")
+>       self.assertIs(candidate.metadata.temporal_notes["human_approved"], False)
+E       AssertionError: True is not False
+
+tests\test_agent_workflow_qwen.py:2381: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\22120\Desktop\软件工程团队实践\CodeMind-FZU\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_agent_workflow_qwen.py:2477: Real Qwen acceptance requires explicit opt-in and approved packages
+SKIPPED [1] tests\test_alpha_e2e.py:493: 未启用 RUN_LIVE_QWEN_TESTS=1，跳过真实 Qwen 集成测试。
+SKIPPED [1] tests\test_document_processing.py:255: 当前操作系统账户不允许创建符号链接
+1 failed, 715 passed, 3 skipped, 1 warning, 332 subtests passed in 30.85s

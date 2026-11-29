@@ -1,0 +1,8 @@
+Stage 3 live-entry guard
+Date: 2026-11-29 (Asia/Shanghai)
+Command: python -X utf8 -m scripts.check_stage3_backend_live
+Exit: 2
+Expected: no --live supplied, so no app initialization or paid model request.
+usage: python.exe -m scripts.check_stage3_backend_live [-h] [--live]
+                                                       [--env-file ENV_FILE]
+python.exe -m scripts.check_stage3_backend_live: error: Add --live to explicitly run the paid Stage 3 check; no request was sent
