@@ -46,4 +46,4 @@ tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_20_live_quota_is_i
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_entry_without_current_notice PASSED [ 96%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-======================== 29 passed, 1 xfailed in 4.29s ========================
+======================== 29 passed, 1 xfailed in 5.49s ========================

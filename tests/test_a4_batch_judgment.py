@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from datetime import date
 from hashlib import sha256
@@ -171,12 +172,18 @@ class A4TestCase(unittest.IsolatedAsyncioTestCase):
                 f.sha256 = sha256(data).hexdigest()
 
     async def make(self, packages, query):
+        result, _ = await self.make_with_workflow(packages, query)
+        return result
+
+    async def make_with_workflow(self, packages, query):
+        """返回 (result, workflow)，供需要核查内部索引状态的用例使用。"""
         self._write_files(packages)
         wf = await create_alpha_workflow(
             packages, file_root=self.file_root, llm_client=self._llm(), today=lambda: TODAY,
         )
-        return await wf.run(AgentRequest(request_id=uuid4(), conversation_id=uuid4(),
-                                        query=query, history=[]))
+        result = await wf.run(AgentRequest(request_id=uuid4(), conversation_id=uuid4(),
+                                          query=query, history=[]))
+        return result, wf
 
     async def make_with_retriever(self, packages, query, retriever_factory):
         self._write_files(packages)
@@ -274,14 +281,30 @@ class A4BatchJudgmentTests(A4TestCase):
         self.assertIsNone(result.clarifying_question, msg="无批次标注时不得追问批次")
 
     async def test_b6_blocked_batch_does_not_participate(self):
-        """B6：review_only/blocked 批次不参与批次判断；结果等同未挂该批次。"""
-        result = await self.make([
-            roster("b6ok", ["EDA实验室"], year=2025),
-            roster("b6bl", ["EDA实验室"], year=2026, retrieval="review_only"),
-        ], "学院有哪些实验室？")
+        """B6：review_only/blocked 批次不参与批次判断；结果等同未挂该批次。
+
+        防假阳性：先确认两个包**都已成功索引**（否则「答案无 2026」可能只是没索引），
+        再断言 review_only 的 2026 在枚举层被过滤、回答只引用 2025。
+        """
+        ok_pkg = roster("b6ok", ["EDA实验室"], year=2025)
+        blocked_pkg = roster("b6bl", ["EDA实验室"], year=2026, retrieval="review_only")
+        result, wf = await self.make_with_workflow([ok_pkg, blocked_pkg], "学院有哪些实验室？")
+
+        # 1) 两个包都已进入索引（review_only 不阻止索引，只阻止检索开放）
+        listed = wf.retriever.list_document_metadata(
+            business_direction_code=alpha_business_rules.RESOURCE_DIRECTION_CODE,
+            category_name=R4,
+        )
+        record_codes = {m.record_code for m in listed}
+        self.assertIn(ok_pkg.metadata.record_code, record_codes, msg="enabled 包应可枚举")
+        self.assertNotIn(blocked_pkg.metadata.record_code, record_codes,
+                         msg="review_only 包应被枚举过滤")
+
+        # 2) 回答只引用 2025 批次（名录类 citation 的 excerpt 为单行实验室名）
         self.assertAnsweredHistorical(result)
-        self.assertIn("2025", result.answer, msg="只应使用开放的 2025 批次")
+        self.assertIn("2025", result.answer)
         self.assertNotIn("2026", result.answer, msg="blocked 的 2026 不得参与")
+        self.assertEqual([c.excerpt for c in result.citations], ["EDA实验室"])
 
     async def test_b7_no_enumeration_vs_empty_enumeration_are_distinct(self):
         """B7：无枚举方法 → 无法判断；有方法但返回 [] → 无资料；两者可区分。"""
@@ -341,13 +364,16 @@ class A4BatchJudgmentTests(A4TestCase):
 
     async def test_b12_explicit_second_batch_answers_only_second(self):
         """B12：明确问「2026 年第二批」→ answered/historical，只答第二批并声明年度与批次。"""
-        result = await self.make([
-            roster("b12a", ["EDA实验室"], year=2026, batch="第一批"),
-            roster("b12b", ["EDA实验室"], year=2026, batch="第二批"),
-        ], "2026年第二批学院有哪些实验室？")
+        first = roster("b12a", ["EDA实验室"], year=2026, batch="第一批")
+        second = roster("b12b", ["EDA实验室"], year=2026, batch="第二批")
+        result = await self.make([first, second], "2026年第二批学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
-        self.assertIn("第2批", result.answer.replace("第二批", "第2批"))
-        self.assertGreaterEqual(len(result.citations), 1)
+        self.assertIn("2026", result.answer)
+        # 声明的是第 2 批，且不得同时声明第 1 批（名录类 excerpt 为实验室名，两批相同，
+        # 故用批次数与文案判定「只答第二批」而非比对 excerpt）
+        self.assertIn("第2批", result.answer)
+        self.assertNotIn("第1批", result.answer)
+        self.assertEqual(len(result.citations), 1, msg="只应引用第二批的一条记录")
 
     async def test_b13_multiple_records_and_versions_without_labels_merge(self):
         """B13：同年度多 record_code / 多 version_no，无批次标注 → 归并，不追问。"""
@@ -370,8 +396,9 @@ class A4BatchJudgmentTests(A4TestCase):
         result = await self.make(packages, "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
         self.assertIsNone(result.clarifying_question, msg="未标注批次时不得按包/版本数量拆分追问")
-        # 不得出现任何批次序号
-        self.assertNotIn("批", result.answer.replace("批次", ""))
+        # 不得出现任何「第 N 批」序号（正则精确匹配，避免 replace 误伤）
+        self.assertIsNone(re.search(r"第\s*[0-9一二三四五六七八九十]+\s*批", result.answer or ""),
+                          msg=f"不得凭空产生批次序号：{result.answer!r}")
 
     async def test_b15_same_year_different_contacts_ask_which_batch(self):
         """B15：同年度两批联系人不同，未指定批次问联系人 → 追问第几批。"""
@@ -391,7 +418,11 @@ class A4BatchJudgmentTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertIn("乙老师", result.answer)
         self.assertNotIn("甲老师", result.answer)
+        # 精确断言：唯一 citation 的原文来自第二批（含乙老师，不含甲老师）
         self.assertEqual(len(result.citations), 1)
+        self.assertIn("乙老师", result.citations[0].excerpt)
+        self.assertNotIn("甲老师", result.citations[0].excerpt)
+        self.assertIn("第2批", result.answer)
 
     async def test_b17_same_year_same_contact_merges_both_batches(self):
         """B17：同年度两批联系人相同，未指定批次 → 合并两批，各一条 citation，不得表述为当前。"""

@@ -68,6 +68,19 @@
 | B16 | 只用第二批 | answered / historical（仅乙老师） | 1 | ✅ 通过 | `test_b16_explicit_second_batch_uses_only_second_batch` |
 | B17 | 合并两批，各一 citation，不表述为当前 | answered / historical | 2 | ✅ 通过 | `test_b17_same_year_same_contact_merges_both_batches` |
 
+### citation 语义说明（断言设计依据）
+
+实现里有两类回答，`citation.excerpt` 语义不同，测试据此选择断言方式：
+
+| 回答类型 | 出口 | `excerpt` 内容 |
+| --- | --- | --- |
+| 名录类（"学院有哪些实验室"） | `_answer_public_lab_directory` | **单行实验室名**（如 `EDA实验室`），对应 A4 §5「每项以实验室名称开头」 |
+| 研究方向 / 联系人 / 其他 | `_answer_generated` / `_answer_lab_contacts` | 片段原文（可能含 `## R4·...` 标题，见 D-A4-03） |
+
+因此：
+- 名录类用例（B1/B6/B12/B13/B14）断言 `excerpt` 为实验室名，或按条数 + 文案判定；
+- 联系人类用例（B4/B16/B17）断言 `excerpt` 为通知原文，可据此精确区分批次。
+
 ### B11—B17 同年度多批次专项说明（审核重点关注）
 
 同年度「第一批 / 第二批」两类标注下，联系人相同与不同均已覆盖：
@@ -126,7 +139,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | **D-A4-01** | P2 | 查询用全角「ＥＤＡ 实验室」→ `insufficient_evidence`，无法命中 2026 名录 | `PolicyScope.from_request()` 未对 query 做 NFKC 归一化；`_LAB_SUBJECT` 匹配不到全角字母，`public_lab` 解析为 `None` | B8 | **待修**（建议在 query 入口 `unicodedata.normalize("NFKC", query)`） | `test_b8_...` 已用 `expectedFailure` 标记；修复后应转为 unexpected success，届时移除标记 |
 | **D-A4-02** | 口径 | 同 `record_code` 两版本内容仅有错别字差异 → `POLICY_VERSION_CONFLICT` 拒答；A4 B5 期望「归并」 | `coalesce_public_lab_versions()` 用 `{(content, original_locator)}` **严格相等**比较，任何字面差异即冲突 | B5-错别字 | **BLOCKED**（需林彦翔/雷葭雨定口径：严格一致 vs 容错归并） | 未纳入断言，避免以未定口径判定通过/失败 |
-| **D-A4-03** | P3 | 名录类回答的 citation `excerpt` 保留 `## R4·实验室序号N·名称` markdown 标题，展示不干净 | `_answer_public_lab_directory` 直接取 `chunk.content` | B1/B12 等的 citation 文本 | 记录（不影响判定） | 待展示层优化 |
+| **D-A4-03** | P3 | **非名录类**（研究方向/公开介绍）回答直接引用 chunk 原文时，`answer` 含 `## R4·实验室序号N·名称` markdown 标题，展示不干净 | `_answer_generated` 路径直接拼接 `chunk.content` | B5-② 等的 answer 文本 | 记录（不影响判定） | 待展示层优化。**名录类不受影响**：`_answer_public_lab_directory` 已将 citation `excerpt` 置为单行实验室名 |
 
 ---
 
