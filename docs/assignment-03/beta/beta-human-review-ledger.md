@@ -154,4 +154,4 @@
 - 当前状态：source_verification_status=verified；timeliness_verification_status=historical；retrieval_status=blocked；metadata.temporal_notes.human_approved=false。组长已完成限定范围历史签核，但R4 24/24 chunks仍blocked；本次仅登记人工签核结论，未修改候选包、manifest、approved目录或生产检索状态。
 
 
-进度：7/9包、461/514片段人工签核；0包正式放行。
+进度：9/9个候选包均已获得组长限定范围人工签核结论；其中7/9个包（466/514片段）已同步包级人工签核标记。青禾R3/R4仍待技术修复或签核标记同步；0/9包正式放行，全部保持blocked。
