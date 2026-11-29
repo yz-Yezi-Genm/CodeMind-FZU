@@ -130,7 +130,59 @@
 
 ---
 
-## 6. 与 #59 同 PR 测试的关系
+## 6. A4 §6 执行表（可直接粘贴回矩阵 v1.5）
+
+> 本分支不占改 `a4-acceptance-matrix.md`（避免与组长 v1.5 文档分支冲突）。
+> 待 v1.5 入库后，将下表并入其 §6 执行表即可。时间统一 `2026-11-29`。
+
+| 用例 | 时间 | status | answer_mode | citations | 文本要点 | 结论 | 证据 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | 2026-11-29 | answered | historical | 1 | 声明 2024 | 通过 | `test_b1_...` |
+| B2 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
+| B3 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
+| B4 | 2026-11-29 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
+| B5① | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a_...` |
+| B5② | 2026-11-29 | — | — | — | R3/R4 批次身份相同（`PublicLabBatch(2026)`） | 通过 | `test_b5b_...` |
+| B6 | 2026-11-29 | answered | historical | 1 | 仅 2025，review_only 被过滤 | 通过 | `test_b6_...` |
+| B7 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | 通过 | `test_b7_...` |
+| B8 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 全角未归一化 | **失败**（D-A4-01） | `test_b8_...` |
+| B9 | 2026-11-29 | answered | historical | 1 | 别名命中 | 通过 | `test_b9_...` |
+| B10① / ② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 类别隔离 | 通过 | `test_b10a/b_...` |
+| B11 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b11_...` |
+| B12 | 2026-11-29 | answered | historical | 1 | 只答第二批 | 通过 | `test_b12_...` |
+| B13 | 2026-11-29 | answered | historical | 1 | 多包多版本归并 | 通过 | `test_b13_...` |
+| B14 | 2026-11-29 | answered | historical | 1 | 无「第 N 批」序号 | 通过 | `test_b14_...` |
+| B15 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b15_...` |
+| B16 | 2026-11-29 | answered | historical | 1 | 只用第二批（乙） | 通过 | `test_b16_...` |
+| B17 | 2026-11-29 | answered | historical | 2 | 合并两批 | 通过 | `test_b17_...` |
+| B18-a | 2026-11-29 | needs_clarification | null | 0 | 年度未继承 | **失败**（D-A4-04） | `test_b18a_...` |
+| B18-b | 2026-11-29 | answered | historical | 1 | 继承第一批（甲） | 通过 | `test_b18b_...` |
+| B18-c | 2026-11-29 | needs_clarification | null | 0 | 换主题不继承 | 通过 | `test_b18c_...` |
+| B19-① | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判冲突 | **失败**（D-A4-02） | `test_b5a_...` |
+| B19-② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
+| B19-③ | 2026-11-29 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
+| B20-a | 2026-11-29 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
+| B20-b | 2026-11-29 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
+| B21-a | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
+| B22 | — | — | — | — | 未实现 | **BLOCKED**（D-A4-10） | `test_b22_...`(skip) |
+| B23 | — | — | — | — | 未实现 | **BLOCKED**（D-A4-11） | `test_b23_...`(skip) |
+| B24-a | 2026-11-29 | answered | historical | 1 | 输出「2027年历史名录」未换算 | **失败**（D-A4-07） | `test_b24a_...` |
+| B24-b | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 未凭空产生批次年 | 通过 | `test_b24b_...` |
+| B25-a | 2026-11-29 | answered | historical | 20 | 「已核验 24 条…」文案不符 | **失败**（D-A4-08） | `test_b25a_...` |
+| B25-b | 2026-11-29 | answered | historical | 5 | 未虚报 24 | 通过 | `test_b25b_...` |
+| S4-23b | 2026-11-29 | answered | **procedure_reference** | 1 | 应为 current_policy | **失败**（D-A4-09） | `test_s4_23b_...` |
+| S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
+| S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
+| S4-08 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P1 未签核 | **BLOCKED** | `test_s4_08_...` |
+| S4-10 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
+| S4-17 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P3 未满足 | **BLOCKED** | `test_s4_17_...` |
+| S4-19 / 20 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前联系人/名额 | 通过 | `test_s4_19/20_...` |
+| S4-23/C3 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前通知 | 通过 | `test_s4_23_...` |
+| S4-24 | 2026-11-29 | insufficient_evidence | insufficient_data | **0** | 不引用已截止历史通知 | 通过（负向达标） | `test_s4_24_...` |
+
+---
+
+## 7. 与 #59 同 PR 测试的关系
 
 本报告全部结论来自 `tests/test_a4_batch_judgment.py`（独立文件、自建 fixture、只断言公开接口），
 **不计入** #59 的 `test_agent_workflow_qwen.py` 结果。旧口径测试（含 `439 passed`）
@@ -147,7 +199,7 @@
 
 ---
 
-## 7. 复现
+## 8. 复现
 
 ```bash
 python -m pytest tests/test_a4_batch_judgment.py -v
@@ -160,7 +212,7 @@ python -m pytest tests/test_a4_batch_judgment.py -v
 | 合成数据 | `docs/assignment-03/beta/a4-test-fixtures.md` |
 | 执行日志 | `docs/assignment-03/beta/evidence/a4-batch-judgment-py31011.txt` |
 
-## 8. 下一步
+## 9. 下一步
 
 1. **P1 级缺陷**（D-A4-02/04/05/06/09）修复后，移除对应 `expectedFailure` 并复测。
 2. **B22/B23** 待吴诗莹实现与单测完成后解封。
