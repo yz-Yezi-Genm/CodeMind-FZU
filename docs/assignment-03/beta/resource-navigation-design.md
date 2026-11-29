@@ -1,6 +1,6 @@
 # S4 学院资源导航设计
 
-> 负责人：林彦翔　｜　版本：v1.14（2026-11-28）　｜　分支：`docs/beta-resource-navigation`
+> 负责人：林彦翔　｜　版本：v1.15（2026-11-29）　｜　分支：`docs/beta-resource-navigation`
 > 依据：《Beta 冲刺任务书 V2.1》§三.6、《Beta 接口规范 V2.1-Final》§4.2 与 §7.4
 > 下游：雷葭雨《Beta 业务规则》§7（`docs/assignment-03/beta/business-rules.md`）
 

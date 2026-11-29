@@ -139,6 +139,13 @@ _LAB_ADMISSION_INTENT = re.compile(
     r"|(?:接收|招募|招新|申请|报名|入组|加入)(?:对象|要求|条件|资格)|接收哪些|接收什么"
     r"|我[^？?，,。]{0,20}(?:能|可|是否)[^？?，,。]{0,8}(?:进|加入)"
 )
+# Status questions ("现在还招吗", "现在还能报名吗") ask whether the recruitment
+# window is open right now, so an approved current notice answers them as
+# current_policy; they are not annual how-to questions.
+_LAB_STATUS_INTENT = re.compile(
+    r"(?:还|仍)(?:能|可以|会)?(?:报名|申请|招(?:人|收|生|新)?|接收|开放)"
+    r"|(?:现在|目前|当前|如今|当下)(?:还|仍)?(?:在)?(?:招(?:人|收|生|新)?|招募|接收|报名|开放)"
+)
 _LAB_ELIGIBILITY_PERSONAL = re.compile(
     r"(?:我|本人).{0,14}(?:能|可以|是否|能不能).{0,8}(?:进|加入|报名)"
 )
@@ -342,20 +349,21 @@ def _resolve_lab_contact(follow_up: re.Match[str], topic: str, query: str) -> st
         return None
     # The year, the batch and the lab name are independent slots: each one is
     # taken from this turn when written here, otherwise from the previous topic.
-    # Asking "现在/目前/当前" must not drag the previous year or batch along.
+    # A relative time word ("去年") is this turn's own time value: it replaces
+    # the inherited year but leaves the batch slot free to inherit.  Asking
+    # "现在/目前/当前" drops both the previous year and the previous batch.
     question = follow_up["question"]
-    current_intent = bool(_CURRENT.search(question) or _RELATIVE_PERIOD.search(question))
+    current_intent = bool(_CURRENT.search(question))
+    own_year = bool(_PERIOD.search(question) or _RELATIVE_PERIOD.search(question))
     slots: list[str] = []
-    for pattern, render in ((_PERIOD, lambda match: match.group()),
-                            (_PUBLIC_BATCH, _batch_name)):
-        if pattern.search(question):
-            # Written here already: the follow-up text carries it.
-            continue
-        if current_intent:
-            continue
-        inherited = pattern.search(topic)
-        if inherited:
-            slots.append(render(inherited))
+    if not (own_year or current_intent):
+        inherited_year = _PERIOD.search(topic)
+        if inherited_year:
+            slots.append(inherited_year.group())
+    if not (_PUBLIC_BATCH.search(question) or current_intent):
+        inherited_batch = _PUBLIC_BATCH.search(topic)
+        if inherited_batch:
+            slots.append(_batch_name(inherited_batch))
     return f"{''.join(slots)}{next(iter(labs.values()))} {question}？"
 
 
@@ -901,7 +909,8 @@ class PolicyScope:
             # procedure_reference, and other annual notices keep their old mode.
             current_scope = (self.lab_contact
                              or (_is_college_resource(metadata, _R3_CATEGORY)
-                                 and bool(_LAB_ADMISSION_INTENT.search(self.fact_question))))
+                                 and bool(_LAB_ADMISSION_INTENT.search(self.fact_question)
+                                          or _LAB_STATUS_INTENT.search(self.fact_question))))
             return (AnswerMode.CURRENT_POLICY if current_scope else AnswerMode.PROCEDURE_REFERENCE,
                     period.label if period else None)
         return (AnswerMode.CURRENT_POLICY,

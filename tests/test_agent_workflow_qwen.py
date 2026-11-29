@@ -1567,6 +1567,17 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("丙老师", by_batch["answer"])
             self.assertEqual([item["excerpt"] for item in by_batch["citations"]], [first.chunks[0].content])
 
+            # A relative time word is this turn's own year (2025), and the batch
+            # slot still comes from the previous topic (第二批).
+            relative = (await client.post("/api/v1/ask", json={
+                "query": "去年联系人是谁？", "conversation_id": session,
+            })).json()
+            self.assertEqual((relative["status"], relative["answer_mode"]), ("answered", "historical"))
+            self.assertIn("丙老师", relative["answer"])
+            self.assertIn("2025年第2批", relative["answer"])
+            self.assertNotIn("乙老师", relative["answer"])
+            self.assertEqual([item["excerpt"] for item in relative["citations"]], [older.chunks[0].content])
+
     async def test_beta_s4_contact_followup_drops_the_historical_year_when_asking_now(self):
         archived = self.historical_contact_package(2024, "丁老师")
         workflow = await self.workflow(archived)
@@ -1869,7 +1880,7 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         active.chunks[0].content = "EDA实验室正在接收报名，请于2026年12月1日前提交报名表。"
         await workflow.retriever.index_document(active)
         result = await workflow.run(query)
-        self.assertEqual(result.answer_mode, "procedure_reference")
+        self.assertEqual(result.answer_mode, "current_policy")
         self.assertEqual(result.citations[0].excerpt, active.chunks[0].content)
         self.assertEqual(len(self.observed[-1]), 1)
 
@@ -2111,7 +2122,10 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.package.chunks[0].content = "EDA实验室2026年面向大二软件工程专业本科生接收报名，报名截止2026-12-01。"
         workflow = await self.workflow()
         # S4-23: an approved current R3 answers as current policy, not a procedure.
-        for query in ("现在能进 EDA 实验室吗？", "现在能进入 EDA 实验室吗？"):
+        # Status questions ("现在还能报名吗") belong to the same current policy.
+        for query in ("现在能进 EDA 实验室吗？", "现在能进入 EDA 实验室吗？",
+                      "EDA 实验室现在还能报名吗？", "EDA 实验室现在还招吗？",
+                      "EDA 实验室目前还招人吗？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
@@ -2120,18 +2134,25 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         result = await workflow.run(self.request("EDA 实验室怎么报名？"))
         self.assertEqual((result.status, result.answer_mode), ("answered", "procedure_reference"))
         self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+        # A bare follow-up inherits the lab and is still a status question.
+        follow_up = await workflow.run(self.request("现在还能报名吗？", ["EDA 实验室怎么报名？"]))
+        self.assertEqual((follow_up.status, follow_up.answer_mode), ("answered", "current_policy"))
+        self.assertEqual([item.excerpt for item in follow_up.citations], [self.package.chunks[0].content])
 
     async def test_beta_s4_current_plan_counts_cannot_answer_live_quota(self):
         self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT)
         workflow = await self.workflow()
-        for query in (
-            "EDA 实验室现在还招吗？",
-            "2026年 EDA 实验室计划招几人？",
-            "EDA 实验室目前公布的计划名额是多少？",
+        # A status question is answered by the approved current notice as
+        # current_policy; only the annual plan questions stay procedure references.
+        for query, mode in (
+            ("EDA 实验室现在还招吗？", "current_policy"),
+            ("2026年 EDA 实验室计划招几人？", "procedure_reference"),
+            ("EDA 实验室目前公布的计划名额是多少？", "procedure_reference"),
         ):
-            result = await workflow.run(self.request(query))
-            self.assertEqual(result.answer_mode, "procedure_reference")
-            self.assertEqual(result.citations[0].excerpt, self.package.chunks[0].content)
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual(result.answer_mode, mode)
+                self.assertEqual(result.citations[0].excerpt, self.package.chunks[0].content)
 
         for query, history in (
             ("EDA 实验室现在还剩几个名额？", None),
@@ -2315,7 +2336,7 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             })).json()
         self.assertEqual(switch["status"], "insufficient_evidence")
         self.assertEqual(switch["citations"], [])
-        self.assertEqual((follow_up["status"], follow_up["answer_mode"]), ("answered", "procedure_reference"))
+        self.assertEqual((follow_up["status"], follow_up["answer_mode"]), ("answered", "current_policy"))
         self.assertIn("2026-12-01", follow_up["answer"])
         self.assertEqual([citation["excerpt"] for citation in follow_up["citations"]], [self.package.chunks[0].content])
         self.assertEqual(len(self.observed), 2)

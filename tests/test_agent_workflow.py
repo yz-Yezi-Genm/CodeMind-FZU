@@ -454,10 +454,12 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.answer_mode, "procedure_reference")
 
     async def test_short_availability_followups_keep_the_active_topic(self):
-        for topic, query, resolved in (
-            ("2026年院级奖学金怎么申请？", "还能申请吗？", "还能申请吗？"),
-            ("2026年EDA实验室怎么报名？", "还能报名吗", "EDA实验室还能报名吗"),
-            ("2026年EDA实验室怎么报名？", "请问还可以报名吗？", "EDA实验室还可以报名吗？"),
+        # A lab status question is answered by the approved current R3 as
+        # current_policy; the scholarship topic keeps its procedure reference.
+        for topic, query, resolved, mode in (
+            ("2026年院级奖学金怎么申请？", "还能申请吗？", "还能申请吗？", "procedure_reference"),
+            ("2026年EDA实验室怎么报名？", "还能报名吗", "EDA实验室还能报名吗", "current_policy"),
+            ("2026年EDA实验室怎么报名？", "请问还可以报名吗？", "EDA实验室还可以报名吗？", "current_policy"),
         ):
             with self.subTest(query=query):
                 service = self.annual_fixture(year="2026年", status="current", deadline=date(2026, 12, 3))
@@ -477,7 +479,7 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 self.retriever.retrieve.return_value = [self.chunk]
                 history = [ConversationTurn(role="user", content=topic)]
                 result = await service.run(self.request(query, history))
-                self.assertEqual(result.answer_mode, "procedure_reference")
+                self.assertEqual(result.answer_mode, mode)
                 retrieval_query = self.retriever.retrieve.call_args.args[0].query
                 self.assertEqual(retrieval_query, f"{topic}\n{resolved}")
 
