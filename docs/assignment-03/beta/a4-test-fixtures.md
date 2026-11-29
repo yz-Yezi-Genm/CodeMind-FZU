@@ -1,0 +1,114 @@
+# A4 合成测试数据设计说明
+
+> 负责人：颜俊宇　｜　版本：v1（2026-11-29）　｜　对应：`tests/test_a4_batch_judgment.py`
+> 约束：**本地合成数据，不入库、不写入 `approved/`**，仅在测试内存索引中显式加载。
+
+---
+
+## 1. 设计原则
+
+1. **不冒充真实政策**：所有标题、单位、URL 均带「合成测试」「example.invalid」标记。
+2. **对齐当前解析器**：按 `agent_policy_context.py` / `agent_public_lab_history.py` 实际识别的
+   格式生成，避免「骨架与解析器对不上」（林彦翔第 6 条）。采用**方案 A**：按当前解析器格式生成。
+3. **可复现**：不依赖磁盘既有语料，每个用例在 `TemporaryDirectory` 内独立构建。
+4. **最小充分**：只构造触发判定所需字段，不引入无关噪声。
+
+## 2. 解析器实际识别的格式（关键）
+
+| 用途 | 解析入口 | 识别格式 |
+| --- | --- | --- |
+| R4 名录行 | `_ROSTER_SEQUENCE` / `_LAB_NAME_FIELD` | `## R4·实验室序号N·名称` 或 `实验室名称（Bx）：\n名称` |
+| 名录判定 | `has_lab_directory` | 标题含「名录/名单/目录/一览/列表」，或有序号行 > 1 |
+| 批次标注 | `_PUBLIC_BATCH` / `_BATCH_FIELD` | `资料批次：第二批`、标题/首行含 `第一批`、`第2批`、`「秋招批」` |
+| 联系人 | `_CONTACT_SECTION` / `_INLINE_CONTACT` | `联系人（E3）：\n甲老师` |
+| 分类 | `category_name` | R4=`研究方向与公开介绍`，R3=`实验室与科研团队` |
+| 方向码 | `business_direction_codes` | 必须含 `COLLEGE_RESOURCES` |
+
+> **重要**：批次标注**必须写在 `title` 或 `chunk.content`**，写在
+> `metadata.temporal_notes["资料批次"]` **不会被 `public_lab_batch()` 读取**。
+> 初版 fixture 曾误写在后者的位置，导致 B11/B12 误判，已修正。
+
+## 3. 三类 fixture
+
+### 3.1 R4 名录包 `roster(code, names, year=…, batch=…, version=…, **kw)`
+
+```
+资料批次：第二批          ← 仅带批次时出现
+
+## R4·实验室序号1·EDA实验室
+
+实验室名称（B3）：
+EDA实验室
+
+研究方向为合成测试内容。
+```
+
+- `metadata.category_name = 研究方向与公开介绍`
+- 标题：`{year}年学院实验室名录`（含「名录」触发 `has_lab_directory`）
+- 用于：B1、B2、B5-①、B6、B8、B9、B10-①、B11、B12、B13、B14
+
+### 3.2 R3 招募通知包 `r3_notice(code, lab, year=…, contact=…, batch=…, status=…, deadline=…)`
+
+```
+## 2026年第二批实验室招募通知
+
+实验室名称（B3）：
+EDA创新实验室
+
+联系人（E3）：
+乙老师
+
+联系电话或邮箱（F3）：
+contact@example.invalid
+
+计划接收人数（G3）：
+8人
+```
+
+- `metadata.category_name = 实验室与科研团队`
+- 用于：B3、B4、B5-②、B10-②、B15、B16、B17、S4-19、S4-24
+
+### 3.3 枚举桩 `_StubRetriever` / `_EmptyEnumRetriever`
+
+| 桩 | 行为 | 对应 |
+| --- | --- | --- |
+| `_StubRetriever` | 只保留 retrieve / get_document_metadata / get_parsed_chunk，**无 list_*** | B7「无枚举方法」 |
+| `_EmptyEnumRetriever` | 提供 `list_document_metadata` / `list_parsed_chunks` 但**返回 `[]`** | B7「有方法但空」 |
+
+## 4. 各用例数据组合
+
+| 用例 | 数据 |
+| --- | --- |
+| B1 | 1 个 R4 名录（2024） |
+| B2 | 3 个 R4 名录（2024 / 2025 / 2026） |
+| B3 | 2 个 R3（2024 甲老师 / 2026 乙老师，同一 EDA 实验室） |
+| B4 | 2 个 R3（2025 / 2026，同一实验室同一联系人丙老师） |
+| B5-① | 同 `record_code`、`version_no` 为 import-1 / import-2，内容一致 |
+| B5-② | 同年度 1×R4 + 1×R3，不同 `record_code`，均无批次标注 |
+| B6 | R4(2025, enabled) + R4(2026, review_only) |
+| B7 | 1 个 R4(2026) + 枚举桩（两种） |
+| B8 | 1 个 R4(2026)，查询用全角「ＥＤＡ 实验室」 |
+| B9 | 1 个 R4「EDA创新实验室」，查询「EDA实验室」 |
+| B10-① | 仅 R4(2026)，查询「怎么报名」 |
+| B10-② | 仅 R3(2026)，查询「研究什么」 |
+| B11 / B12 | 同年度 2×R4，分别标注第一批 / 第二批 |
+| B13 | 同年度 2×R4（不同 record_code，version i1/i2），无批次 |
+| B14 | 同年度 2×R4 + 2×R3，4 个包、无批次，验证不得按包/版本拆批 |
+| B15 / B16 / B17 | 同年度 2×R3，第一批/第二批；B15/B16 联系人不同，B17 联系人相同 |
+| S4-24 | 1 个 R3（expired，deadline=2026-10-31），无当前 R3 |
+
+## 5. 与真实资料的关系
+
+| 项 | 说明 |
+| --- | --- |
+| 真实候选资料 | `knowledge_base/processed/alpha/pending-review/` 下 8 包 501 片段，**全部 blocked** |
+| 是否使用 | 本批测试**不使用**真实候选资料；真实资料验收（S4-01/02/07/08/13/18/22）待 P1 签核 |
+| 是否落入 `approved/` | **否**，仅在 `TemporaryDirectory` 内构建并索引 |
+
+## 6. 复现方式
+
+```bash
+python -m pytest tests/test_a4_batch_judgment.py -v
+```
+
+合成数据随用例在内存中构造，无需额外下载或放置语料。

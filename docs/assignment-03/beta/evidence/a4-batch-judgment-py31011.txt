@@ -1,0 +1,49 @@
+# A4 批次判断专项验收 + S4 回归 执行日志
+# 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
+# 命令：python -m pytest tests/test_a4_batch_judgment.py -v
+# main 基线：965dd85（含 #58/#59/#60）
+# 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
+#
+# 1 项 xfailed：test_b8_fullwidth_lab_name_is_normalized —— 已知缺陷 D-A4-01
+#   （查询侧未做 NFKC，全角「ＥＤＡ」解析不出实验室名），修复后应转通过。
+# 全量回归：745 passed + 3 skipped + 1 xfailed + 332 subtests（无回归）。
+# ---------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
+cachedir: .pytest_cache
+rootdir: <REPO>
+plugins: anyio-4.16.0
+collecting ... collected 30 items
+
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10a_only_r4_cannot_answer_registration PASSED [  3%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b10b_only_r3_cannot_answer_research_direction PASSED [  6%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b11_same_year_two_labelled_batches_ask_which_batch PASSED [ 10%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b12_explicit_second_batch_answers_only_second PASSED [ 13%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b13_multiple_records_and_versions_without_labels_merge PASSED [ 16%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b14_package_or_version_ids_never_split_batches PASSED [ 20%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b15_same_year_different_contacts_ask_which_batch PASSED [ 23%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b16_explicit_second_batch_uses_only_second_batch PASSED [ 26%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b17_same_year_same_contact_merges_both_batches PASSED [ 30%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b1_single_historical_batch_answers_with_declared_year PASSED [ 33%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b2_multiple_historical_batches_ask_for_year PASSED [ 36%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b3_different_contacts_across_years_ask_for_year PASSED [ 40%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b4_same_contact_across_years_merges_with_citations PASSED [ 43%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5a_same_record_identical_versions_merge PASSED [ 46%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b5b_same_year_r3_r4_without_batch_labels_merge PASSED [ 50%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b6_blocked_batch_does_not_participate PASSED [ 53%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b7_no_enumeration_vs_empty_enumeration_are_distinct PASSED [ 56%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b8_fullwidth_lab_name_is_normalized XFAIL [ 60%]
+tests/test_a4_batch_judgment.py::A4BatchJudgmentTests::test_b9_alias_hits_other_batch PASSED [ 63%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_03_and_c1_personal_admission_without_year PASSED [ 66%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_04_resource_topic_is_clarified PASSED [ 70%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_05_vague_lab_question_is_clarified PASSED [ 73%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_06_curriculum_location_is_clarified PASSED [ 76%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_08_past_closure_can_answer_its_own_year PASSED [ 80%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_10_unknown_lab_is_insufficient PASSED [ 83%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_17_college_notice_blocked_by_p3 PASSED [ 86%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_19_current_contact_is_insufficient PASSED [ 90%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_20_live_quota_is_insufficient PASSED [ 93%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_entry_without_current_notice PASSED [ 96%]
+tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
+
+======================== 29 passed, 1 xfailed in 4.29s ========================
