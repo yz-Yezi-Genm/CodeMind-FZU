@@ -71,6 +71,14 @@ def _request_context_checks(
     _require(normal.get("status") == "answered", "Normal request did not answer")
     _require(follow_up.get("status") == "answered", "Follow-up request did not answer")
     _require(
+        normal.get("answer_mode") == "current_policy",
+        "Normal request returned the wrong answer_mode",
+    )
+    _require(
+        follow_up.get("answer_mode") == "current_policy",
+        "Follow-up request returned the wrong answer_mode",
+    )
+    _require(
         isolated.get("status") != "answered",
         "New conversation inherited another conversation's context",
     )
@@ -91,8 +99,8 @@ def _request_context_checks(
         "Isolated request lost conversation_id",
     )
     _require(
-        len(model_results) >= 2,
-        "Follow-up context was not exercised by a second model call",
+        len(model_results) == 2,
+        "Expected exactly two real model calls for normal and follow-up requests",
     )
 
     evidence_ids = []
@@ -103,11 +111,17 @@ def _request_context_checks(
         len({tuple(ids) for ids in evidence_ids}) == len(evidence_ids),
         "Evidence IDs were reused across model calls",
     )
+    follow_citations = follow_up.get("citations")
+    _require(
+        isinstance(follow_citations, list) and bool(follow_citations),
+        "Follow-up request returned no citation",
+    )
     _require(
         all(
-            isinstance(citation.get("excerpt"), str)
+            isinstance(citation, dict)
+            and isinstance(citation.get("excerpt"), str)
             and citation["excerpt"]
-            for citation in follow_up.get("citations", [])
+            for citation in follow_citations
         ),
         "Follow-up citation is empty",
     )
@@ -221,10 +235,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     _require(normal_status == 200, "Normal request returned a non-200 status")
     _require(
-        normal_headers.get("x-request-id") == normal.get("request_id"),
-        "Normal request ID header mismatch",
-    )
-    _require(
         len(normal.get("citations", [])) == 1
         and normal["citations"][0]["excerpt"]
         == "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
@@ -232,6 +242,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     _require(follow_status == 200, "Follow-up request returned a non-200 status")
     _require(insufficient_status == 200, "Evidence-insufficient request returned non-200")
+    for label, body, headers in (
+        ("invalid", invalid, invalid_headers),
+        ("clarification", clarification, clarification_headers),
+        ("normal", normal, normal_headers),
+        ("follow-up", follow_up, follow_headers),
+        ("isolated", isolated, isolated_headers),
+        ("insufficient", insufficient, insufficient_headers),
+    ):
+        _require("request_id" in body, f"{label} response has no request_id")
+        _require(
+            headers.get("x-request-id") == body["request_id"],
+            f"{label} response X-Request-ID does not match request_id",
+        )
     _require(
         insufficient.get("status") == "insufficient_evidence"
         and insufficient.get("answer_mode") == "insufficient_data"

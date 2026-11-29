@@ -109,7 +109,7 @@ HTTP/1.1 200 OK
   "status": "ok",
   "service": "codemind-fzu-api",
   "version": "0.1.0",
-  "timestamp": "2026-11-29T08:39:53.890934Z"
+  "timestamp": "2026-11-29T12:03:49.366180Z"
 }
 ```
 
@@ -140,6 +140,8 @@ Citation 的 excerpt 与合成索引片段完全一致：
 同一 `conversation_id` 接着询问“那还需要成绩单吗？”后再次返回
 HTTP 200、`answered`、`current_policy` 和非空 Citation。第二次真实模型
 调用使用新的随机 evidence ID，不复用第一次请求的 ID。
+最终脚本明确断言两次真实模型调用、追问 Citation 非空，并校验正常回答与
+追问的 `status=answered`、`answer_mode=current_policy`。
 
 ### 4.4 不同会话隔离
 
@@ -184,8 +186,8 @@ HTTP 200、`answered`、`current_policy` 和非空 Citation。第二次真实模
 本报告中的两次模型调用分别返回：
 
 ```text
-E1-0b4932f1e8ab4755a41217d2b30cc147
-E1-e403f07a9ebe44a38f388ec2355fe461
+E1-01a6e5d2c9fd4c2fa0dcaff2a642be62
+E1-4e1cadf2bd3b4364b482fda55787d5fc
 ```
 
 两次 ID 集合不同，未发生跨请求 evidence ID 复用。Citation 只由 Agent
@@ -224,10 +226,11 @@ E1-e403f07a9ebe44a38f388ec2355fe461
 
 | 项目 | 结果 |
 | --- | --- |
-| Python 3.14.4 全量 | 715 passed, 1 failed, 3 skipped, 332 subtests |
-| Python 3.10.11 全量 | 715 passed, 1 failed, 3 skipped, 332 subtests |
-| 排除单一上游陈旧断言后，Python 3.14.4 | 715 passed, 3 skipped, 1 deselected |
-| 排除单一上游陈旧断言后，Python 3.10.11 | 715 passed, 3 skipped, 1 deselected |
+| Python 3.14.4 全量 | 716 passed, 1 failed, 3 skipped, 332 subtests |
+| Python 3.10.11 全量 | 716 passed, 1 failed, 3 skipped, 332 subtests |
+| 排除单一上游陈旧断言后，Python 3.14.4 | 716 passed, 3 skipped, 1 deselected |
+| 排除单一上游陈旧断言后，Python 3.10.11 | 716 passed, 3 skipped, 1 deselected |
+| Qwen live-entry guards | 4 passed |
 | Mock 异常与 evidence 边界 | 10 passed, 30 subtests |
 | 正式知识库风控 | 2 passed |
 | 候选资料隔离 | 9 包 / 514 片段，0 个可检索 |
@@ -257,6 +260,27 @@ test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions
 
 - [stage3-pytest-passing-py314.txt](evidence/stage3-pytest-passing-py314.txt)
 - [stage3-pytest-passing-py310.txt](evidence/stage3-pytest-passing-py310.txt)
+
+### 7.1 上游专项工作区说明
+
+原始专项记录中的 `agent_worktree_changes_included=true` 来自执行器固定字段。
+比较其中源码哈希与干净 `081eac4` 后，唯一差异是当时尚未提交的新文件
+`scripts/check_stage3_backend_live.py`。AgentWorkflow、业务规则、Retriever、
+Runtime、QwenClient 和公共契约文件均与 `081eac4` 一致，因此不影响测试结论。
+
+已在独立的 detached worktree 中从 `081eac4` 重新运行 66 项专项：
+
+- 开始前 `git status --porcelain` 为空；
+- 仍然只有同一个旧审核断言失败，其余 65 项通过；
+- 运行后只产生执行器自身的 `upstream-integration.json/.txt` 变更，
+  没有修改源码或测试。
+
+证据：
+
+- [stage3-upstream-delta.txt](evidence/stage3-upstream-delta.txt)
+- [stage3-upstream-clean-state.txt](evidence/stage3-upstream-clean-state.txt)
+- [stage3-upstream-clean.txt](evidence/stage3-upstream-clean.txt)
+- [stage3-upstream-clean.json](evidence/stage3-upstream-clean.json)
 
 ## 8. 日志与后续建议
 

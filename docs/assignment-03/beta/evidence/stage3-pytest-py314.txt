@@ -6,9 +6,9 @@
 ................................................................s....... [ 61%]
 ................................................................... [ 70%]
 ........................................................................ [ 80%]
-.................................s........................ [ 88%]
+..................................s....................... [ 88%]
 ........................................................ [ 96%]
-.........................                              [100%]
+..........................                             [100%]
 ================================== FAILURES ===================================
 _ MergedRulesRetrieverIntegrationTests.test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions _
 
@@ -50,4 +50,4 @@ tests\test_agent_workflow_qwen.py:2381: AssertionError
 SKIPPED [1] tests\test_agent_workflow_qwen.py:2477: Real Qwen acceptance requires explicit opt-in and approved packages
 SKIPPED [1] tests\test_alpha_e2e.py:493: 未启用 RUN_LIVE_QWEN_TESTS=1，跳过真实 Qwen 集成测试。
 SKIPPED [1] tests\test_document_processing.py:255: 当前操作系统账户不允许创建符号链接
-1 failed, 715 passed, 3 skipped, 1 warning, 332 subtests passed in 30.85s
+1 failed, 716 passed, 3 skipped, 1 warning, 332 subtests passed in 45.38s

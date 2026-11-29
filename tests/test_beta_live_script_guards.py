@@ -9,7 +9,11 @@ from unittest.mock import patch
 from backend.app.config import AppSettings
 from backend.contracts.models import RetrievalRequest
 from backend.services.alpha_runtime import PROJECT_ROOT, build_alpha_retriever
-from scripts import check_beta_qwen_e2e, check_beta_qwen_generation
+from scripts import (
+    check_beta_qwen_e2e,
+    check_beta_qwen_generation,
+    check_stage3_backend_live,
+)
 
 
 class BetaLiveScriptGuardTests(unittest.TestCase):
@@ -39,6 +43,25 @@ class BetaLiveScriptGuardTests(unittest.TestCase):
             self.assertRaises(SystemExit) as raised,
         ):
             check_beta_qwen_e2e.main([])
+
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("Add --live", stderr.getvalue())
+        factory.assert_not_called()
+        settings_factory.assert_not_called()
+
+    def test_stage3_requires_live_before_initializing_app_or_model(self):
+        stderr = StringIO()
+        with (
+            redirect_stderr(stderr),
+            patch.object(
+                check_stage3_backend_live,
+                "create_qwen_client_from_env",
+            ) as factory,
+            patch.dict(sys.modules, {"backend.app.alpha": None}),
+            patch.object(AppSettings, "from_env") as settings_factory,
+            self.assertRaises(SystemExit) as raised,
+        ):
+            check_stage3_backend_live.main([])
 
         self.assertEqual(raised.exception.code, 2)
         self.assertIn("Add --live", stderr.getvalue())
