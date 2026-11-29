@@ -667,13 +667,21 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertIn("共 24 条实验室记录，本次展示 20 条，完整表见来源", result.answer)
 
-    async def test_b25b_does_not_inflate_n_for_small_directory(self):
-        """B25-b：不足 24 条时 N 必须等于实际条数，不得虚报 24。"""
+    @unittest.expectedFailure
+    async def test_b25b_n_is_enumeration_count_not_display_count(self):
+        """B25-b（v1.5 新口径）：不足 24 条时 N=完整枚举去重后的有效记录数，K=实际展示数。
+
+        裁决 #6 + 执行表回填口径：固定句「共 N 条实验室记录，本次展示 K 条，完整表见来源」，
+        不得虚报 24，也不得把展示数当 N。
+        已知缺陷 D-A4-08（同 B25-a）：现实现写「已核验 N 条…以下列出 K 条」。
+        """
         small = roster("b25b", [f"实验室{i}" for i in range(1, 6)], year=2026)
         result = await self.make([small], "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
         self.assertNotIn("共 24 条", result.answer, msg="不得虚报 24 条")
         self.assertEqual(len(result.citations), 5)
+        # N=5（完整枚举），K=5（全部展示）
+        self.assertIn("共 5 条实验室记录，本次展示 5 条，完整表见来源", result.answer)
 
 
 class A4S4RegressionTests(A4TestCase):

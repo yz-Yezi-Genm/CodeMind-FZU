@@ -1,22 +1,26 @@
 # A4 批次判断专项验收 + S4 回归（v1.5 裁决口径）执行日志
 # 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 # 命令：python -m pytest tests/test_a4_batch_judgment.py -v
-# main 基线：965dd85；口径：A4 矩阵 v1.5（PR #67 / ffa4ab2，patch SHA-256 6E419687...95AE5）
+# 基线：main 081eac4（#58/#59/#60/#63）
+# 口径：A4 矩阵 v1.5 @ PR #67 d3bc95d（3 文件 +127/-46，patch 66545B / SHA-256 330B44FE...8DFC4D54）
 # 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
 #
-# 结果：35 passed, 2 skipped, 9 xfailed
-# 9 项 xfailed = 现实现不符合 v1.5 新口径，已登记缺陷：
+# 结果：34 passed, 2 skipped, 10 xfailed
+# 10 项 xfailed = 已实测且行为确定但不符新口径，归并为 9 个缺陷：
 #   D-A4-01 B8 全角未归一化
 #   D-A4-02 B5①/B19① 版本比较全文（标点差异即冲突）
 #   D-A4-04 B18a 年度不继承（批次可继承）
 #   D-A4-05 B20a 合并冲突联系人「乙、甲」
 #   D-A4-06 B21a current 两批未追问
 #   D-A4-07 B24a 2027届未换算
-#   D-A4-08 B25a 统计句文案
+#   D-A4-08 B25a/B25b 统计句文案（应「共 N 条…本次展示 K 条」）
 #   D-A4-09 S4-23b current 答成 procedure_reference
 #   D-A4-12 B19④ 仅 original_locator 不同即判冲突
-# 2 项 skipped = BLOCKED：B22（批次字段三类，待吴诗莹实现）、B23（跨类别归一化单测）
-# 全量回归：751 passed + 5 skipped + 9 xfailed + 332 subtests（无回归）
+# 2 项 skipped = BLOCKED：B22（批次字段三类，实现未读 temporal_notes）、B23（跨类别归一化单测）
+#
+# 全量：1 failed + 749 passed + 5 skipped + 10 xfailed + 332 subtests
+#   该 failed 为 main 081eac4 既有问题（#63 改 recommendation.json human_approved=true，
+#   测试仍断言 False），已单独在干净 main 复现，与 A4 无关。
 # ---------------------------------------------------------------------------
 ============================= test session starts =============================
 platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
@@ -58,7 +62,7 @@ tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b23_cross_categor
 tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b24a_cohort_2027_maps_to_batch_year_2026 XFAIL [ 67%]
 tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b24b_unconvertible_cohort_is_treated_as_missing PASSED [ 69%]
 tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b25a_directory_statistics_sentence_is_fixed XFAIL [ 71%]
-tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b25b_does_not_inflate_n_for_small_directory PASSED [ 73%]
+tests/test_a4_batch_judgment.py::A4RulingSupplementTests::test_b25b_n_is_enumeration_count_not_display_count XFAIL [ 73%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_03_and_c1_personal_admission_without_year PASSED [ 76%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_04_resource_topic_is_clarified PASSED [ 78%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_05_vague_lab_question_is_clarified PASSED [ 80%]
@@ -72,4 +76,4 @@ tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23b_current_notice_must_be_current_policy XFAIL [ 97%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-================== 35 passed, 2 skipped, 9 xfailed in 5.00s ===================
+================= 34 passed, 2 skipped, 10 xfailed in 10.97s ==================

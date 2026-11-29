@@ -1,9 +1,9 @@
 # A4 学院资源导航 · 批次判断专项验收报告（v1.5 口径）
 
 > 负责人：颜俊宇（测试与质量保障）　｜　日期：2026-11-29（v1.5 裁决版）
-> 基线：main `965dd85`（#58/#59/#60 已合并）
+> 基线：main `081eac4`（#58/#59/#60/#63 已合并）
 > 依据：**A4 矩阵 v1.5**（2026-11-29 组长九项裁决）
-> 口径来源：PR #67 / `ffa4ab2`（3 文件 +115/−40，patch SHA-256 `6E419687…95AE5`）
+> 口径来源：PR #67 / **`d3bc95d`**（3 文件 +127/−46，patch 66,545 B / SHA-256 `330B44FE…8DFC4D54`）
 > 关联：`business-rules.md` §2.6/§7.2-§7.4、`resource-navigation-design.md` v1.15
 > 测试代码：`tests/test_a4_batch_judgment.py`　｜　合成数据：`a4-test-fixtures.md`
 > 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
@@ -15,21 +15,22 @@
 | 项 | 数量 |
 | --- | --- |
 | 测试方法合计 | **46** |
-| ✅ 通过（符合 v1.5 口径） | **35** |
-| ⚠️ xfail（现实现不符合新口径，已登记缺陷） | **9** |
+| ✅ 通过（符合 v1.5 口径） | **34** |
+| ⚠️ xfail（现实现不符合新口径，已登记缺陷） | **10** |
 | 🔒 skip（BLOCKED，实现/前置未满足） | **2**（B22、B23） |
-| 自动化结果 | `35 passed, 2 skipped, 9 xfailed` |
+| 自动化结果 | `34 passed, 2 skipped, 10 xfailed` |
 
 > **重要**：main 上此前的 `439 passed, 1 skipped` 是 **v1.4 旧口径**结果，不能计入 A4 通过。
-> 本报告的 35 项通过均为**按 v1.5 新口径断言**后得到的。
+> 本报告的 34 项通过均为**按 v1.5 新口径断言**后得到的。
 
-**结论**：B1—B17 主体仍成立（15/17 通过）；裁决新增的 B18—B25 中，**9 项现实现与新口径不符**
-（已逐项登记缺陷），2 项 BLOCKED。A4 目前**不能宣布通过**，需实现侧按裁决修复后复测。
+**结论**：B1—B17 主体仍成立（15/17 编号通过，B5①、B8 不符）；裁决新增的 B18—B25 中，
+**7 个测试方法不符新口径、6 个通过、2 个 BLOCKED**；S4-23b 不符。合计 10 个 xfail 归并为
+**9 个缺陷编号**（B25-a/B25-b 同属 D-A4-08）。A4 目前**不能宣布通过**，需实现侧按裁决修复后复测。
 
-> **关于「失败」与「BLOCKED」的取舍**：矩阵 v1.5 §6.3 原定 B18—B25「执行前记 BLOCKED」。
-> 本报告已用合成 fixture **完成实测**并拿到确定行为，因此按组长「不能标通过」的要求记为
-> **失败 + 缺陷编号**，而非笼统 BLOCKED——这能直接给实现侧定位依据。凡确实无法实测的
-> （B22/B23 实现缺失、S4-08/S4-17 前置未满足）仍记 BLOCKED。
+> **「失败」与「BLOCKED」的记录口径**：矩阵 v1.5 §6.3 与「执行表回填口径（2026-11-29）」
+> 已明确——**已实测且拿到确定行为但不符新口径的，记「失败 + 缺陷编号」；依赖未满足、
+> 无法测试或实现尚未读取字段的，记 BLOCKED；两者都不算通过**，不得把失败改写成 BLOCKED
+> 掩盖实现缺口。本报告严格按此执行。
 
 ---
 
@@ -92,7 +93,7 @@
 | **B24-a** | #9 | 2027届 → 批次年 2026 | answered，但写「以下为2027年历史名录」（未换算） | ❌ **xfail**（D-A4-07） |
 | B24-b | #9 | 届别无法换算 → 按缺失 | 未凭空产生批次年 | ✅ 通过 |
 | **B25-a** | #6 | 「共 24 条实验室记录，本次展示 20 条，完整表见来源」 | 「已核验 24 条…以下列出 20 条，完整资料见来源」 | ❌ **xfail**（D-A4-08） |
-| B25-b | #6 | 不足 24 条时不得虚报 24 | 未出现「共 24 条」，5 条 citation | ✅ 通过 |
+| **B25-b** | #6 | 不足 24 条时 N=完整枚举数、K=展示数 | 「已核验 5 条…」文案不符 | ❌ **xfail**（D-A4-08，同 B25-a） |
 | **S4-23b** | #5 | 有 current R3 → `answered` / `current_policy` | answered / **`procedure_reference`** | ❌ **xfail**（D-A4-09） |
 
 > S4-23b 用**合成 current R3**（timeliness=current、deadline 未来）验证代码分支；
@@ -127,7 +128,7 @@
 | **D-A4-05** | **P1** | #3 → B20-a | 同批次两份 R3 联系人不同被合并成「乙、甲」 | `_answer_lab_contacts` 合并多份证据，未做同批次冲突判定 | 待修 |
 | **D-A4-06** | **P1** | #4 → B21-a | 同年度两批都 current 时直接 `LAB_CONTACT_CONFLICT`，未先追问 | 同批次冲突分支早于批次追问分支 | 待修 |
 | **D-A4-07** | P2 | #9 → B24-a | `适用届别=2027届` 未换算，批次年输出 2027 | 无届别→学年换算 | 待修 |
-| **D-A4-08** | P3 | #6 → B25-a | 统计句为「已核验 N 条…以下列出 K 条，完整资料见来源」 | `_answer_public_lab_directory` 文案未按裁决固定 | 待修 |
+| **D-A4-08** | P3 | #6 → B25-a / B25-b | 统计句为「已核验 N 条…以下列出 K 条，完整资料见来源」 | `_answer_public_lab_directory` 文案未按裁决固定 | 待修 |
 | **D-A4-09** | **P1** | #5 → S4-23b | current R3 被答成 `procedure_reference` | 命中流程类回答分支，未走 current gate | 待修 |
 | **D-A4-12** | **P1** | #2 → B19-④ | 仅 `original_locator` 不同即报 `POLICY_VERSION_CONFLICT` | 同 D-A4-02：signature 把 `(content, original_locator)` 一起严格比较 | 待修 |
 | **D-A4-10** | — | #7 → B22 | `temporal_notes["资料批次"]` 读取与三类校验未实现 | 待吴诗莹实现 | **BLOCKED** |
@@ -191,7 +192,7 @@
 | B24-a | 2026-11-29 | answered | historical | 1 | 输出「2027年历史名录」未换算 | **失败**（D-A4-07） | `test_b24a_...` |
 | B24-b | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 未凭空产生批次年 | 通过 | `test_b24b_...` |
 | B25-a | 2026-11-29 | answered | historical | 20 | 「已核验 24 条…」文案不符 | **失败**（D-A4-08） | `test_b25a_...` |
-| B25-b | 2026-11-29 | answered | historical | 5 | 未虚报 24 | 通过 | `test_b25b_...` |
+| B25-b | 2026-11-29 | answered | historical | 5 | 文案不符（应「共 5 条…本次展示 5 条」） | **失败**（D-A4-08） | `test_b25b_...` |
 | S4-23b | 2026-11-29 | answered | **procedure_reference** | 1 | 应为 current_policy | **失败**（D-A4-09） | `test_s4_23b_...` |
 | S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
 | S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
@@ -225,8 +226,27 @@
 
 ```bash
 python -m pytest tests/test_a4_batch_judgment.py -v
-# 期望：35 passed, 2 skipped, 9 xfailed
+# 期望：34 passed, 2 skipped, 10 xfailed
 ```
+
+### 8.1 全量回归与一个**与本 PR 无关的 main 既有失败**
+
+```bash
+python -m pytest tests/ -q
+# 实测：1 failed, 749 passed, 5 skipped, 10 xfailed, 332 subtests
+```
+
+那 1 个 `failed` **不是本 PR 引入**，已在**干净 main `081eac4`** 上单独复现：
+
+| 项 | 内容 |
+| --- | --- |
+| 用例 | `test_agent_workflow_qwen.py::MergedRulesRetrieverIntegrationTests::test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions` |
+| 断言 | `assertIs(candidate.metadata.temporal_notes["human_approved"], False)` |
+| 实际 | `True` |
+| 原因 | #63（`081eac4`）登记第 04 份推免方案签核，把 `pending-review/beta-2026-11-23/recommendation.json` 的 `human_approved` 改为 `true`，但该测试仍断言 `False` |
+| 归属 | **#63 的数据变更未同步更新测试**，属该测试负责人范围；本 PR 未修改该文件 |
+
+> 已按要求不擅自修改他人测试。仅在此如实记录，避免被误读为本 PR 的回归。
 
 | 证据 | 路径 |
 | --- | --- |
