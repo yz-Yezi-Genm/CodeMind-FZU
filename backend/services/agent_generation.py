@@ -9,6 +9,7 @@ from backend.contracts.models import (
     AnswerMode, Citation, DocumentMetadata, LLMGenerateRequest, LLMMessage,
     LLMRole, ParsedChunk, RetrievedChunk,
 )
+from backend.services.errors import ServiceContractError
 
 
 @dataclass(frozen=True)
@@ -21,14 +22,23 @@ class Evidence:
     recruitment_closed: bool = False
 
     def citation(self) -> Citation:
-        return Citation(
-            **self.chunk.model_dump(include=set(Citation.model_fields) - {"excerpt"}),
-            excerpt=self.chunk.content,
-        )
+        try:
+            return Citation(
+                **self.chunk.model_dump(include=set(Citation.model_fields) - {"excerpt"}),
+                excerpt=self.chunk.content,
+            )
+        except (TypeError, ValueError) as exc:
+            raise ServiceContractError("无法构造可追溯的资料引用。") from exc
 
 
 _INTRO = "根据已核验资料，"
 PARTIAL_ANSWER = "其余问题缺少可核验的资料，暂无法确认。"
+
+
+class GenerationAbstained(ValueError):
+    """The model returned the explicit no-evidence result from the prompt."""
+
+
 _EQUIVALENT_WORDING = {
     "需提交": "需要提交",
     "可申请": "可以申请",
@@ -45,11 +55,14 @@ _FACTS = (
      re.compile(r"(?:\d[\d,.]*|[零一二三四五六七八九十百千万两]+)\s*(?:万元|元)|[¥￥]\s*\d")),
     (re.compile(r"截止(?:时间|日期|到|[？?]|$)|何时截止|什么时候截止|最晚(?:何时|什么时候)"),
      re.compile(rf"(?:截止|最晚|截至).{{0,24}}{_DATE}|{_DATE}.{{0,8}}(?:前|截止)")),
+    (re.compile(r"(?:什么|哪些)(?:申请|报名|申报)?材料"),
+     re.compile(r"申请表|报名表|申报表|成绩单|证明材料|证件复印件|简历|推荐信|推荐表"
+                r"|(?:申请|报名|申报|提交)材料[：:]\s*[^\s。；]{2,}")),
 )
 
 
 def requested_facts(question: str) -> tuple[re.Pattern[str], ...]:
-    """Recognize explicit requests for amounts and dates without inferring values."""
+    """Recognize explicit requests for amounts, dates or submission materials."""
     return tuple(evidence for cue, evidence in _FACTS if cue.search(question))
 
 
@@ -95,6 +108,8 @@ def verify_answer(
         raise ValueError("Invalid generation shape")
     answer = payload["answer"]
     ids = payload["used_evidence_ids"]
+    if answer == "" and ids == []:
+        raise GenerationAbstained
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("Blank or invalid answer")
     if not isinstance(ids, list) or not ids or len(ids) > len(evidence):

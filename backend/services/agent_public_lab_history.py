@@ -32,6 +32,8 @@ def _enumerate_public_lab_index(
     category: str,
 ) -> Iterator[RetrievedChunk]:
     versions = list_metadata(business_direction_code="COLLEGE_RESOURCES", category_name=category)
+    if not isinstance(versions, list):
+        raise ValueError("Batch enumeration must return a list of document metadata")
     for metadata in versions:
         chunks = list_chunks(record_code=metadata.record_code, version_no=metadata.version_no)
         if not chunks:
