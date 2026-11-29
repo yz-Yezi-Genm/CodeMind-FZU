@@ -24,6 +24,8 @@ from backend.contracts.models import (
 from backend.retrieval.alpha_corpus import load_approved_alpha_retriever
 from backend.retrieval.local import LocalBM25Retriever
 from backend.services import alpha_business_rules
+from backend.services.agent_policy_context import PolicyScope
+from backend.services.agent_public_lab_history import PublicLabBatch, public_lab_batch, public_lab_index
 from backend.services.agent_workflow import AgentWorkflow, create_alpha_workflow
 from backend.services.alpha_runtime import ConversationAgentService, InMemoryConversationStore
 from backend.services.errors import LLMConfigurationError, ServiceError
@@ -1113,6 +1115,101 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.citations, [])
         self.assertEqual(len(self.observed), 1)
 
+    async def test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http(self):
+        first = self.historical_contact_package(2026, "甲老师", batch="第一批")
+        second = self.historical_contact_package(2026, "乙老师")
+        second.chunks[0].original_file_key = second.files[0].storage_key
+        second.chunks[0].original_locator = "原表第4行"
+        source = {
+            "original_file_key": second.chunks[0].original_file_key,
+            "original_locator": second.chunks[0].original_locator,
+        }
+        metadata = {
+            "human_approved": True,
+            "资料批次": "第二批",
+            "资料批次_human_approved": True,
+            "资料批次_来源": source,
+        }
+        workflow = await self.workflow(first)
+        app = create_app(agent_service=workflow)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            async def ask(question):
+                response = await client.post("/api/v1/ask", json={"query": question})
+                self.assertEqual(response.status_code, 200)
+                return response.json()
+
+            second.metadata.temporal_notes = metadata.copy()
+            self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
+            result = await ask("2026年EDA实验室通知里的联系人是谁？")
+            self.assertEqual(result["status"], "needs_clarification")
+            self.assertIn("第2批", result["clarifying_question"])
+            query = "2026年第二批EDA实验室通知里的联系人是谁？"
+            result = await ask(query)
+            self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
+            self.assertIn("乙老师", result["answer"])
+            self.assertEqual([citation["original_locator"] for citation in result["citations"]], ["原表第4行"])
+
+            for invalid in (
+                {"human_approved": False}, {"资料批次_human_approved": "true"},
+                {"资料批次_来源": None}, {"资料批次_来源": {**source, "original_file_key": "other.xlsx"}},
+                {"资料批次_来源": {**source, "original_locator": "原表第99行"}},
+                {"资料批次": "2026年第二批"},
+            ):
+                with self.subTest(invalid=invalid):
+                    second.metadata.temporal_notes = {**metadata, **invalid}
+                    self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
+                    result = await ask(query)
+                    self.assertEqual((result["status"], result["answer_mode"]),
+                                     ("insufficient_evidence", "insufficient_data"))
+                    self.assertEqual(result["citations"], [])
+
+            second.metadata.temporal_notes = {**metadata, "资料批次": "第三批"}
+            second.chunks[0].content = "## 第二批实验室招募通知\n" + second.chunks[0].content
+            self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
+            with self.assertLogs("backend.services.agent_workflow", level="WARNING") as captured:
+                result = await ask(query)
+            self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
+            self.assertIn("乙老师", result["answer"])
+            self.assertEqual([citation["excerpt"] for citation in result["citations"]], [second.chunks[0].content])
+            self.assertIn("BATCH_METADATA_CONFLICT", [warning["code"] for warning in result["warnings"]])
+            self.assertIn("BATCH_METADATA_CONFLICT", "\n".join(captured.output))
+
+            second.chunks[0].content += "\n资料批次：第三批"
+            self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
+            result = await ask(query)
+            self.assertEqual((result["status"], result["answer_mode"]), ("insufficient_evidence", "insufficient_data"))
+            self.assertEqual(result["warnings"][0]["code"], "POLICY_VERSION_CONFLICT")
+            self.assertEqual(result["citations"], [])
+        self.assertEqual(self.observed, [])
+
+    async def test_beta_s4_b23_shares_batch_identity_and_keeps_query_categories_isolated(self):
+        r3 = self.historical_contact_package(2026, "甲老师")
+        r4 = self.public_lab_package("b23-r4", "EDA创新实验室", year=2026)
+        workflow = await self.workflow(r3)
+        self.assertEqual((await workflow.retriever.index_document(r4)).status, "indexed")
+        cases = (
+            (r3, "2026年EDA实验室联系人是谁？"),
+            (r4, "2026年EDA实验室研究什么？"),
+        )
+        identities = []
+        for package, query in cases:
+            with self.subTest(category=package.metadata.category_name):
+                request = self.request(query)
+                hit, = public_lab_index(workflow.retriever, package.metadata.category_name)
+                evidence = workflow._eligible(request, hit, PolicyScope.from_request(request, workflow.today()))
+                self.assertIsNotNone(evidence)
+                identities.append(public_lab_batch(evidence))
+                with patch.object(workflow.retriever, "list_document_metadata",
+                                  wraps=workflow.retriever.list_document_metadata) as enumerate_metadata:
+                    result = await workflow.run(request)
+                self.assertTrue(enumerate_metadata.call_args_list)
+                self.assertEqual({call.kwargs["category_name"] for call in enumerate_metadata.call_args_list},
+                                 {package.metadata.category_name})
+                self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+                self.assertEqual([citation.chunk_id for citation in result.citations], [hit.chunk_id])
+        self.assertEqual(identities, [PublicLabBatch(2026, None)] * 2)
+        self.assertEqual([item["content"] for item in self.observed[0]], [r4.chunks[0].content])
+
     async def test_beta_s4_unavailable_or_empty_enumeration_over_http(self):
         archive = self.public_lab_package("archive", "EDA实验室", year=2026)
         workflow = await self.workflow(archive)
@@ -1700,6 +1797,14 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status, "insufficient_evidence")
         self.assertEqual(result.citations, [])
         self.assertEqual(len(self.observed), 1)
+
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=workflow)),
+                                     base_url="http://test") as client:
+            response = await client.post("/api/v1/ask", json={"query": "现在能进 EDA 实验室吗？"})
+        self.assertEqual(response.status_code, 200)
+        current = response.json()
+        self.assertEqual((current["status"], current["answer_mode"]), ("answered", "current_policy"))
+        self.assertEqual([citation["excerpt"] for citation in current["citations"]], [self.package.chunks[0].content])
 
         metadata.title = "合成测试：EDA实验室长期接收条件"
         metadata.applicability_raw.pop("适用年度")
