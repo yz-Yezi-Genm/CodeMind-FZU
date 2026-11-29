@@ -133,7 +133,7 @@
 | **D-A4-07** | P2 | #9 → B24-a | `适用届别=2027届` 未换算，批次年输出 2027 | 无届别→学年换算 | 待修 |
 | **D-A4-08** | P3 | #6 → B25-a / B25-b | 统计句为「已核验 N 条…以下列出 K 条，完整资料见来源」 | `_answer_public_lab_directory` 文案未按裁决固定 | 待修 |
 | **D-A4-09** | **P1** | #5 → S4-23b | current R3 被答成 `procedure_reference` | 命中流程类回答分支，未走 current gate | 待修 |
-| **D-A4-12** | **P1** | #2 → B19-④ | 仅 `original_locator` 不同即报 `POLICY_VERSION_CONFLICT` | 同 D-A4-02：signature 把 `(content, original_locator)` 一起严格比较 | 待修 |
+| **D-A4-12** | **P1** | #2 → B19-④ | 仅 `original_locator` 不同即报 `POLICY_VERSION_CONFLICT`；且未保留两个来源各自定位 | 同 D-A4-02：signature 把 `(content, original_locator)` 一起严格比较 | 待修（验收要求 citations 同时保留两个真实定位） |
 | **D-A4-10** | — | #7 → B22 | `temporal_notes["资料批次"]` 读取与三类校验未实现 | 待吴诗莹实现 | **BLOCKED** |
 | ~~D-A4-11~~ | 协作项 | #8 → B23 | 测试侧已补「R3/R4 并存时类别隔离」并通过；仅业务层归一化**单测**待吴诗莹补 | 不阻塞验收 | **转协作项** |
 
@@ -239,7 +239,8 @@ python -m pytest tests/test_a4_batch_judgment.py -v
 
 ```bash
 python -m pytest tests/ -q
-# 实测：1 failed, 749 passed, 5 skipped, 10 xfailed, 332 subtests
+# 实测：1 failed, 751 passed, 4 skipped, 12 xfailed, 332 subtests
+# A4 专项：36 passed, 1 skipped, 12 xfailed
 ```
 
 那 1 个 `failed` **不是本 PR 引入**，已在**干净 main `081eac4`** 上单独复现：

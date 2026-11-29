@@ -5,10 +5,10 @@
 # 口径：A4 矩阵 v1.5 @ PR #67 d3bc95d（3 文件 +127/-46，patch 66545B / SHA-256 330B44FE...8DFC4D54）
 # 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
 #
-# 结果：36 passed, 1 skipped, 12 xfailed
+# 结果：36 passed, 1 skipped, 12 xfailed（共 49 个测试方法）
 # 12 项 xfailed = 已实测且行为确定但不符新口径，归并为 9 个缺陷：
 #   D-A4-02 B5①(p/t/l)/B19① 版本按 (content, original_locator) 全文比较
-#   D-A4-12 B19④ 仅 original_locator 不同即判冲突
+#   D-A4-12 B19④ 仅 original_locator 不同即判冲突，且未保留两个来源各自定位
 #   D-A4-04 B18a 年度不继承（批次可继承）
 #   D-A4-05 B20a 合并冲突联系人「乙、甲」
 #   D-A4-06 B21a current 两批未追问
@@ -18,13 +18,9 @@
 #   D-A4-01 B8 全角未归一化
 # 1 项 skipped = BLOCKED：B22（public_lab_batch 未读取 temporal_notes["资料批次"]）
 #
-# 本轮复审修正：S4-08 改为正向断言并通过（原断言 insufficient 为错误预期）；
-#   未签核阻塞态单独用例；B23 由 BLOCKED 改实测类别隔离并通过；B24-b/B19-④/B25-b 加强；
-#   B5① 拆为标点/错别字/排版三例。
-#
 # 全量：1 failed + 751 passed + 4 skipped + 12 xfailed + 332 subtests
 #   该 failed 为 main 081eac4 既有问题（#63 改 recommendation.json human_approved=true，
-#   测试仍断言 False），已在干净 main 单独复现，与 A4 无关。
+#   检索状态仍 blocked，测试未同步），已在干净 main 单独复现，与 A4 无关。
 # ---------------------------------------------------------------------------
 ============================= test session starts =============================
 platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
@@ -83,4 +79,4 @@ tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23b_current_notice_must_be_current_policy XFAIL [ 97%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-================= 36 passed, 1 skipped, 12 xfailed in 10.44s ==================
+================== 36 passed, 1 skipped, 12 xfailed in 5.51s ==================

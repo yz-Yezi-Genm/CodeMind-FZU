@@ -582,7 +582,10 @@ class A4RulingSupplementTests(A4TestCase):
     async def test_b19d_original_locator_diff_alone_is_not_a_conflict(self):
         """B19-④（v1.5 新增）：仅 `original_locator` 不同、业务事实一致 → 不构成冲突。
 
-        裁决 #2 ④：两个定位均可追溯时允许引用并保留各自定位。
+        裁决 #2 ④：`original_locator` 不同本身不构成事实冲突；两个定位均可追溯时
+        **允许引用并保留各自定位**。本用例据此要求 citations 中同时出现两个真实定位，
+        而不是只保留其中一个（合并丢失定位不算满足）。
+
         已知缺陷 D-A4-12：`coalesce_public_lab_versions` 把 `original_locator`
         纳入 signature 严格比较，定位不同即报 `POLICY_VERSION_CONFLICT`。
         """
@@ -596,11 +599,15 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertEqual(p1.chunks[0].content, p2.chunks[0].content)
         result = await self.make([p1, p2], "2026年学院有哪些实验室？")
         self.assertAnsweredHistorical(result)
-        self.assertEqual([c.excerpt for c in result.citations], ["EDA实验室"])
-        # 修复后须保留真实来源定位：citation 的 original_locator 应可追溯到其中一个版本
-        self.assertEqual(len(result.citations), 1)
-        self.assertIn(result.citations[0].original_locator, {"Sheet1!A2:C2", "Sheet2!A99:C99"},
-                      msg="引用的 citation 必须保留真实 original_locator")
+        # 业务上是同一条实验室记录（名称一致，归并为一个年度批次）
+        self.assertEqual({c.excerpt for c in result.citations}, {"EDA实验室"})
+        # A4 ④「两个定位均可追溯时允许引用并保留各自定位」：
+        # 两个来源的真实 original_locator 都应出现在 citations 中，不能只留其中一个
+        self.assertEqual(
+            {c.original_locator for c in result.citations},
+            {"Sheet1!A2:C2", "Sheet2!A99:C99"},
+            msg="两个来源的真实定位都应保留（不得合并丢失、不得伪造）",
+        )
 
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
