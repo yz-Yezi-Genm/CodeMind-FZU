@@ -1,6 +1,6 @@
 # 学生端 Beta 第二阶段联调记录
 
-2026-11-28 在 Windows 上用 Microsoft Edge 复测本地 `7-htj` 学生端，对接 `origin/main@4713117` 后端快照。下表、四张场景截图和六条请求记录来自此次离线模型联调。
+2026-11-29 在 Windows 上用 Microsoft Edge 158.0.4370.45 复测 `7-htj@eeaabe6` 的提交副本，后端已同步 `origin/main@081eac4`（含 #58、#59、#63）。下表、四张场景截图和六条请求记录来自此次离线模型联调。
 
 ## 浏览器直连 FastAPI、AgentWorkflow 和 BM25
 
@@ -21,7 +21,7 @@ Edge 通过 Vite 代理发送实际 HTTP 请求。后端加载 #50 的 `tests/fi
 
 ## 历史提示和页面回归
 
-Playwright 契约样例模拟了历史回答正文和 `HISTORICAL_POLICY` 重复提示「对应学年报名已截止。」的情况。正文保留该句，警告区继续显示独立信息「当前联系方式尚未核实。」。保留回答模式、分段和来源定位。[历史回答展示样例](history-fixture.png)
+11 月 29 日再次运行 Playwright 契约样例，模拟了历史回答正文和 `HISTORICAL_POLICY` 重复提示「对应学年报名已截止。」的情况。正文保留该句，警告区继续显示独立信息「当前联系方式尚未核实。」。保留回答模式、分段和来源定位。[11 月 27 日历史回答展示样例](history-fixture.png)
 
 接口单测 9 项通过，TypeScript 检查与 Vite 构建通过。既有 Edge 回归覆盖四类快捷入口、三种状态、引用、错误恢复、刷新和新会话。历史页面截图来自拦截响应的回归，四领域截图来自直连离线服务的另一组测试。
 
@@ -31,7 +31,17 @@ Playwright 契约样例模拟了历史回答正文和 `HISTORICAL_POLICY` 重复
 
 ## 提交前回归
 
-11 月 28 日执行 `npm.cmd run test:student --prefix frontend`，9 项通过；执行 `npm.cmd run build --prefix frontend`，TypeScript 和 Vite 构建通过。Edge 执行 `frontend/tests/student-browser.js`，验证了三种业务状态、多轮、接口异常恢复及刷新。1280 × 720 和 390 × 720 两种窗口下，长对话均在消息区内滚动，上划时输入框保持在原位，页面底部未出现额外滚动区域。
+11 月 29 日在提交副本中执行以下检查。环境为 Windows、Node.js 24.15.0、npm 11.12.1、Python 3.13.3、TypeScript 5.9.3、Vite 5.4.21、Edge 158.0.4370.45。测试副本使用已提交的 Vite 配置，通过启动参数指定测试后端代理。
+
+| 命令或脚本 | 结果和范围 |
+| --- | --- |
+| `npm.cmd run test:student --prefix frontend` | 9 tests / 9 pass / 0 fail。 |
+| `npm.cmd run typecheck --prefix frontend` | `tsc --noEmit` 通过。 |
+| `npm.cmd run build --prefix frontend` | 类型检查通过，Vite 转换 23 个模块并生成产物。 |
+| `frontend/tests/student-browser.js` | Edge 起始窗口 1280×720，模拟响应验证历史标签、警告去重、Citation 定位和原始链接、追问、证据不足、400/429/500/503/504、无效响应、断网恢复、连续会话、刷新和新建对话；另检查 390×720 下的长对话滚动。 |
+| `frontend/tests/student-stage2-offline.js` | Edge 1280×720 直连 FastAPI 与离线模型替身，6 次 POST 全部 200，2 次追问、1 次回答、3 次证据不足；续问携带相同会话编号。 |
+
+[浏览器与 FastAPI 执行输出](final-review-browser.txt) 记录两组脚本通过和 HTTP 请求结果。首次启动由于后端冷启动超过测试程序原来的等待时限而中断，等待健康检查就绪后重新执行，两组均通过。本轮使用合成资料及离线模型替身，真实 Qwen 单题是上节所述的此前验证记录。正式政策资料与真实模型的完整四领域验收仍待完成。
 
 ## 本地复现
 
@@ -41,7 +51,7 @@ Playwright 契约样例模拟了历史回答正文和 `HISTORICAL_POLICY` 重复
 $repo = (Get-Location).Path
 $stage = Join-Path $env:TEMP ("codemind-stage2-" + [guid]::NewGuid())
 New-Item -ItemType Directory $stage | Out-Null
-git archive -o "$stage/backend.zip" 4713117 -- backend tests/fixtures/beta_live_synthetic knowledge_base/processed/alpha/approved scripts
+git archive -o "$stage/backend.zip" 081eac4 -- backend tests/fixtures/beta_live_synthetic knowledge_base/processed/alpha/approved scripts
 Expand-Archive "$stage/backend.zip" "$stage/source"
 Copy-Item frontend/tests/stage2_offline_app.py "$stage/source/"
 Set-Location "$stage/source"
