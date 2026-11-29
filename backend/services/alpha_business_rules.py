@@ -175,6 +175,7 @@ _SCHOLARSHIP_TOPIC = re.compile(r"奖学金|助学金|奖助|单项奖|励志奖
 _RESOURCE_TOPIC = re.compile(
     r"资源|实验室|科研团队|课题组|进组|导师|培养方案|课程|选课|辅修|通识"
     r"|学位要求|科研项目|大创|开放探索|青禾计划|办事|渠道|通知公告|通知在哪|在哪看"
+    r"|(?<![A-Za-z])[A-Za-z][A-Za-z0-9_-]*\s*(?:主要)?研究(?:什么|方向|内容)"
     r"|办公地点|办公室|联系方式|电话|邮箱|官网|学院简介|系所简介|教师主页"
     r"|学院.*(?:竞赛|比赛).*(?:报名|目录|名单|有哪些)"
 )
@@ -1470,9 +1471,10 @@ def _check_resources(
                 if not years or _CURRENT_INTENT.search(temporal_text) or re.search(r"如今|当下|现阶段|仍然|仍可", temporal_text):
                     return False
                 app = facts.applicability or {}
+                # 资料自身必须写清年级和专业，系统才能介绍该年度的接收对象；
+                # 用户没写专业不应直接变成证据不足。只有用户明确写了年级/专业时，
+                # 上方 _applicability 才做匹配；最终答案只介绍条件，不判定个人一定入选。
                 if not (_first_value(app, _GRADE_KEYS) and _first_value(app, _MAJOR_KEYS)):
-                    return False
-                if _PERSONAL.search(current) and not (_grade_level(text, today) and _PROFESSION.search(text)):
                     return False
         # 过期通知可以回答“本年度已截止”和当时的计划人数，但不能回答当前名额。
         if _current_quota_question(temporal_text):

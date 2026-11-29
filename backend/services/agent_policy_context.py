@@ -123,6 +123,13 @@ _RECRUITMENT_SUFFIX = rf"{_STILL}(?:{_RECRUITING}|{_QUOTA})(?:吗|么)?[？?。]
 _RECRUITMENT_FOLLOW_UP = re.compile(rf"(?:请问[，,]?\s*|那\s*)?(?P<question>{_RECRUITMENT_SUFFIX})")
 _TEAM_PURPOSE_REPLY = re.compile(r"(?:报名|怎么报名|怎么进|加入|研究方向|研究什么)[？?。]*")
 _TEAM_REGISTRATION = re.compile(r"报名|怎么进|如何进|加入|招新")
+_LAB_RECRUITMENT_PROCESS = re.compile(
+    r"(?:怎么|如何)(?:报名|申请|进|加入)|报名(?:流程|材料|方式|入口|步骤|办法)"
+    r"|(?:还|仍)?(?:能|可以)报名(?:吗|么)?[？?。]*$"
+)
+_LAB_ELIGIBILITY_PERSONAL = re.compile(
+    r"(?:我|本人).{0,14}(?:能|可以|是否|能不能).{0,8}(?:进|加入|报名)"
+)
 _COMPETITION_TEAM_FOLLOW_UP = re.compile(r"^(?:我们)?(?:的)?(?:竞赛|比赛)团队还(?:能|可以)报名吗[？?。]*$")
 _SOURCE_DEADLINE = re.compile(
     r"截止(?:日期|时间)?[为是于：: ]*"
@@ -323,7 +330,8 @@ def contextual_request(request: AgentRequest) -> AgentRequest:
         for turn in reversed(turns):
             if turn.role != LLMRole.USER:
                 continue
-            if PublicLabQuestion.parse(turn.content) or LabContactQuestion.parse(turn.content):
+            if (PublicLabQuestion.parse(turn.content) or LabContactQuestion.parse(turn.content)
+                    or LabRecruitmentQuestion.parse(turn.content)):
                 subject = _PUBLIC_BATCH.sub("", turn.content).strip()
                 if year:
                     subject = re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", subject).strip()
@@ -445,16 +453,39 @@ def _explicit_periods(text: str) -> set[PolicyPeriod]:
 def _lab_names(metadata: DocumentMetadata, content: str) -> set[str]:
     labels = _LAB_NAME_FIELD.findall(content) or _LAB_HEADING.findall(content)
     if not labels:
-        labels = [
-            match["name"] for text in (content.partition("\n")[0], metadata.title)
-            if (match := _LAB_SUBJECT.search(text))
-        ]
+        # A title such as "2026年第一批 EDA 实验室报名通知" must not turn the
+        # year/batch prefix into part of the lab identity.
+        labels = []
+        for raw in (content.partition("\n")[0], metadata.title):
+            text = _PUBLIC_BATCH.sub(
+                "", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", raw)
+            ).strip()
+            if text and (match := _LAB_SUBJECT.search(text)):
+                labels.append(match["name"])
     return {_lab_key(label) for label in labels} - _GENERIC_LAB_NAMES
 
 
 def _matches_lab(subject: str, names: set[str]) -> bool:
+    """Match a lab name and its common short forms without expanding aliases silently.
+
+    The business layer owns the alias table: a bare acronym such as ``EDA`` is
+    the same resource as ``EDA 实验室`` and ``EDA创新实验室``.  Do not let a
+    short name select an unrelated lab merely because it shares a prefix.
+    """
+    if subject in names:
+        return True
     acronym = re.fullmatch(r"([a-z][a-z0-9_-]*)实验室", subject)
-    return subject in names or bool(acronym and names & {acronym[1], f"{acronym[1]}创新实验室"})
+    if acronym:
+        base = acronym[1]
+        if names & {base, f"{base}实验室", f"{base}创新实验室"}:
+            return True
+    # A bare acronym is an explicit alias in the S4 acceptance matrix.  Only
+    # expand it with the two suffixes the matrix names, never by substring.
+    if re.fullmatch(r"[a-z][a-z0-9_-]*", subject) and names & {
+        f"{subject}实验室", f"{subject}创新实验室"
+    }:
+        return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -492,12 +523,49 @@ class LabContactQuestion:
 
 
 @dataclass(frozen=True)
+class LabRecruitmentQuestion:
+    """A request for the annual R3 recruitment process, not personal admission."""
+
+    subject: str
+
+    @classmethod
+    def parse(cls, query: str) -> LabRecruitmentQuestion | None:
+        if _topics(query) != {3} or not _LAB_RECRUITMENT_PROCESS.search(query):
+            return None
+        # Verified R3 team names keep their dedicated registration path; do not
+        # duplicate them into the ordinary-lab R3 enumeration here.
+        if r3_team_names(query):
+            return None
+        # "我大二能不能进/报名" is an admission question, not a how-to question.
+        if (_LAB_ELIGIBILITY_PERSONAL.search(query)
+                and not re.search(r"怎么|如何|流程|材料|方式|入口|步骤|办法", query)):
+            return None
+        text = _PUBLIC_BATCH.sub("", re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", query))
+        subjects = _named_labs(text.strip())
+        if len(subjects) == 1:
+            subject = next(iter(subjects))
+        elif not subjects and _QINGHE in query:
+            subject = _QINGHE_LABS
+        else:
+            return None
+        return cls(subject)
+
+    def includes(self, metadata: DocumentMetadata, content: str) -> bool:
+        if self.subject == _QINGHE_LABS:
+            return (_QINGHE in metadata.title and _QINGHE in content
+                    and not (_LAB_NAME_FIELD.search(content) or _LAB_HEADING.search(content)))
+        names = _lab_names(metadata, content)
+        return len(names) == 1 and _matches_lab(self.subject, names)
+
+
+@dataclass(frozen=True)
 class PublicLabQuestion:
     subject: str | None
 
     @classmethod
     def parse(cls, query: str) -> PublicLabQuestion | None:
-        if _topics(query) != {3} or _PUBLIC_LAB_UNSAFE.search(query):
+        bare_prefix = re.match(r"[A-Za-z][A-Za-z0-9_-]*", query.strip())
+        if (_topics(query) != {3} and bare_prefix is None) or _PUBLIC_LAB_UNSAFE.search(query):
             return None
         text = re.sub(rf"(?:{_PERIOD.pattern})度?(?:的)?", "", query)
         text = _PUBLIC_BATCH.sub("", text).strip().lstrip("的").strip().rstrip("？?。！!").strip()
@@ -507,6 +575,14 @@ class PublicLabQuestion:
         match = _LAB_SUBJECT.match(text)
         if match and _PUBLIC_LAB_RESEARCH.fullmatch(text[match.end():].strip()):
             subject = _lab_key(match["name"])
+            if subject not in _GENERIC_LAB_NAMES:
+                return cls(subject)
+        # The S4 matrix explicitly accepts a bare acronym (e.g. "EDA研究什么")
+        # as a lab alias.  Keep it scoped to research questions; do not parse
+        # arbitrary short words as resource subjects.
+        bare = re.match(r"[A-Za-z][A-Za-z0-9_-]*", text)
+        if bare and _PUBLIC_LAB_RESEARCH.fullmatch(text[bare.end():].strip()):
+            subject = _lab_key(bare.group())
             if subject not in _GENERIC_LAB_NAMES:
                 return cls(subject)
         return None
@@ -538,6 +614,7 @@ class PolicyScope:
     infer_public_history: bool = False
     public_batch_name: str | None = None
     lab_contact: LabContactQuestion | None = None
+    lab_recruitment: LabRecruitmentQuestion | None = None
 
     @property
     def future(self) -> bool:
@@ -575,8 +652,10 @@ class PolicyScope:
         historical = bool(_HISTORY.search(text) or re.search(r"当年|上学期", text) or any(p.ended(today) for p in periods))
         public_lab = PublicLabQuestion.parse(fact_question)
         lab_contact = LabContactQuestion.parse(fact_question)
-        batch_name = public_lab_batch_name(fact_question) if public_lab or lab_contact else None
-        if public_lab or lab_contact:
+        lab_recruitment = LabRecruitmentQuestion.parse(fact_question)
+        batch_name = (public_lab_batch_name(fact_question)
+                      if public_lab or lab_contact or lab_recruitment else None)
+        if public_lab or lab_contact or lab_recruitment:
             current |= bool(re.search(r"现有|现阶段|如今|当下", request.query if lab_contact else text))
         return cls(
             today, frozenset(periods),
@@ -588,6 +667,7 @@ class PolicyScope:
                                      or re.search(r"当时|以前|往年|现有|本届|这届", text))),
             batch_name,
             lab_contact,
+            lab_recruitment,
         )
 
     def evidence_mode(self, metadata: DocumentMetadata, *, inspect_public_history: bool = False) -> tuple[AnswerMode, str | None] | None:
@@ -681,8 +761,11 @@ class PolicyScope:
         ambiguous = any("歧义" in key and str(value).strip().lower() not in {"", "无", "否", "none", "-", "false"}
                         for key, value in applicability.items())
         public_history = (
-            inspect_public_history and self.public_lab is not None and not self.current
-            and _is_college_resource(metadata, _R4_CATEGORY)
+            inspect_public_history and not self.current and not self.needs_window
+            and (
+                (self.public_lab is not None and _is_college_resource(metadata, _R4_CATEGORY))
+                or (self.lab_recruitment is not None and _is_college_resource(metadata, _R3_CATEGORY))
+            )
             and metadata.timeliness_verification_status in {Timeliness.HISTORICAL, Timeliness.EXPIRED}
         )
         contact_history = (
@@ -700,7 +783,7 @@ class PolicyScope:
                 declared.update(_explicit_periods(value + "年" if value.isdecimal() else value))
         title_periods = _explicit_periods(metadata.title)
         document_periods = declared or title_periods
-        if (inspect_public_history or self.lab_contact) and (
+        if (inspect_public_history or self.lab_contact or self.lab_recruitment is not None) and (
             _is_college_resource(metadata, _R4_CATEGORY) or _is_college_resource(metadata, _R3_CATEGORY)
         ):
             explicit = declared | title_periods | _explicit_periods(metadata.record_code)
@@ -714,7 +797,8 @@ class PolicyScope:
         if len(document_periods) > 1:
             return None
         period = next(iter(document_periods), None)
-        if period is None and (self.future or self.lab_contact or (self.periods and self.public_lab is not None)):
+        if period is None and (self.future or self.lab_contact or self.lab_recruitment is not None
+                               or (self.periods and self.public_lab is not None)):
             return None
         if self.periods and period and not all(p.matches(period) for p in self.periods):
             return None
@@ -738,12 +822,14 @@ class PolicyScope:
             return AnswerMode.HISTORICAL, period.label
         if status != Timeliness.CURRENT or self.historical:
             return None
-        if (self.needs_window or self.asks_deadline or notice or self.lab_contact) and deadline is None:
+        if (self.needs_window or self.asks_deadline or notice or self.lab_contact
+                or self.lab_recruitment is not None) and deadline is None:
             return None
         if notice:
             return (AnswerMode.CURRENT_POLICY if self.lab_contact else AnswerMode.PROCEDURE_REFERENCE,
                     period.label if period else None)
-        return AnswerMode.CURRENT_POLICY, period.label if period and self.public_lab is not None else None
+        return (AnswerMode.CURRENT_POLICY,
+                period.label if period and (self.public_lab is not None or self.lab_recruitment is not None) else None)
 
 
 def public_lab_batch_name(text: str) -> str | None:

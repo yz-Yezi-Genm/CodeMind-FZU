@@ -973,6 +973,28 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         package.chunks[0].content = f"实验室名称（B3）：\n{lab}\n\n合成测试：研究方向为版本 {code} 的内容。"
         return package
 
+    async def test_beta_s4_eda_bare_alias_matches_the_same_record(self):
+        eda = self.public_lab_package("eda", "EDA创新实验室", year=2026)
+        workflow = await self.workflow(eda)
+        for query in ("EDA研究什么？", "EDA 实验室研究什么？", "EDA创新实验室研究什么？"):
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+                self.assertEqual([item.excerpt for item in result.citations], [eda.chunks[0].content])
+        # Two distinct records with the same lab name must retain both citations;
+        # alias matching must not collapse them into one record.
+        other = self.public_lab_package("eda-other", "EDA创新实验室", year=2026, source="eda-other")
+        await workflow.retriever.index_document(other)
+        # The model fixture cites only the first prompt item; verify the batch
+        # enumeration keeps both records and their independent locators.
+        from backend.services.agent_policy_context import PolicyScope
+        scope = PolicyScope.from_request(self.request("EDA 实验室研究什么？"), workflow.today())
+        batches = workflow._public_lab_evidence(
+            self.request("EDA 实验室研究什么？"), scope, {}
+        )
+        records = {item.metadata.record_code for items in batches.values() for item in items}
+        self.assertEqual(records, {"SYNTH-LAB-eda", "SYNTH-LAB-eda-other"})
+
     async def test_beta_s4_single_public_historical_batch_over_http(self):
         eda = self.public_lab_package("eda", "EDA创新实验室", year=2026)
         unrelated = self.public_lab_package("ai", "人工智能自主创新实验室", year=2025, source="old-ai")
@@ -1450,7 +1472,6 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 "以前我大二能进 EDA 实验室吗？",
                 "2026年我大一软件工程专业能进 EDA 实验室吗？",
                 "2026年我大二金融专业能进 EDA 实验室吗？",
-                "2026年我大二能进 EDA 实验室吗？",
                 "现在我大二软件工程专业能进 EDA 实验室吗？",
             ):
                 with self.subTest(query=query):
@@ -1461,6 +1482,14 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                                      ("insufficient_evidence", "insufficient_data"))
                     self.assertEqual(result["citations"], [])
             self.assertEqual(self.observed, [])
+            # 资料自身写清年级和专业时，用户不补专业也应介绍年度接收条件。
+            response = await client.post("/api/v1/ask", json={"query": "2026年我大二能进 EDA 实验室吗？"})
+            result = response.json()
+            self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
+            self.assertEqual([item["excerpt"] for item in result["citations"]], [archived])
+            self.assertIn("大二", result["answer"])
+            self.assertIn("软件工程", result["answer"])
+            self.assertNotIn("一定", result["answer"])
             response = await client.post("/api/v1/ask", json={"query": "2026年我大二软件工程专业能进 EDA 实验室吗？"})
             result = response.json()
             self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
@@ -1791,6 +1820,54 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.package.chunks[0].content = (
             f"合成测试：{lab}计划招收 8 人，报名截止日期为{deadline:%Y-%m-%d}，请提交报名表。"
         )
+
+    async def test_beta_s4_07_r3_recruitment_uses_unique_batch_and_fails_closed_on_multiple(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
+        workflow = await self.workflow()
+        result = await workflow.run(self.request("EDA 实验室怎么报名？"))
+        self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+        self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+        self.assertIn("2026", result.answer)
+        self.assertIn("报名", result.answer)
+
+        first = self.package.model_copy(deep=True)
+        first.metadata.record_code = "SYNTH-EDA-RECRUIT-FIRST"
+        first.metadata.title = "合成测试：2026年第一批 EDA 实验室报名通知"
+        first.chunks[0].content = "批次：第一批\n\n" + first.chunks[0].content
+        second = self.package.model_copy(deep=True)
+        second.metadata.record_code = "SYNTH-EDA-RECRUIT-SECOND"
+        second.metadata.title = "合成测试：2026年第二批 EDA 实验室报名通知"
+        second.chunks[0].content = "批次：第二批\n\n" + second.chunks[0].content
+        workflow = await self.workflow(first)
+        await workflow.retriever.index_document(second)
+        # Missing enumeration methods and unapproved material both fail closed.
+        with patch.object(workflow.retriever, "list_document_metadata", None):
+            unavailable = await workflow.run(self.request("EDA 实验室怎么报名？"))
+            self.assertEqual((unavailable.status, unavailable.answer_mode),
+                             ("insufficient_evidence", "insufficient_data"))
+            self.assertEqual(unavailable.warnings[0].code, "PUBLIC_LAB_INDEX_UNAVAILABLE")
+            self.assertEqual(unavailable.citations, [])
+        second_approved = second.model_copy(deep=True)
+        unapproved_workflow = await self.workflow(second_approved)
+        first.metadata.temporal_notes["human_approved"] = False
+        second.metadata.temporal_notes["human_approved"] = False
+        await unapproved_workflow.retriever.index_document(first)
+        await unapproved_workflow.retriever.index_document(second)
+        unapproved = await unapproved_workflow.run(self.request("EDA 实验室怎么报名？"))
+        self.assertEqual((unapproved.status, unapproved.answer_mode),
+                         ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(unapproved.warnings[0].code, "NO_ELIGIBLE_EVIDENCE")
+        self.assertEqual(unapproved.citations, [])
+        ambiguous = await workflow.run(self.request("EDA 实验室怎么报名？"))
+        self.assertEqual((ambiguous.status, ambiguous.answer_mode),
+                         ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(ambiguous.citations, [])
+        self.assertEqual(ambiguous.warnings[0].code, "LAB_RECRUITMENT_BATCH_AMBIGUOUS")
+        self.assertEqual(ambiguous.citations, [])
+        chosen = await workflow.run(self.request("2026年第二批 EDA 实验室怎么报名？"))
+        self.assertEqual((chosen.status, chosen.answer_mode), ("answered", "historical"))
+        self.assertEqual([item.excerpt for item in chosen.citations], [second.chunks[0].content])
+        self.assertIn("第2批", chosen.answer)
 
     async def test_beta_s4_current_plan_counts_cannot_answer_live_quota(self):
         self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT)
