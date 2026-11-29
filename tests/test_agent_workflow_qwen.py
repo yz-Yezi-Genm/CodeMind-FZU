@@ -2109,7 +2109,12 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.package.chunks[0].content = "EDA实验室报名须提交报名表。面试材料提交截止日期为2026年12月1日。"
         workflow = await self.workflow()
         app = create_app(agent_service=workflow)
-        questions = ("报名截止时间是什么？", "报名截止了吗？", "报名截止日是什么时候？")
+        questions = (
+            "报名截止时间是什么？",
+            "报名截止了吗？",
+            "报名截止日是什么时候？",
+            "报名最晚日期是什么？",
+        )
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             for question in questions:
                 with self.subTest(question=question):
