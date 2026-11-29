@@ -28,7 +28,7 @@ class BetaCandidateTests(unittest.TestCase):
     def test_manifest_header_tampering_is_rejected(self):
         cases = [("stage", "approved"), ("stage", None)]
         cases += [("enabled_packages", value) for value in (1, -1, "0", False, None)]
-        cases += [("human_approved_packages", value) for value in (0, 5, 7, "6", False, None)]
+        cases += [("human_approved_packages", value) for value in (0, 5, 6, 8, "7", False, None)]
         cases += [("human_approval_registry", "elsewhere/registry.json")]
         for field, value in cases:
             with self.subTest(field=field, value=value):
@@ -39,8 +39,8 @@ class BetaCandidateTests(unittest.TestCase):
     def test_human_approval_registry_is_complete_and_fail_closed(self):
         registry = build.load_human_approval_registry()
         self.assertEqual(set(registry["packages"]), set(build.RECORDS))
-        self.assertEqual(registry["human_approved_packages"], 6)
-        self.assertEqual(registry["packages"]["recommendation"]["decision"], "deferred")
+        self.assertEqual(registry["human_approved_packages"], 7)
+        self.assertEqual(registry["packages"]["recommendation"]["decision"], "approved_scoped")
         self.assertEqual(registry["packages"]["qinghe"]["decision"], "not_migrated")
         self.assertEqual(registry["retrieval_status"], "blocked")
         self.assertEqual(registry["enabled_packages"], 0)
@@ -145,7 +145,7 @@ class BetaCandidateTests(unittest.TestCase):
         self.assertEqual(result["chunks"], result["original_mappings"])
         self.assertEqual(result["chunks"], 501)
         self.assertEqual(result["indexed_chunks"], 501)
-        self.assertEqual(result["human_approved_packages"], 6)
+        self.assertEqual(result["human_approved_packages"], 7)
         self.assertEqual(result["enabled_packages"], 0)
         self.assertEqual(result["blocked_metadata_lookups_returning_none"], 8)
         self.assertEqual(result["blocked_chunk_lookups_returning_none"], 501)
@@ -398,7 +398,7 @@ class BetaCandidateTests(unittest.TestCase):
             self.assertEqual(metadata["import_snapshot"], original["import_snapshot"])
 
     def test_expired_cohorts_and_scoped_signoffs_remain_blocked(self):
-        expected_approval = {"recommendation": False, "retest": True, "xinghuo": True, "qinghe": False}
+        expected_approval = {"recommendation": True, "retest": True, "xinghuo": True, "qinghe": False}
         for name, approved in expected_approval.items():
             m = build.read(build.OUTPUT / f"{name}.json")["metadata"]
             self.assertEqual(m["timeliness_verification_status"], "expired")
