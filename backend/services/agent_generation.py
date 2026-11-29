@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from backend.contracts.models import (
     AnswerMode, Citation, DocumentMetadata, LLMGenerateRequest, LLMMessage,
     LLMRole, ParsedChunk, RetrievedChunk,
 )
+from backend.services.agent_policy_context import recruitment_excerpt_deadlines
 from backend.services.errors import ServiceContractError
 
 
@@ -50,20 +52,54 @@ _EQUIVALENT_WORDING = {
 }
 _WORDING = re.compile("|".join(re.escape(word) for word in _EQUIVALENT_WORDING))
 _DATE = r"(?:\d{1,2}月\s*\d{1,2}[日号]|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})"
+_DEADLINE_QUESTION = re.compile(r"截止(?:时间|日期|到|[？?]|$)|何时截止|什么时候截止|最晚(?:何时|什么时候)")
+_DEADLINE_TEXT = re.compile(rf"(?:截止|最晚|截至).{{0,24}}{_DATE}|{_DATE}.{{0,8}}(?:前|截止)")
+_MATERIAL_ITEM = (
+    r"(?:资格申请表|申请表|报名表|申报表|成绩单|身份证|学生证"
+    r"|(?:获奖|学历|学位|资格|荣誉)?证书|(?:在读|身份|学籍|获奖|资格|等级)证明(?:材料)?|证件复印件"
+    r"|简历|推荐信|推荐表|(?:个人)?陈述|照片)"
+    r"(?:电子版|扫描件|原件|复印件)?(?:[ \t]*[（(][^\n）)]{1,24}[）)])?"
+)
+_MATERIAL_REQUIREMENT = re.compile(
+    r"(?:"
+    r"(?<!无)(?<!不)(?:须|应|需(?:要)?|必须)(?:在线)?(?:提交|提供|准备|上传|附上)\s*"
+    r"|(?:申请|报名|申报|提交|所需)材料(?:清单)?\s*(?:[:：]|包括|包含|如下[:：]?)\s*"
+    r"(?:[-*•][ \t]*|[（(]?[一二三四五六七八九十\d]+[、.．）)][ \t]*)?"
+    r")"
+    rf"{_MATERIAL_ITEM}"
+    r"(?=\s*(?:$|[。；;，,、：:\n]|及|和|与|各|一式|\d+份))"
+)
 _FACTS = (
     (re.compile(r"金额|多少钱|能拿多少|补助多少"),
      re.compile(r"(?:\d[\d,.]*|[零一二三四五六七八九十百千万两]+)\s*(?:万元|元)|[¥￥]\s*\d")),
-    (re.compile(r"截止(?:时间|日期|到|[？?]|$)|何时截止|什么时候截止|最晚(?:何时|什么时候)"),
-     re.compile(rf"(?:截止|最晚|截至).{{0,24}}{_DATE}|{_DATE}.{{0,8}}(?:前|截止)")),
-    (re.compile(r"(?:什么|哪些)(?:申请|报名|申报)?材料"),
-     re.compile(r"申请表|报名表|申报表|成绩单|证明材料|证件复印件|简历|推荐信|推荐表"
-                r"|(?:申请|报名|申报|提交)材料[：:]\s*[^\s。；]{2,}")),
+    (_DEADLINE_QUESTION, _DEADLINE_TEXT),
+    (re.compile(r"(?:什么|哪些)(?:申请|报名|申报)?材料|材料\s*(?:都?有(?:什么|哪些)|是(?:什么|哪些))"),
+     _MATERIAL_REQUIREMENT),
 )
+FactCheck = re.Pattern[str] | Callable[[str], bool]
 
 
-def requested_facts(question: str) -> tuple[re.Pattern[str], ...]:
+def _has_recruitment_deadline(content: str) -> bool:
+    try:
+        # A leap year lets us recognize month/day expressions without needing
+        # to assign an actual year in this text coverage check.
+        return len(recruitment_excerpt_deadlines(content, 2000)) == 1
+    except ValueError:
+        return False
+
+
+def requested_facts(question: str, *, recruitment_deadline: bool = False) -> tuple[FactCheck, ...]:
     """Recognize explicit requests for amounts, dates or submission materials."""
-    return tuple(evidence for cue, evidence in _FACTS if cue.search(question))
+    return tuple(
+        _has_recruitment_deadline if recruitment_deadline and cue is _DEADLINE_QUESTION else evidence
+        for cue, evidence in _FACTS if cue.search(question)
+    )
+
+
+def supports_fact(fact: FactCheck, content: str) -> bool:
+    if isinstance(fact, re.Pattern):
+        return fact.search(content) is not None
+    return fact(content)
 
 
 def generation_request(question: str, user_context: list[str], evidence: dict[str, Evidence]) -> LLMGenerateRequest:
@@ -101,7 +137,7 @@ def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def verify_answer(
-    content: str, evidence: dict[str, Evidence], facts: tuple[re.Pattern[str], ...] = (),
+    content: str, evidence: dict[str, Evidence], facts: tuple[FactCheck, ...] = (),
 ) -> tuple[str, list[Evidence], bool]:
     payload = json.loads(content, object_pairs_hook=_unique_keys)
     if not isinstance(payload, dict) or set(payload) != {"answer", "used_evidence_ids"}:
@@ -141,7 +177,7 @@ def verify_answer(
     # Check each requested fact against the cited fragments. A fragment can
     # support multiple facts, and repeating the same fact cannot fill a gap.
     missing_facts = [
-        fact for fact in facts if not any(fact.search(item.chunk.content) for item in selected)
+        fact for fact in facts if not any(supports_fact(fact, item.chunk.content) for item in selected)
     ]
     if missing_facts and (len(missing_facts) == len(facts) or not partial):
         raise ValueError("Selected evidence does not cover the requested facts")

@@ -1,6 +1,6 @@
 # AgentWorkflow 第三阶段证据安全审查报告
 
-验收日期为 2026-11-29，负责人为吴诗莹。基线是 GitHub `main@965dd85`，已包含 #58、#59 和 #60。修复分支为 `fix/beta-agent-evidence-safety`，PR 目标为 `main`。
+验收日期为 2026-11-29，负责人为吴诗莹。基线是 GitHub `main@965dd85`，已包含 #58、#59 和 #60。修复分支为 `fix/beta-agent-evidence-safety`，PR #64 目标为 `main`。本报告包含以 `51d97eb` 为复现基线的第一轮复审回归。
 
 本轮使用合成证据，覆盖 AgentWorkflow、实际 Qwen 适配器、LocalBM25Retriever、正式业务规则与 `/api/v1/ask`。新跑的模型结果来自 `MockTransport` 或测试替身。批准标记只用于触发合成用例的审核门禁。
 
@@ -86,7 +86,25 @@
 ..\python-3.10.11\tools\python.exe -X utf8 -m pytest -q --tb=short
 ```
 
-- 专项结果为 **286 通过，2 跳过，313 个子用例通过**。两个跳过项均要求显式启用真实模型和已审核资料。
-- 全仓基线为 **814 通过，2 失败，3 跳过，456 个子用例通过**。修复分支为 **824 通过，2 失败，3 跳过，467 个子用例通过**。两个失败均是知识处理离线测试，分别涉及预检先读取审核登记表，以及临时测试目录缺少审核登记表。基线与分支失败项一致。另一个跳过项是 Windows 符号链接权限。两组运行均有既有 Starlette 弃用提示。 [基线失败测试](../../../knowledge_base/processing/test_beta_reextraction.py)
+- 第一轮复审后的专项结果为 **291 通过，2 跳过，332 个子用例通过**。两个跳过项均要求显式启用真实模型和已审核资料。运行保留一项既有 Starlette 弃用提示。
+- 首轮交付记录中，全仓 `main@965dd85` 为 **814 通过，2 失败，3 跳过，456 个子用例通过**，首轮提交 `51d97eb` 为 **824 通过，2 失败，3 跳过，467 个子用例通过**。两次全仓运行的失败项一致，分别涉及知识处理预检先读取审核登记表，以及临时测试目录缺少审核登记表。另一个跳过项是 Windows 符号链接权限。本次复审重新执行上述专项命令。 [基线失败测试](../../../knowledge_base/processing/test_beta_reextraction.py)
 - 事实覆盖检查基于明确识别的金额、截止时间、提交材料问法以及各业务分支的门禁。对开放式提问，已证明模型输出与引用的选中原文一致，语义相关性还依赖现有检索与业务规则。LocalBM25 的跨版本身份可由 #60 的索引身份计算核对，通用 Retriever Protocol 只提供按 ID 点查。
 - 本轮修复与回归收在独立 PR 分支，沿用 V2.1 公共 DTO、字段和状态枚举。第三阶段在线联调保留为待补证据。
+
+## 8. PR #64 第一轮复审回归
+
+| 复审项 | 预期 | 实际与可复现证据 |
+| --- | --- | --- |
+| R1 材料问法及具体材料 | 「申请材料有哪些」「申请需要准备的材料有哪些」「申请需要提交什么材料」均进入后端事实覆盖。明确要求提交获奖证书、身份证原件，或列出成绩单的材料清单可作为引用。 | HTTP 200 `answered/current_policy`。核对正文和 Citation 摘录为合成原文，模型调用一次。 [HTTP 回归](../../../tests/test_agent_workflow_qwen.py)，`test_material_requirements_and_link_only_notices_over_http` |
+| R2 材料负向 | 仅更新申请表下载链接、仅写「详见通知」、带材料标题但只给下载链接、仅说「无需提交」时均不能证明需要提交的材料。候选含真实材料但模型只引用下载说明时也要拒绝。 | 仅有不支持证据时 HTTP 200 `insufficient_evidence/insufficient_data`、`REQUESTED_FACT_NOT_FOUND`、空引用，模型未调用。混合候选返回 `UNSUPPORTED_GENERATION`、空引用。首轮代码对这些输入曾返回 `answered`。 [HTTP 和工作流回归](../../../tests/test_agent_workflow_qwen.py)，`test_material_requirements_and_link_only_notices_over_http`、`test_materials_question_rejects_a_valid_id_from_the_wrong_passage` |
+| R3 同一通知有多种用途的日期 | 只采用报名截止日。面试材料提交、面试报名和报名表下载链接的截止日期均不能作为证据。 | 合成通知同时载明 2026-10-31 报名截止与 11-05 面试材料截止时，HTTP 200 `answered/historical` 并引用原片段。仅有其他事项日期时，即使日期同为 10-31，也返回 `REQUESTED_FACT_NOT_FOUND` 和空引用。历史流程与截止时间合问，以及当前联系人答复复用了这项约束。 [HTTP 和工作流回归](../../../tests/test_agent_workflow_qwen.py)，`test_beta_s4_historical_closure_checks_deadline_purpose_over_http`、`test_s4_generation_does_not_use_an_interview_deadline_as_a_registration_deadline`、`test_beta_s4_current_contact_does_not_state_an_uncited_deadline` |
+| R4 同一报名事项确有冲突 | 报名截止分别写 10-31 与 10-30 时，不能根据元数据择一。 | HTTP 200 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT`、空引用。 [HTTP 回归](../../../tests/test_agent_workflow_qwen.py)，`test_beta_s4_historical_closure_checks_deadline_purpose_over_http` |
+| R5 青禾计划原句式 | 「于10月31日前将报名表电子版（附件2）发送至各实验室联系邮箱」可证明报名截止。 | 将该句式放入合成通知，HTTP 200 `answered/historical`，答 2026-10-31，引用含完整句式。S4-08 和 S4-24 合并回归中，历史问答引用历史原文，当前无有效通知时证据不足且模型未调用。 [HTTP 回归](../../../tests/test_agent_workflow_qwen.py)，`test_beta_s4_historical_closure_checks_deadline_purpose_over_http`、`test_beta_s4_08_and_24_distinguish_past_closure_from_current_status_over_http` |
+| R6 竞争版本排除 | 业务规则不适用、`blocked`、尚未生效、尚未发布的竞争版本，在生成前已存在或生成中加入时均不应误拦。R3 应使用竞争版本自己的正文匹配实验室。 | 不适用、阻断和未来版本均保留 `answered` 与原版本 Citation。跨实验室的合成 R3 版本也不阻断。把其正文修正为同一实验室后即返回 `POLICY_VERSION_CONFLICT`。 [工作流回归](../../../tests/test_agent_workflow_qwen.py)，`test_version_check_ignores_ineligible_competitors_before_and_after_generation`、`test_s4_version_check_uses_the_competing_excerpt_for_lab_identity` |
+| R7 竞争版本的失败关闭 | 可用的同记录竞争版本仍需阻断，覆盖 `top_k=1` 和生成期间入索引。 | 同一资料的两份可用版本仍返回 `POLICY_VERSION_CONFLICT`，生成期间加入时返回 `EVIDENCE_APPROVAL_CHANGED`，均为空引用。 [工作流回归](../../../tests/test_agent_workflow_qwen.py)，`test_version_index_checks_beyond_top_k_and_after_generation`、`test_beta_s4_historical_closure_refuses_conflicting_source_versions` |
+
+材料匹配要求具体材料项出现在提交、准备等要求或材料清单中。报名截止识别要求原文将日期与报名、招募截止或提交报名表直接关联。未能解析的表达仍按证据不足处理。S4-08 还会将原文解析结果与审核元数据、查询日期核对。 [材料检查](../../../backend/services/agent_generation.py) · [报名日期解析](../../../backend/services/agent_policy_context.py)
+
+首轮把竞争版本的元数据和已选版本正文混用会产生误拒。本轮用竞争版本自己的元数据、片段和定位构建本地索引快照，复用同一套身份、审核、时效和业务规则门禁。同一记录有多个版本都通过门禁时仍保守拒答，因为现有索引的版本号不能证明替代顺序。 [工作流版本检查](../../../backend/services/agent_workflow.py) · [索引快照](../../../backend/services/agent_public_lab_history.py)
+
+S4-07、S4-22/C2、B9 由后续业务 PR 跟进。第三阶段真实 Qwen 在线联调仍由赵紫龙提供记录。

@@ -21,14 +21,16 @@ from backend.contracts.models import (
 )
 from backend.contracts.protocols import LLMClient, Retriever
 from backend.retrieval import local as local_retrieval
-from backend.services.agent_generation import Evidence, GenerationAbstained, generation_request, requested_facts, verify_answer
+from backend.services.agent_generation import (
+    Evidence, GenerationAbstained, generation_request, requested_facts, supports_fact, verify_answer,
+)
 from backend.services.agent_policy_context import (
     PolicyScope, _R3_CATEGORY, _R4_CATEGORY, contextual_request, recruitment_excerpt_deadlines,
     recruitment_rule_request, separate_live_lab_quota,
 )
 from backend.services.agent_public_lab_history import (
     PublicLabBatch, PublicLabDirectoryConflict, PublicLabVersionConflict, coalesce_public_lab_versions,
-    has_lab_directory, lab_contact_values, public_lab_batch, public_lab_directory, public_lab_index,
+    has_lab_directory, indexed_version_chunks, lab_contact_values, public_lab_batch, public_lab_directory, public_lab_index,
 )
 from backend.services.alpha_business_rules import (
     VolunteerScoreKind, VolunteerScoringRequest, contextual_volunteer_request, volunteer_scoring_evidence,
@@ -284,12 +286,12 @@ class AgentWorkflow:
             if closed_notices:
                 return self._answer_closed_recruitment(request, scope, closed_notices)
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到通过审核且符合本次问题适用范围和时间的资料，无法给出确定结论。")
-        if not check_public_index and self._local_version_conflict(scope, evidence):
+        if not check_public_index and self._local_version_conflict(request, scope, evidence):
             return _insufficient("POLICY_VERSION_CONFLICT", "同一文档有多个符合时间范围的版本，需核对版本关系后才能回答。")
         if volunteer:
             return self._answer_volunteer_scoring(request, volunteer, evidence)
-        facts = requested_facts(scope.fact_question)
-        if facts and not any(fact.search(item.chunk.content) for fact in facts for item in evidence):
+        facts = requested_facts(scope.fact_question, recruitment_deadline=scope.asks_recruitment_deadline)
+        if facts and not any(supports_fact(fact, item.chunk.content) for fact in facts for item in evidence):
             return _insufficient("REQUESTED_FACT_NOT_FOUND", "通过审核的资料未载明所询问的具体信息，暂无法确认。")
 
         # A fresh namespace per invocation rejects IDs copied from another turn,
@@ -537,31 +539,29 @@ class AgentWorkflow:
             if batch.name or batch.year not in labelled_years
         }
 
-    def _local_version_conflict(self, scope: PolicyScope, evidence: list[Evidence]) -> bool:
+    def _local_version_conflict(self, request: AgentRequest, scope: PolicyScope, evidence: list[Evidence]) -> bool:
         if not isinstance(self.retriever, local_retrieval.LocalBM25Retriever):
             return False
         # A conflicting version may be outside the ranked top_k or may have
         # been indexed while Qwen was running. Check only the selected records.
-        records = {item.metadata.record_code: item for item in evidence}
+        selected_versions = {item.metadata.record_code: item.metadata.version_no for item in evidence}
         try:
             versions = self.retriever.list_document_metadata()
             if not isinstance(versions, list) or any(not isinstance(item, DocumentMetadata) for item in versions):
                 raise ValueError("Unexpected type in the indexed version list")
+            for metadata in versions:
+                selected_version = selected_versions.get(metadata.record_code)
+                if selected_version is None or selected_version == metadata.version_no:
+                    continue
+                if metadata.retrieval_status != RetrievalStatus.ENABLED or not _human_approved(metadata):
+                    continue
+                if any(day is not None and day > scope.today for day in (metadata.published_on, metadata.effective_on)):
+                    continue
+                chunks = indexed_version_chunks(self.retriever, self.retriever.list_parsed_chunks, metadata)
+                if any(self._eligible(request, chunk, scope) is not None for chunk in chunks):
+                    return True
         except Exception as exc:
             raise KnowledgeBaseUnavailableError("暂时无法核对已审核资料的版本。") from exc
-        for metadata in versions:
-            item = records.get(metadata.record_code)
-            if item is None or item.metadata.version_no == metadata.version_no:
-                continue
-            if any(day is not None and day > scope.today for day in (metadata.published_on, metadata.effective_on)):
-                continue
-            content = item.chunk.content
-            if (scope.current_recruitment_matches(metadata, content) and (
-                scope.evidence_mode(metadata) is not None
-                or scope.closed_recruitment_period(metadata, content) is not None
-                or scope.expired_team_registration_mode(metadata) is not None
-            )):
-                return True
         return False
 
     def _evidence_unchanged(
@@ -569,7 +569,7 @@ class AgentWorkflow:
         check_public_index: bool = False, allow_history: bool = True,
     ) -> bool:
         fresh_scope = PolicyScope.from_request(request, self.today())
-        if not check_public_index and self._local_version_conflict(fresh_scope, selected):
+        if not check_public_index and self._local_version_conflict(request, fresh_scope, selected):
             return False
         try:
             if check_public_index:
@@ -588,7 +588,7 @@ class AgentWorkflow:
     def _answer_closed_recruitment(
         self, request: AgentRequest, scope: PolicyScope, notices: list[Evidence],
     ) -> AgentResult:
-        if self._local_version_conflict(scope, notices):
+        if self._local_version_conflict(request, scope, notices):
             return _insufficient("POLICY_VERSION_CONFLICT", "同年度招募资料有多个可用版本，需核对版本后再回答。")
         source_notices = []
         try:
