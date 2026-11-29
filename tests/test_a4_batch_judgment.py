@@ -548,6 +548,26 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertEqual(len(result.citations), 1, msg="同一实验室只应出一条名录记录")
 
+    @unittest.expectedFailure
+    async def test_b19d_original_locator_diff_alone_is_not_a_conflict(self):
+        """B19-④（v1.5 新增）：仅 `original_locator` 不同、业务事实一致 → 不构成冲突。
+
+        裁决 #2 ④：两个定位均可追溯时允许引用并保留各自定位。
+        已知缺陷 D-A4-12：`coalesce_public_lab_versions` 把 `original_locator`
+        纳入 signature 严格比较，定位不同即报 `POLICY_VERSION_CONFLICT`。
+        """
+        p1 = roster("b19d", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19d", ["EDA实验室"], year=2026, version="v2")
+        # 业务事实（名称/研究方向）完全一致，仅原始定位不同
+        # 注意：coalesce 的 signature 比较的是 original_locator（不是 locator）
+        p1.chunks[0].original_locator = "Sheet1!A2:C2"
+        p2.chunks[0].original_locator = "Sheet2!A99:C99"
+        self.assertNotEqual(p1.chunks[0].original_locator, p2.chunks[0].original_locator)
+        self.assertEqual(p1.chunks[0].content, p2.chunks[0].content)
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertEqual([c.excerpt for c in result.citations], ["EDA实验室"])
+
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
     @unittest.expectedFailure
@@ -594,9 +614,15 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B22 / B23：BLOCKED ----
 
-    @unittest.skip("BLOCKED：B22 待吴诗莹完成 temporal_notes['资料批次'] 读取校验与三类测试")
+    @unittest.skip(
+        "BLOCKED（D-A4-10）：B22 待吴诗莹在 public_lab_batch() 实现读取校验——"
+        "资料批次只存批次名不留学年、无批次为 None、适用年度仍取 item.period；"
+        "审核需文档级 human_approved 且字段级 资料批次_human_approved 严格为 True"
+        "（丁晓炜填报/罗宇泽签核）；定位唯一用 {original_file_key, original_locator} 两字段非空；"
+        "不合格 fail-closed，冲突写 BATCH_METADATA_CONFLICT。三类测试完成前保持 BLOCKED。"
+    )
     async def test_b22_batch_field_three_cases(self):
-        """B22（裁决 #7）：批次字段有效 / 不合格 / 原文冲突三类。前置未满足，BLOCKED。"""
+        """B22（裁决 #7）：批次字段 有效 / 不合格 / 原文冲突 三类。前置未满足，BLOCKED。"""
 
     @unittest.skip("BLOCKED：B23 待业务层归一化单测（吴诗莹）；本文件只留位置")
     async def test_b23_cross_category_batch_identity(self):

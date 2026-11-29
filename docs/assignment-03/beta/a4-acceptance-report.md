@@ -2,7 +2,9 @@
 
 > 负责人：颜俊宇（测试与质量保障）　｜　日期：2026-11-29（v1.5 裁决版）
 > 基线：main `965dd85`（#58/#59/#60 已合并）
-> 依据：**A4 矩阵 v1.5**（2026-11-29 组长九项裁决）、`business-rules.md` §2.6/§7.2-§7.4、`resource-navigation-design.md` v1.15
+> 依据：**A4 矩阵 v1.5**（2026-11-29 组长九项裁决）
+> 口径来源：PR #67 / `ffa4ab2`（3 文件 +115/−40，patch SHA-256 `6E419687…95AE5`）
+> 关联：`business-rules.md` §2.6/§7.2-§7.4、`resource-navigation-design.md` v1.15
 > 测试代码：`tests/test_a4_batch_judgment.py`　｜　合成数据：`a4-test-fixtures.md`
 > 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 
@@ -12,17 +14,22 @@
 
 | 项 | 数量 |
 | --- | --- |
-| 测试方法合计 | **45** |
+| 测试方法合计 | **46** |
 | ✅ 通过（符合 v1.5 口径） | **35** |
-| ⚠️ xfail（现实现不符合新口径，已登记缺陷） | **8** |
+| ⚠️ xfail（现实现不符合新口径，已登记缺陷） | **9** |
 | 🔒 skip（BLOCKED，实现/前置未满足） | **2**（B22、B23） |
-| 自动化结果 | `35 passed, 2 skipped, 8 xfailed` |
+| 自动化结果 | `35 passed, 2 skipped, 9 xfailed` |
 
 > **重要**：main 上此前的 `439 passed, 1 skipped` 是 **v1.4 旧口径**结果，不能计入 A4 通过。
 > 本报告的 35 项通过均为**按 v1.5 新口径断言**后得到的。
 
-**结论**：B1—B17 主体仍成立（15/17 通过）；裁决新增的 B18—B25 中，**8 项现实现与新口径不符**
+**结论**：B1—B17 主体仍成立（15/17 通过）；裁决新增的 B18—B25 中，**9 项现实现与新口径不符**
 （已逐项登记缺陷），2 项 BLOCKED。A4 目前**不能宣布通过**，需实现侧按裁决修复后复测。
+
+> **关于「失败」与「BLOCKED」的取舍**：矩阵 v1.5 §6.3 原定 B18—B25「执行前记 BLOCKED」。
+> 本报告已用合成 fixture **完成实测**并拿到确定行为，因此按组长「不能标通过」的要求记为
+> **失败 + 缺陷编号**，而非笼统 BLOCKED——这能直接给实现侧定位依据。凡确实无法实测的
+> （B22/B23 实现缺失、S4-08/S4-17 前置未满足）仍记 BLOCKED。
 
 ---
 
@@ -76,10 +83,11 @@
 | **B19-①** | #2 | 仅标点/错别字差异 → 归并 | insufficient（`POLICY_VERSION_CONFLICT`） | ❌ **xfail**（D-A4-02，与 B5① 同源） |
 | B19-② | #2 | 相关事实不同 → 版本冲突 | insufficient（`POLICY_VERSION_CONFLICT`） | ✅ 通过 |
 | B19-③ | #2 | 仅 version_no 不同 → 归并 | answered，1 citation | ✅ 通过 |
+| **B19-④** | #2 | 仅 `original_locator` 不同 → 不构成冲突 | insufficient（`POLICY_VERSION_CONFLICT`） | ❌ **xfail**（D-A4-12） |
 | **B20-a** | #3 | 同批次联系人冲突 → insufficient，不合并不追问 | answered，合并「乙老师、甲老师」 | ❌ **xfail**（D-A4-05） |
 | B20-b | #3 | 同一原文多共同联系人 → 不按冲突 | answered，含甲乙 | ✅ 通过 |
 | **B21-a** | #4 | 两批都 current、未指定 → 先追问 | insufficient（`LAB_CONTACT_CONFLICT`，未追问） | ❌ **xfail**（D-A4-06） |
-| **B22** | #7 | 批次字段 有效/不合格/冲突 三类 | — | 🔒 **BLOCKED**（D-A4-10，待吴诗莹实现） |
+| **B22** | #7 | 批次字段 有效/不合格/冲突 三类（批次名不留学年、字段级双签核、`{original_file_key, original_locator}` 定位） | — | 🔒 **BLOCKED**（D-A4-10，待吴诗莹实现） |
 | **B23** | #8 | 跨类别批次身份归一化单测 | — | 🔒 **BLOCKED**（D-A4-11，待吴诗莹补单测） |
 | **B24-a** | #9 | 2027届 → 批次年 2026 | answered，但写「以下为2027年历史名录」（未换算） | ❌ **xfail**（D-A4-07） |
 | B24-b | #9 | 届别无法换算 → 按缺失 | 未凭空产生批次年 | ✅ 通过 |
@@ -121,6 +129,7 @@
 | **D-A4-07** | P2 | #9 → B24-a | `适用届别=2027届` 未换算，批次年输出 2027 | 无届别→学年换算 | 待修 |
 | **D-A4-08** | P3 | #6 → B25-a | 统计句为「已核验 N 条…以下列出 K 条，完整资料见来源」 | `_answer_public_lab_directory` 文案未按裁决固定 | 待修 |
 | **D-A4-09** | **P1** | #5 → S4-23b | current R3 被答成 `procedure_reference` | 命中流程类回答分支，未走 current gate | 待修 |
+| **D-A4-12** | **P1** | #2 → B19-④ | 仅 `original_locator` 不同即报 `POLICY_VERSION_CONFLICT` | 同 D-A4-02：signature 把 `(content, original_locator)` 一起严格比较 | 待修 |
 | **D-A4-10** | — | #7 → B22 | `temporal_notes["资料批次"]` 读取与三类校验未实现 | 待吴诗莹实现 | **BLOCKED** |
 | **D-A4-11** | — | #8 → B23 | 业务层批次身份归一化单测缺失 | 待吴诗莹补 | **BLOCKED** |
 
@@ -129,6 +138,18 @@
 > 「排版不冲突」的精神。因此该缺陷用**标点差异**（句号→感叹号）构造，能稳定复现冲突。
 
 ---
+
+### 5.1 矩阵 §7「未纳入九项裁决的差异」（U1—U5）与本报告的边界
+
+矩阵 §7 列了 5 项**未获裁决**的差异，本报告**不据此推定任何结论**，处理边界如下：
+
+| 编号 | 差异 | 本报告处理 |
+| --- | --- | --- |
+| U1 | S4-07 无年度、库内唯一历史 R3 批次是否放行 | 未纳入本轮（P1 BLOCKED），不作判断 |
+| U2 | S4-22/C2 未提供专业时是否仍回答接收条件 | S4-22 属 P1 BLOCKED，未纳入 |
+| U3 | B9 裸 `EDA` 是否作正式别名 | 本报告 B9 只测「EDA实验室 → EDA创新实验室」（现实现支持范围），**未测裸 EDA**，结论不受该项影响 |
+| U4 | S4-17 是否纳入本轮 | 按 P3 未满足记 BLOCKED，不记通过也不记失败 |
+| U5 | 截止日期事实源（元数据 vs 正文日期） | S4-24 的截止判断只依赖 `deadline_on` 元数据，不依赖正文日期解析，结论稳定 |
 
 ## 6. A4 §6 执行表（可直接粘贴回矩阵 v1.5）
 
@@ -161,6 +182,7 @@
 | B19-① | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判冲突 | **失败**（D-A4-02） | `test_b5a_...` |
 | B19-② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
 | B19-③ | 2026-11-29 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
+| B19-④ | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 定位不同被判冲突 | **失败**（D-A4-12） | `test_b19d_...` |
 | B20-a | 2026-11-29 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
 | B20-b | 2026-11-29 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
 | B21-a | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
@@ -203,7 +225,7 @@
 
 ```bash
 python -m pytest tests/test_a4_batch_judgment.py -v
-# 期望：35 passed, 2 skipped, 8 xfailed
+# 期望：35 passed, 2 skipped, 9 xfailed
 ```
 
 | 证据 | 路径 |

@@ -107,6 +107,7 @@ contact@example.invalid
 | B19-① | 同 record、version import-1/import-2，内容仅**标点**差异（句号→感叹号） |
 | B19-② | 同上，但实验室名称不同（EDA实验室 / 数据智能实验室） |
 | B19-③ | 同 record、version v1/v2，内容完全一致 |
+| B19-④ | 同 record、version v1/v2，内容一致，仅 `original_locator` 不同（`Sheet1!A2:C2` / `Sheet2!A99:C99`） |
 | B20-a | 2×R3（同 2026、无批次标注），联系人甲/乙不同 |
 | B20-b | 1×R3，正文含 `联系人（E3）：\n甲老师、乙老师` |
 | B21-a | 2×R3（同 2026，第一批/第二批），**均 current**，deadline=2027-03-31，联系人甲/乙 |
@@ -123,6 +124,22 @@ contact@example.invalid
 >    当前**不会**被 `public_lab_batch()` 读取（这正是 B22 的待实现项）。
 > 2. 首尾空白差异会被 `ContractModel(str_strip_whitespace=True)` 归一化，无法用来构造
 >    「排版差异」；此类用例改用**标点差异**。
+
+### 4.2 B22 批次字段技术约定（v1.5，尚未实现）
+
+按矩阵 v1.5 §3.1 与王智洋 2026-11-29 约定，B22 的三类样本需满足：
+
+| 约定 | 要求 |
+| --- | --- |
+| 字段内容 | `资料批次` **只存原文批次名**（第一批/第二批/春季批/秋招批），**不存学年**；无批次留空或 `None` |
+| 适用年度 | 仍由 `item.period` 提取，不从批次名推断 |
+| 审核 | 文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格为 `True`（丁晓炜填报 / 罗宇泽签核） |
+| 来源定位 | 唯一使用 `{"original_file_key": ..., "original_locator": ...}`，两字段非空且与 `ParsedChunk` 命名一致 |
+| 不合格 | fail-closed（不参与批次判断） |
+| 原文冲突 | 以原文为业务事实，写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账，该资料不参与归并 |
+
+> 现实现 `public_lab_batch()` **不读取** `temporal_notes["资料批次"]`，故 B22 保持 BLOCKED，
+> 不得标记通过。
 
 ## 5. 与真实资料的关系
 
