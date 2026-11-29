@@ -750,12 +750,18 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         workflow = await self.workflow()
         app = create_app(agent_service=workflow)
         variants = (
+            ("申请材料有哪些？", "申请材料包括：成绩单。", True),
+            ("报名材料有哪些？", "报名材料包括：身份证复印件。", True),
+            ("申请材料有哪些？", "请提交获奖证书。", True),
+            ("申请材料有哪些？", "请提供身份证原件。", True),
+            ("申请材料有哪些？", "请准备个人陈述。", True),
             ("申请材料有哪些？", "优秀学生综合奖学金需提交获奖证书。", True),
             ("申请需要准备的材料有哪些？", "优秀学生综合奖学金需提交身份证原件。", True),
             ("申请需要提交什么材料？", "优秀学生综合奖学金需提交获奖证书和身份证原件。", True),
             ("申请材料有哪些？", "申请材料：\n1. 成绩单。", True),
             ("申请材料有哪些？", "申请表下载链接已更新。", False),
             ("申请需要准备的材料有哪些？", "申请材料：详见通知。", False),
+            ("申请材料有哪些？", "材料详见通知。", False),
             ("申请需要准备的材料有哪些？", "申请材料：申请表下载链接已更新。", False),
             ("申请材料有哪些？", "无需提交获奖证书。申请材料：附件。", False),
         )
@@ -2096,6 +2102,24 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status, "insufficient_evidence")
         self.assertEqual(result.warnings[0].code, "REQUESTED_FACT_NOT_FOUND")
         self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_current_registration_deadline_questions_require_a_registration_date_over_http(self):
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "EDA实验室")
+        self.package.chunks[0].content = "EDA实验室报名须提交报名表。面试材料提交截止日期为2026年12月1日。"
+        workflow = await self.workflow()
+        app = create_app(agent_service=workflow)
+        questions = ("报名截止时间是什么？", "报名截止了吗？", "报名截止日是什么时候？")
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            for question in questions:
+                with self.subTest(question=question):
+                    response = await client.post("/api/v1/ask", json={"query": f"EDA实验室{question}"})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual((result["status"], result["answer_mode"]),
+                                     ("insufficient_evidence", "insufficient_data"))
+                    self.assertEqual(result["warnings"][0]["code"], "REQUESTED_FACT_NOT_FOUND")
+                    self.assertEqual(result["citations"], [])
         self.assertEqual(self.observed, [])
 
     async def test_beta_s4_historical_closure_refuses_conflicting_source_versions(self):

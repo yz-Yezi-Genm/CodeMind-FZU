@@ -62,8 +62,8 @@ _MATERIAL_ITEM = (
 )
 _MATERIAL_REQUIREMENT = re.compile(
     r"(?:"
-    r"(?<!无)(?<!不)(?:须|应|需(?:要)?|必须)(?:在线)?(?:提交|提供|准备|上传|附上)\s*"
-    r"|(?:申请|报名|申报|提交|所需)材料(?:清单)?\s*(?:[:：]|包括|包含|如下[:：]?)\s*"
+    r"(?<!无)(?<!不)(?:须|应|需(?:要)?|必须|请)(?:在线)?(?:提交|提供|准备|上传|附上)\s*"
+    r"|(?:申请|报名|申报|提交|所需)材料(?:清单)?\s*(?:[:：]|(?:包括|包含|如下)\s*[:：]?)\s*"
     r"(?:[-*•][ \t]*|[（(]?[一二三四五六七八九十\d]+[、.．）)][ \t]*)?"
     r")"
     rf"{_MATERIAL_ITEM}"
@@ -90,10 +90,13 @@ def _has_recruitment_deadline(content: str) -> bool:
 
 def requested_facts(question: str, *, recruitment_deadline: bool = False) -> tuple[FactCheck, ...]:
     """Recognize explicit requests for amounts, dates or submission materials."""
-    return tuple(
-        _has_recruitment_deadline if recruitment_deadline and cue is _DEADLINE_QUESTION else evidence
-        for cue, evidence in _FACTS if cue.search(question)
-    )
+    facts: list[FactCheck] = []
+    for cue, evidence in _FACTS:
+        if recruitment_deadline and cue is _DEADLINE_QUESTION:
+            facts.append(_has_recruitment_deadline)
+        elif cue.search(question):
+            facts.append(evidence)
+    return tuple(facts)
 
 
 def supports_fact(fact: FactCheck, content: str) -> bool:

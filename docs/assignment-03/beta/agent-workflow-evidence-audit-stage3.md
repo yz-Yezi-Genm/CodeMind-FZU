@@ -108,3 +108,14 @@
 首轮把竞争版本的元数据和已选版本正文混用会产生误拒。本轮用竞争版本自己的元数据、片段和定位构建本地索引快照，复用同一套身份、审核、时效和业务规则门禁。同一记录有多个版本都通过门禁时仍保守拒答，因为现有索引的版本号不能证明替代顺序。 [工作流版本检查](../../../backend/services/agent_workflow.py) · [索引快照](../../../backend/services/agent_public_lab_history.py)
 
 S4-07、S4-22/C2、B9 由后续业务 PR 跟进。第三阶段真实 Qwen 在线联调仍由赵紫龙提供记录。
+
+## 9. PR #64 第二轮复审
+
+| 复审项 | 预期 | 实际与代码证据 |
+| --- | --- | --- |
+| P1 报名截止事实检查 | 识别为报名截止问题后必定加入报名截止检查。「报名截止时间是什么」「报名截止了吗」「报名截止日是什么时候」遇到只有面试材料截止日的当前通知时，均返回证据不足和空引用，且 Qwen 调用为零。 | 三个 HTTP 用例均返回 `insufficient_evidence/insufficient_data`、`REQUESTED_FACT_NOT_FOUND`，模型调用为零。复审前后两种问法会返回 `answered` 并调用模型。 [事实检查](../../../backend/services/agent_generation.py) · [HTTP 回归](../../../tests/test_agent_workflow_qwen.py)，`test_current_registration_deadline_questions_require_a_registration_date_over_http` |
+| P2 材料要求 | 接受「申请材料包括：成绩单」「报名材料包括：身份证复印件」「请提交获奖证书」「请提供身份证原件」「请准备个人陈述」。仅有「无需提交」、下载链接更新或「材料详见通知」时证据不足。 | 五种正向表述均返回 `answered/current_policy`，引用与原文一致，各调用模型一次。负向均返回 `REQUESTED_FACT_NOT_FOUND`、空引用，模型未调用。 [材料检查](../../../backend/services/agent_generation.py) · [HTTP 回归](../../../tests/test_agent_workflow_qwen.py)，`test_material_requirements_and_link_only_notices_over_http` |
+
+- Python 3.10.11 专项 **292 通过，2 跳过，341 个子用例通过**。全量 **830 通过，2 失败，3 跳过，495 个子用例通过**。两项失败均已在 PR 基线 `main@965dd85` 复现，对应 §7 已列出的知识处理预检和临时审核登记表用例。本次未引入新的失败。
+- 另在最新 `main@081eac4` 独立执行全量，结果为 **813 通过，3 失败，3 跳过，457 个子用例通过**。除上述两项外，旧志愿服务用例仍断言候选资料的 `human_approved` 为 false，#63 已将其改为 true 并继续保持 `retrieval_status=blocked`。这是最新 main 的现有基线差异。
+- 批次元数据读取、B22、B23 和 S4-23 的 `current_policy` 验收归独立 S4 业务 PR。#64 等待复审。
