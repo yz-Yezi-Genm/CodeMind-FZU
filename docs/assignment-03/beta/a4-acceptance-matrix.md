@@ -98,7 +98,7 @@ B1—B17 的合成数据由验收负责人按《A4测试数据设计》在本地
 | 用例 | 输入 | 预期 |
 | --- | --- | --- |
 | C1 | 我大二能进 EDA 实验室吗？（无年度） | `insufficient_evidence` / `insufficient_data`，不追问年度，不用历史 R3 |
-| C2 | 2026 年我大二能进 EDA 实验室吗？ | `answered` / `historical`，检查年级专业，不判能否进入 |
+| C2 | 2026 年我大二能进 EDA 实验室吗？ | `answered` / `historical`；检查资料中的适用年级及专业范围；用户未提供专业时仍回答通知规定的接收条件与适用范围，不追问专业，不判个人录取资格 |
 | C3 | 现在能进 EDA 实验室吗？ | `insufficient_evidence` / `insufficient_data`（无当前通知） |
 
 ---
