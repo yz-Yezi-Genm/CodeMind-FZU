@@ -789,9 +789,9 @@ class PolicyScope:
             return _matches_lab(name, _lab_names(metadata, content))
         if _LAB_REFERENCE_STATUS.fullmatch(question):
             return False
-        # A status question that names its lab must use that lab's notice only:
-        # a BM25 hit for another lab's current R3 is not evidence for this one.
-        if _LAB_STATUS_INTENT.search(question):
+        # A status or eligibility question that names its lab must use that lab's
+        # notice only: a BM25 hit for another lab's current R3 is not evidence.
+        if _LAB_STATUS_INTENT.search(question) or _LAB_ADMISSION_INTENT.search(question):
             labs = _named_labs(question)
             if labs:
                 if not _is_college_resource(metadata, _R3_CATEGORY):
