@@ -120,7 +120,14 @@ _QUESTION_SEPARATOR = re.compile(
 )
 _QUOTA_QUALIFIER = re.compile(r"^(?:(?:主要|具体)想知道|想知道|想确认|我是想问)")
 _STILL = r"(?:(?:现在|目前|当前)\s*)?"
-_RECRUITING = r"(?:(?:还|仍)?(?:在)?招(?:人|募|收)?|还(?:能|可以)报名)"
+# The status vocabulary must also read "现在能否报名", "现在可以报名吗" and
+# "可以报名吗": they ask whether the window is open now, not how to apply.
+_MODAL = r"(?:能否|能不能|可否|是否可以|可以|能|能够)"
+_OPEN = r"(?:报名|申请|入组|加入)"
+_RECRUITING = (
+    r"(?:(?:还|仍)?(?:在)?招(?:人|募|收|生|新)?"
+    rf"|(?:还|仍)?(?:再)?(?:{_MODAL})?(?:{_OPEN}))"
+)
 _QUOTA = r"(?:还剩(?:几个|多少)(?:名额)?|还招(?:几个|几人|多少人?))"
 _RECRUITMENT_SUFFIX = rf"{_STILL}(?:{_RECRUITING}|{_QUOTA})(?:吗|么)?[？?。]*"
 _RECRUITMENT_FOLLOW_UP = re.compile(rf"(?:请问[，,]?\s*|那\s*)?(?P<question>{_RECRUITMENT_SUFFIX})")
@@ -143,8 +150,9 @@ _LAB_ADMISSION_INTENT = re.compile(
 # window is open right now, so an approved current notice answers them as
 # current_policy; they are not annual how-to questions.
 _LAB_STATUS_INTENT = re.compile(
-    r"(?:还|仍)(?:能|可以|会)?(?:报名|申请|招(?:人|收|生|新)?|接收|开放)"
-    r"|(?:现在|目前|当前|如今|当下)(?:还|仍)?(?:在)?(?:招(?:人|收|生|新)?|招募|接收|报名|开放)"
+    rf"(?:还|仍)(?:{_MODAL})?(?:报名|申请|入组|加入|招(?:人|收|生|新)?|接收|开放)"
+    rf"|(?:现在|目前|当前|如今|当下)(?:还|仍)?(?:{_MODAL})?(?:在)?"
+    rf"(?:招(?:人|收|生|新)?|招募|接收|报名|申请|入组|加入|开放)"
 )
 _LAB_ELIGIBILITY_PERSONAL = re.compile(
     r"(?:我|本人).{0,14}(?:能|可以|是否|能不能).{0,8}(?:进|加入|报名)"
@@ -770,15 +778,31 @@ class PolicyScope:
         return status == Timeliness.EXPIRED
 
     def current_recruitment_matches(self, metadata: DocumentMetadata, content: str) -> bool:
-        match = _LAB_STATUS.fullmatch(self.fact_question.strip())
-        if not match:
-            return not _LAB_REFERENCE_STATUS.fullmatch(self.fact_question.strip())
-        if not _is_college_resource(metadata, _R3_CATEGORY):
+        question = self.fact_question.strip()
+        match = _LAB_STATUS.fullmatch(question)
+        if match:
+            if not _is_college_resource(metadata, _R3_CATEGORY):
+                return False
+            name = _lab_key(match["lab"] or match["after"])
+            if name == _QINGHE_LABS:
+                return _QINGHE in metadata.title and _QINGHE in content
+            return _matches_lab(name, _lab_names(metadata, content))
+        if _LAB_REFERENCE_STATUS.fullmatch(question):
             return False
-        name = _lab_key(match["lab"] or match["after"])
-        if name == _QINGHE_LABS:
-            return _QINGHE in metadata.title and _QINGHE in content
-        return _matches_lab(name, _lab_names(metadata, content))
+        # A status question that names its lab must use that lab's notice only:
+        # a BM25 hit for another lab's current R3 is not evidence for this one.
+        if _LAB_STATUS_INTENT.search(question):
+            labs = _named_labs(question)
+            if labs:
+                if not _is_college_resource(metadata, _R3_CATEGORY):
+                    return False
+                names = _lab_names(metadata, content)
+                key = _lab_key(question)
+                # The captured subject may swallow a leading verb ("能进EDA实验室"),
+                # so accept a plain containment hit on the document's own name.
+                return (any(_matches_lab(name, names) for name in labs)
+                        or any(name and name in key for name in names))
+        return True
 
     def closed_recruitment_period(self, metadata: DocumentMetadata, content: str) -> str | None:
         """Report the closure of an explicitly selected historical recruitment year."""
@@ -910,7 +934,8 @@ class PolicyScope:
             current_scope = (self.lab_contact
                              or (_is_college_resource(metadata, _R3_CATEGORY)
                                  and bool(_LAB_ADMISSION_INTENT.search(self.fact_question)
-                                          or _LAB_STATUS_INTENT.search(self.fact_question))))
+                                          or _LAB_STATUS_INTENT.search(self.fact_question)
+                                          or _LAB_STATUS.fullmatch(self.fact_question.strip()))))
             return (AnswerMode.CURRENT_POLICY if current_scope else AnswerMode.PROCEDURE_REFERENCE,
                     period.label if period else None)
         return (AnswerMode.CURRENT_POLICY,

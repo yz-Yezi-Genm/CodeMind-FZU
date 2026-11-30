@@ -2074,7 +2074,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         # "可以报名吗 / 还能报名吗" ask whether the current window is open.  A
         # historical notice may not answer them, and the process path must stay
         # available for genuine how-to questions.
-        for query in ("EDA 实验室可以报名吗？", "EDA 实验室还能报名吗？", "现在 EDA 实验室还能报名吗？"):
+        for query in ("EDA 实验室可以报名吗？", "EDA 实验室还能报名吗？", "现在 EDA 实验室还能报名吗？",
+                      "EDA 实验室现在能否报名？", "EDA 实验室现在可以报名吗？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode),
@@ -2086,6 +2087,31 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
                 self.assertEqual([item.excerpt for item in result.citations], [self.package.chunks[0].content])
+
+    async def test_beta_s4_23_status_question_cites_only_the_named_lab(self):
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "EDA 实验室")
+        self.package.metadata.record_code = "SYNTH-EDA-CURRENT"
+        workflow = await self.workflow()
+        first_excerpt = self.package.chunks[0].content
+        self.lab_recruitment_fixture(date(2026, 12, 2), TimelinessVerificationStatus.CURRENT, "图机器学习课题组")
+        self.package.metadata.record_code = "SYNTH-GRAPH-CURRENT"
+        self.package.metadata.source_url = "https://ccds.fzu.edu.cn/test/graph.htm"
+        # Make the other lab's notice the better BM25 hit for a status question.
+        self.package.chunks[0].content = (
+            "图机器学习课题组现在还能报名吗？可以报名，现在能否报名，报名报名报名。"
+            "截止日期为2026-12-02。"
+        )
+        second_excerpt = self.package.chunks[0].content
+        await workflow.retriever.index_document(self.package)
+        # Both labs have an approved current R3; a status question naming EDA must
+        # not borrow the other lab's notice even when it ranks first.
+        for query in ("EDA 实验室现在能否报名？", "EDA 实验室现在可以报名吗？", "EDA 实验室可以报名吗？",
+                      "老师好，EDA 实验室现在可以报名吗？"):
+            with self.subTest(query=query):
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+                self.assertEqual([item.excerpt for item in result.citations], [first_excerpt])
+                self.assertNotIn(second_excerpt, [item.excerpt for item in result.citations])
 
     async def test_beta_s4_b10_recruitment_and_research_stay_in_their_own_category(self):
         self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)
@@ -2125,7 +2151,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         # Status questions ("现在还能报名吗") belong to the same current policy.
         for query in ("现在能进 EDA 实验室吗？", "现在能进入 EDA 实验室吗？",
                       "EDA 实验室现在还能报名吗？", "EDA 实验室现在还招吗？",
-                      "EDA 实验室目前还招人吗？"):
+                      "EDA 实验室目前还招人吗？", "EDA 实验室现在能否报名？",
+                      "EDA 实验室现在可以报名吗？", "EDA 实验室可以报名吗？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
