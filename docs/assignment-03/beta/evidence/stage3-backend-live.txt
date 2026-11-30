@@ -1,0 +1,177 @@
+{
+  "time_asia_shanghai": "2026-11-29T20:03:53.505570+08:00",
+  "scope": "Stage 3 real FastAPI uvicorn TCP HTTP with real Qwen and isolated synthetic corpus; no formal policy acceptance",
+  "main_commit": "081eac4",
+  "data": "tests\\fixtures\\beta_live_synthetic",
+  "model": "qwen-flash",
+  "elapsed_ms": 6855,
+  "health": {
+    "http_status": 200,
+    "x_request_id": "37d83a85-c942-476f-af52-d6aa4b1aa6c9",
+    "body": {
+      "status": "ok",
+      "service": "codemind-fzu-api",
+      "version": "0.1.0",
+      "timestamp": "2026-11-29T12:03:49.366180Z"
+    }
+  },
+  "invalid_request": {
+    "http_status": 400,
+    "x_request_id": "2a5b4b23-c434-49be-8da7-9450ad78d8b4",
+    "body": {
+      "request_id": "2a5b4b23-c434-49be-8da7-9450ad78d8b4",
+      "error": {
+        "code": "INVALID_REQUEST",
+        "message": "请求参数不符合接口规范，请检查字段和数据类型。",
+        "retryable": false
+      }
+    }
+  },
+  "clarification": {
+    "http_status": 200,
+    "x_request_id": "02affe76-8ed3-46a8-9be7-b32baa204884",
+    "body": {
+      "request_id": "02affe76-8ed3-46a8-9be7-b32baa204884",
+      "conversation_id": "54383541-7749-4805-a45f-06075c5b5fb1",
+      "status": "needs_clarification",
+      "answer": null,
+      "answer_mode": null,
+      "clarifying_question": "你想问的是校级优秀学生综合奖学金、国家奖学金，还是学院层面的院级奖学金？",
+      "citations": [],
+      "warnings": [],
+      "created_at": "2026-11-29T12:03:49.414882Z"
+    }
+  },
+  "normal": {
+    "http_status": 200,
+    "x_request_id": "656f5735-1cdb-4c11-9d6a-0bc3f434787f",
+    "body": {
+      "request_id": "656f5735-1cdb-4c11-9d6a-0bc3f434787f",
+      "conversation_id": "9f90b169-b180-4952-8f0d-892095d7547e",
+      "status": "answered",
+      "answer": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+      "answer_mode": "current_policy",
+      "clarifying_question": null,
+      "citations": [
+        {
+          "document_id": "1473a9cc-56e4-567f-981d-098e33596630",
+          "version_id": "a6397eac-7fd4-5b72-827d-63b75cc2a0c8",
+          "chunk_id": "042316af-6daa-5fde-9aed-c3438d67212b",
+          "title": "合成联调：2026年本科生奖学金评定管理办法",
+          "publisher": "合成联调测试单位",
+          "source_url": "https://example.invalid/beta-live/scholarship",
+          "published_on": "2026-01-01",
+          "effective_on": "2026-01-01",
+          "locator": "第1行",
+          "original_locator": null,
+          "excerpt": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+          "source_verification_status": "verified",
+          "timeliness_verification_status": "current",
+          "retrieval_status": "enabled"
+        }
+      ],
+      "warnings": [],
+      "created_at": "2026-11-29T12:03:52.729619Z"
+    }
+  },
+  "follow_up": {
+    "http_status": 200,
+    "x_request_id": "d9d1e721-16e3-4197-b881-99b5f3c0a951",
+    "body": {
+      "request_id": "d9d1e721-16e3-4197-b881-99b5f3c0a951",
+      "conversation_id": "9f90b169-b180-4952-8f0d-892095d7547e",
+      "status": "answered",
+      "answer": "根据已核验资料，2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+      "answer_mode": "current_policy",
+      "clarifying_question": null,
+      "citations": [
+        {
+          "document_id": "1473a9cc-56e4-567f-981d-098e33596630",
+          "version_id": "a6397eac-7fd4-5b72-827d-63b75cc2a0c8",
+          "chunk_id": "042316af-6daa-5fde-9aed-c3438d67212b",
+          "title": "合成联调：2026年本科生奖学金评定管理办法",
+          "publisher": "合成联调测试单位",
+          "source_url": "https://example.invalid/beta-live/scholarship",
+          "published_on": "2026-01-01",
+          "effective_on": "2026-01-01",
+          "locator": "第1行",
+          "original_locator": null,
+          "excerpt": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+          "source_verification_status": "verified",
+          "timeliness_verification_status": "current",
+          "retrieval_status": "enabled"
+        }
+      ],
+      "warnings": [],
+      "created_at": "2026-11-29T12:03:53.366688Z"
+    }
+  },
+  "isolated_conversation": {
+    "http_status": 200,
+    "x_request_id": "5ed861b6-f9ff-448b-86f8-c7ca4e62c2f0",
+    "body": {
+      "request_id": "5ed861b6-f9ff-448b-86f8-c7ca4e62c2f0",
+      "conversation_id": "5ce6c56e-2950-4afb-ba00-4459beae7cf4",
+      "status": "needs_clarification",
+      "answer": null,
+      "answer_mode": null,
+      "clarifying_question": "请问你具体咨询哪项学校政策或办理事项？",
+      "citations": [],
+      "warnings": [],
+      "created_at": "2026-11-29T12:03:53.372345Z"
+    }
+  },
+  "insufficient_evidence": {
+    "http_status": 200,
+    "x_request_id": "63b416d5-bb50-4e2b-89d3-4a7b42a39e7a",
+    "body": {
+      "request_id": "63b416d5-bb50-4e2b-89d3-4a7b42a39e7a",
+      "conversation_id": "1bb51f65-267d-470d-bf96-1ebb37d372c1",
+      "status": "insufficient_evidence",
+      "answer": "通过审核的资料未载明所询问的金额或截止时间，暂无法确认。",
+      "answer_mode": "insufficient_data",
+      "clarifying_question": null,
+      "citations": [],
+      "warnings": [
+        {
+          "code": "REQUESTED_FACT_NOT_FOUND",
+          "message": "通过审核的资料未载明所询问的金额或截止时间，暂无法确认。"
+        }
+      ],
+      "created_at": "2026-11-29T12:03:53.376586Z"
+    }
+  },
+  "context": {
+    "normal_model_calls": 2,
+    "model_evidence_id_sets": [
+      [
+        "E1-01a6e5d2c9fd4c2fa0dcaff2a642be62"
+      ],
+      [
+        "E1-4e1cadf2bd3b4364b482fda55787d5fc"
+      ]
+    ],
+    "conversation_a": "9f90b169-b180-4952-8f0d-892095d7547e",
+    "conversation_b": "5ce6c56e-2950-4afb-ba00-4459beae7cf4"
+  },
+  "model_results": [
+    {
+      "model": "qwen-flash",
+      "usage": {
+        "completion_tokens": 56,
+        "prompt_tokens": 381,
+        "total_tokens": 437
+      },
+      "content": "{\"answer\":\"2026年优秀学生综合奖学金申请需提交申请表和成绩单。\",\"used_evidence_ids\":[\"E1-01a6e5d2c9fd4c2fa0dcaff2a642be62\"]}"
+    },
+    {
+      "model": "qwen-flash",
+      "usage": {
+        "completion_tokens": 63,
+        "prompt_tokens": 388,
+        "total_tokens": 451
+      },
+      "content": "{\"answer\":\"根据已核验资料，2026年优秀学生综合奖学金申请需提交申请表和成绩单。\",\"used_evidence_ids\":[\"E1-4e1cadf2bd3b4364b482fda55787d5fc\"]}"
+    }
+  ]
+}

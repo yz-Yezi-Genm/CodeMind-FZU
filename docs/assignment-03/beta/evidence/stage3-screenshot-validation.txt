@@ -1,0 +1,6 @@
+Stage 3 screenshot sanity check
+File: docs\assignment-03\beta\evidence\stage3-backend-swagger.png
+Dimensions: 1440x1000
+Sampled colors: 46
+Bytes: 58849
+Valid: true

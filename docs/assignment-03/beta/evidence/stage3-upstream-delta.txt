@@ -1,0 +1,10 @@
+Original Stage 3 upstream run: worktree-source delta review
+Original agent commit: 081eac44e64a1acd64f803efa3d4723557067116
+Clean commit: 081eac44e64a1acd64f803efa3d4723557067116
+Agent worktree flag in bundled script: True (hard-coded by the verifier)
+Source files with differing content hashes: 1
+  scripts/check_stage3_backend_live.py
+
+The original run contained the uncommitted Stage 3 verification script.
+No core AgentWorkflow, business-rules, Retriever, contract, Runtime or QwenClient source hash differed.
+The clean 081eac4 rerun was executed from an initially empty working tree; only verifier-generated upstream integration evidence changed during execution.
