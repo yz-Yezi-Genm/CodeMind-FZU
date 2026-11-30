@@ -211,6 +211,17 @@ def _named_labs(text: str) -> set[str]:
     return {_lab_key(match["name"]) for match in _LAB_SUBJECT.finditer(text)}
 
 
+# A natural question can glue the verb straight to the name ("我能加入EDA实验室吗").
+# The lookbehind of _LAB_SUBJECT then blocks the match, so read the name that
+# follows the verb as well; otherwise a status/eligibility question would carry
+# no lab name and the evidence gate could take another lab's notice.
+_LAB_AFTER_ACTION = re.compile(rf"(?:进(?:入)?|加入|报名|申请)(?P<name>{_LAB_NAME})")
+
+
+def _question_lab_names(text: str) -> set[str]:
+    return _named_labs(text) | {_lab_key(match["name"]) for match in _LAB_AFTER_ACTION.finditer(text)}
+
+
 def _slot_matches(text: str) -> dict[re.Pattern[str], list[re.Match[str]]]:
     names = [match.span("name") for match in _LAB_SUBJECT.finditer(text)] if _topics(text) == {3} else []
     return {
@@ -792,7 +803,7 @@ class PolicyScope:
         # A status or eligibility question that names its lab must use that lab's
         # notice only: a BM25 hit for another lab's current R3 is not evidence.
         if _LAB_STATUS_INTENT.search(question) or _LAB_ADMISSION_INTENT.search(question):
-            labs = _named_labs(question)
+            labs = _question_lab_names(question)
             if labs:
                 if not _is_college_resource(metadata, _R3_CATEGORY):
                     return False

@@ -2076,7 +2076,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         # available for genuine how-to questions.
         for query in ("EDA 实验室可以报名吗？", "EDA 实验室还能报名吗？", "现在 EDA 实验室还能报名吗？",
                       "EDA 实验室现在能否报名？", "EDA 实验室现在可以报名吗？",
-                      "现在能进 EDA 实验室吗？", "我能加入 EDA 实验室吗？"):
+                      "现在能进 EDA 实验室吗？", "我能加入 EDA 实验室吗？",
+                      "我能加入EDA实验室吗？", "我能进入EDA实验室吗？", "我能进EDA实验室吗？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode),
@@ -2122,16 +2123,18 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.lab_recruitment_fixture(date(2026, 12, 2), TimelinessVerificationStatus.CURRENT, "图机器学习课题组")
         self.package.metadata.record_code = "SYNTH-GRAPH-CURRENT"
         self.package.metadata.source_url = "https://ccds.fzu.edu.cn/test/graph.htm"
-        # Make the other lab the better BM25 hit for an eligibility question.
+        # Make the other lab the better BM25 hit for an eligibility question,
+        # including the verb-glued wording.
         self.package.chunks[0].content = (
-            "图机器学习课题组现在能进吗？能加入，能进，现在能进，能加入，能进入，现在能进入，"
-            "报名报名报名，现在还能报名。截止日期为2026-12-02。"
+            "图机器学习课题组现在能进吗？能加入，能进入，我能加入，我能进入，我能进，能进，"
+            "现在能进，现在能加入，现在能进入，报名报名报名。截止日期为2026-12-02。"
         )
         graph_excerpt = self.package.chunks[0].content
         await workflow.retriever.index_document(self.package)
         # Eligibility questions are answered as current_policy too, so they need the
         # same lab restriction as status questions.
-        for query in ("现在能进 EDA 实验室吗？", "我能加入 EDA 实验室吗？", "现在能进入 EDA 实验室吗？"):
+        for query in ("现在能进 EDA 实验室吗？", "我能加入 EDA 实验室吗？", "现在能进入 EDA 实验室吗？",
+                      "我能加入EDA实验室吗？", "我能进入EDA实验室吗？", "我能进EDA实验室吗？"):
             with self.subTest(query=query):
                 result = await workflow.run(self.request(query))
                 self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
