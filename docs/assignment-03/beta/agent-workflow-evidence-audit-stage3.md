@@ -119,3 +119,22 @@ S4-07、S4-22/C2、B9 由后续业务 PR 跟进。第三阶段真实 Qwen 在线
 - Python 3.10.11 专项 **292 通过，2 跳过，341 个子用例通过**。全量 **830 通过，2 失败，3 跳过，495 个子用例通过**。两项失败均已在 PR 基线 `main@965dd85` 复现，对应 §7 已列出的知识处理预检和临时审核登记表用例。本次未引入新的失败。
 - 另在最新 `main@081eac4` 独立执行全量，结果为 **813 通过，3 失败，3 跳过，457 个子用例通过**。除上述两项外，旧志愿服务用例仍断言候选资料的 `human_approved` 为 false，#63 已将其改为 true 并继续保持 `retrieval_status=blocked`。这是最新 main 的现有基线差异。
 - 批次元数据读取、B22、B23 和 S4-23 的 `current_policy` 验收归独立 S4 业务 PR。#64 等待复审。
+
+## 10. #67 合并后最终回归
+
+2026-11-30，同步已合入 #67 和 A4 v1.5 的 `main@b187d3e`，保留补测提交 `ef608c8`。本次复审补充只修改 HTTP 回归测试。以同一份仅含面试材料截止日期的合成当前通知验证「报名最晚日期是什么？」与原有三个问法。四个子用例均通过，实际返回 HTTP 200、`insufficient_evidence/insufficient_data`、`REQUESTED_FACT_NOT_FOUND`，引用为空，Qwen 调用次数为零。 [回归用例](../../../tests/test_agent_workflow_qwen.py) · [A4 v1.5 矩阵](a4-acceptance-matrix.md)
+
+Windows、Python 3.10.11，运行 §7 的专项和全量命令。最新 main 在独立工作树执行同一全量命令。
+
+| 检出版本 | 范围 | 通过 | 失败 | 跳过 | 通过的子用例 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 原 PR 基线 `main@965dd85` | 全量，首轮记录 | 814 | 2 | 3 | 456 |
+| 最新基线 `main@b187d3e` | 全量，本轮运行 | 815 | 3 | 3 | 457 |
+| 同步后 #64 `b829793` | 专项 | 293 | 1 | 2 | 342 |
+| 同步后 #64 `b829793` | 全量 | 831 | 3 | 3 | 497 |
+
+- **原 PR 基线已有两项失败。** `test_failed_preflight_does_not_create_output_directory` 的预检先读审核登记表，`test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original` 的临时夹具缺少审核登记表。两个用例在最新 main 和同步后的 #64 均失败。 [知识处理测试](../../../knowledge_base/processing/test_beta_reextraction.py)
+- **最新 main 的第三项基线失败。** `test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions` 仍断言候选包的 `human_approved` 为 `false`。#63 已将该标记更新为 `true`，包仍为 `retrieval_status=blocked`。同步后 #64 的专项与全量均复现了该断言失败。 [工作流测试](../../../tests/test_agent_workflow_qwen.py)
+- **本次新增失败为 0。** 最新 main 与同步后 #64 的全量失败用例列表一致。专项跳过两项需显式启用真实模型与已审核资料的测试。全量另跳过一项需要 Windows 符号链接权限的测试。
+
+#69 已归档基于 `main@081eac4` 的第三阶段真实 FastAPI、真实 Qwen 和合成资料验证。该记录可供交叉核验。本次 #64 的最终回归使用离线测试，未对该分支执行新的在线调用。 [第三阶段后端联调报告](stage3-backend-integration-report.md)
