@@ -535,8 +535,6 @@ class AgentWorkflow:
                 )
                 for number, items in record.items() if items
             }
-            if scope.public_batch_name and not any(batch.name == scope.public_batch_name for batch in batch_by_version.values()):
-                continue
             items = coalesce_public_lab_versions(list(record.values()), batch_by_version)
             batch = batch_by_version[items[0].metadata.version_no]
             if scope.public_batch_name and batch.name != scope.public_batch_name:

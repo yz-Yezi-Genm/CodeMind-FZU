@@ -1494,8 +1494,10 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         })
 
         app = create_app(agent_service=workflow)
+        questions = (query, "2026年第一批EDA实验室研究什么？", "2026年第二批EDA实验室研究什么？",
+                     "2026年第三批EDA实验室研究什么？")
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-            for question in (query, "2026年第一批EDA实验室研究什么？", "2026年第二批EDA实验室研究什么？"):
+            for question in questions:
                 with self.subTest(question=question):
                     response = await client.post("/api/v1/ask", json={"query": question})
                     self.assertEqual(response.status_code, 200)
@@ -1507,7 +1509,7 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIsNone(result["clarifying_question"])
         self.assertEqual(self.observed, [])
 
-    async def test_beta_s4_b23_shares_batch_identity_and_keeps_query_categories_isolated(self):
+    async def test_beta_s4_b23_keeps_query_categories_isolated(self):
         r3 = self.historical_contact_package(2026, "甲老师")
         r4 = self.public_lab_package("b23-r4", "EDA创新实验室", year=2026)
         workflow = await self.workflow(r3)
@@ -1516,14 +1518,10 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             (r3, "2026年EDA实验室联系人是谁？"),
             (r4, "2026年EDA实验室研究什么？"),
         )
-        identities = []
         for package, query in cases:
             with self.subTest(category=package.metadata.category_name):
                 request = self.request(query)
                 hit, = public_lab_index(workflow.retriever, package.metadata.category_name)
-                evidence = workflow._eligible(request, hit, PolicyScope.from_request(request, workflow.today()))
-                self.assertIsNotNone(evidence)
-                identities.append(public_lab_batch(evidence))
                 with patch.object(workflow.retriever, "list_document_metadata",
                                   wraps=workflow.retriever.list_document_metadata) as enumerate_metadata:
                     result = await workflow.run(request)
@@ -1532,8 +1530,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                                  {package.metadata.category_name})
                 self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
                 self.assertEqual([citation.chunk_id for citation in result.citations], [hit.chunk_id])
-        self.assertEqual(identities, [PublicLabBatch(2026, None)] * 2)
-        self.assertEqual([item["content"] for item in self.observed[0]], [r4.chunks[0].content])
+        self.assertEqual([[item["content"] for item in prompt] for prompt in self.observed],
+                         [[r4.chunks[0].content]])
 
     async def test_beta_s4_unavailable_or_empty_enumeration_over_http(self):
         archive = self.public_lab_package("archive", "EDA实验室", year=2026)

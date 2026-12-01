@@ -12,7 +12,7 @@ PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务
 
 丁晓炜负责原始资料核验和填报，组长负责签核。 [A4 v1.5 批次规则](resource-navigation-design.md)
 
-原文有唯一批次时，批次筛选和归并均使用原文批次。经核验的元数据与之冲突时，输出 `BATCH_METADATA_CONFLICT`，并记录请求 ID 和版本 ID 供修正。冲突的元数据值不能用于生成业务批次、筛选和归并。原文自身有互相矛盾的批次，或同一记录的两个合格版本所确认的批次不同，均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT` 与空引用，进入人工复核。
+原文有唯一批次时，批次筛选和归并均使用原文批次。经核验的元数据与之冲突时，输出 `BATCH_METADATA_CONFLICT`，并记录请求 ID 和版本 ID 供修正。冲突的元数据值不能用于生成业务批次、筛选和归并。先检查同一记录的相关合格版本是否一致，再筛选用户指定的批次。原文自身有互相矛盾的批次，或同一记录的两个合格版本所确认的批次不同，均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT` 与空引用，进入人工复核。
 
 ## 测试结果
 
@@ -21,8 +21,8 @@ PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务
 | B22 有效字段 | 原文没有批次时，以复核通过的字段区分同年度第一批与第二批。 | HTTP 先追问批次，再根据用户指定第二批返回该批历史联系人，Citation 含原表定位。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
 | B22 不合格字段 | 文档未审核、字段审核错型、来源缺失、原件或定位错配、批次字段混入年度，均不得凭该字段命中指定批次。 | 各子用例返回证据不足和空引用。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
 | B22 原文与元数据冲突 | 采用原文批次，输出警告并记录日志。元数据批次不出现在候选中，也无法用来命中资料。 | 原文第二批仍能作答并产生 `BATCH_METADATA_CONFLICT` 和日志。追问只列第一、第二批。单独问冲突元数据所写的第三批时证据不足且引用为空。原文自身同时标注第二、第三批时返回 `POLICY_VERSION_CONFLICT`、空引用。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
-| B22 同记录跨版本批次冲突 | 两个合格版本原文相同且未写批次，经双重审核和同版本原件定位核验的元数据分别为第一、第二批。应拒答且无 Qwen 调用。 | `top_k=1` 时仍枚举到两个版本。未指定批次、指定第一批、指定第二批三个子用例均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT`、空引用，无追问及 Qwen 调用。[`test_beta_s4_b22_conflicting_reviewed_batches_across_versions_fail_closed_over_http`](../../../tests/test_agent_workflow_qwen.py) |
-| B23 批次身份与类别隔离 | 同年度 R3、R4 得到同一业务批次身份。联系人问句只枚举 R3，研究问句只枚举 R4。 | 两类独立枚举都得到 `PublicLabBatch(2026, None)`。实际问句的枚举类别、Citation 身份和生成输入均符合预期。[`test_beta_s4_b23_shares_batch_identity_and_keeps_query_categories_isolated`](../../../tests/test_agent_workflow_qwen.py) |
+| B22 同记录跨版本批次冲突 | 两个合格版本原文相同且未写批次，经双重审核和同版本原件定位核验的元数据分别为第一、第二批。即使用户指定第三批，也应拒答且无 Qwen 调用。 | `top_k=1` 时仍枚举到两个版本。未指定批次、指定第一批、第二批或第三批的四个子用例均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT`、空引用，无追问及 Qwen 调用。[`test_beta_s4_b22_conflicting_reviewed_batches_across_versions_fail_closed_over_http`](../../../tests/test_agent_workflow_qwen.py) |
+| B23 实际问句类别隔离 | 联系人问句只枚举和引用 R3，研究方向问句只枚举和引用 R4，模型只接收研究方向的 R4 片段。 | 两种问句的枚举类别、Citation 和生成输入均符合预期。业务批次身份归一化由 #65 的 B5② 验收。[`test_beta_s4_b23_keeps_query_categories_isolated`](../../../tests/test_agent_workflow_qwen.py) |
 | S4-23 当前接收 | 有适用的已审核当前 R3 时，当前接收条件返回 `answered/current_policy`。 | HTTP 返回预期模式，Citation 摘录为当前 R3 原文。[`test_beta_s4_current_recruitment_respects_applicability`](../../../tests/test_agent_workflow_qwen.py) |
 
 ## 与 #64 同步
@@ -35,9 +35,11 @@ PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务
 
 | 测试范围 | 通过 | 失败 | 跳过 | 通过的子用例 |
 | --- | ---: | ---: | ---: | ---: |
-| #68 定向（B22、B23、S4-23 和 #64 的版本、引用及报名截止回归） | 10 | 0 | 0 | 15 |
-| #68 扩展（工作流、规则、检索、模型、HTTP 和契约） | 571 | 1 | 2 | 369 |
+| #68 B22 定向 | 2 | 0 | 0 | 10 |
+| #68 B23 定向 | 1 | 0 | 0 | 2 |
 | `main@8561ba1` 全量 | 831 | 3 | 3 | 497 |
-| 同步后 #68 全量 | 834 | 3 | 3 | 508 |
+| 本轮 #68 全量 | 834 | 3 | 3 | 509 |
 
-全量失败用例列表完全一致，本次新增失败为 0。两项知识处理测试分别因预检先读取审核登记表、临时夹具缺少审核登记表而失败。志愿服务用例仍断言 `human_approved=false`，#63 已更新该标记，资料仍保持 `retrieval_status=blocked`。志愿服务用例也是扩展回归中唯一的失败。 [#64 基线说明](agent-workflow-evidence-audit-stage3.md)
+两项定向测试分别用 `pytest tests/test_agent_workflow_qwen.py -k b22` 和 `-k b23` 运行。新增第三批用例在 `95b2769` 的实现上复现了 `NO_ELIGIBLE_EVIDENCE`，调整检查顺序后返回预期的 `POLICY_VERSION_CONFLICT`。
+
+全量失败用例列表完全一致，本次新增失败为 0。两项知识处理测试分别因预检先读取审核登记表、临时夹具缺少审核登记表而失败。志愿服务用例仍断言 `human_approved=false`，#63 已更新该标记，资料仍保持 `retrieval_status=blocked`。 [#64 基线说明](agent-workflow-evidence-audit-stage3.md)
