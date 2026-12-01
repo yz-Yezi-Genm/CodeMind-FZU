@@ -285,13 +285,20 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
             "invalid JSON": lambda _: "{",
             "array": lambda _: "[]",
             "missing answer": lambda key: json.dumps({"used_evidence_ids": [key]}),
+            "missing IDs": lambda _: json.dumps({"answer": self.chunk.content}),
+            "wrong answer type": lambda key: json.dumps({**valid(key), "answer": 42}),
             "empty answer": lambda key: json.dumps({**valid(key), "answer": " "}),
             "no IDs": lambda key: json.dumps({**valid(key), "used_evidence_ids": []}),
+            "wrong IDs container": lambda key: json.dumps({**valid(key), "used_evidence_ids": key}),
             "unknown ID": lambda _: json.dumps(valid("E99")),
             "inactive ID": lambda key: json.dumps({**valid(key), "used_evidence_ids": [key, "E99"]}),
             "wrong ID type": lambda key: json.dumps({**valid(key), "used_evidence_ids": [[]]}),
             "duplicate key": lambda key: '{"answer":"fake",' + json.dumps(valid(key))[1:],
             "source field": lambda key: json.dumps({**valid(key), "source_url": "https://example.invalid/fake"}),
+            "unknown mode": lambda key: json.dumps({**valid(key), "answer_mode": "made_up"}),
+            "known mode override": lambda key: json.dumps({**valid(key), "answer_mode": "historical"}),
+            "status override": lambda key: json.dumps({**valid(key), "status": "answered"}),
+            "trailing prose": lambda key: json.dumps(valid(key)) + "之外还有政策解释",
             "code fence": lambda key: '```json\n' + json.dumps(valid(key)) + '\n```',
         }
         for label, response in invalid.items():
@@ -301,6 +308,7 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
                     return LLMResult(model="TEST-FAKE", content=response(key))
                 self.llm.generate.side_effect = answer
                 result = await self.service.run(self.request())
+                self.assertEqual((result.status, result.answer_mode), ("insufficient_evidence", "insufficient_data"))
                 self.assertEqual(result.warnings[0].code, "UNSUPPORTED_GENERATION")
                 self.assertEqual(result.citations, [])
 

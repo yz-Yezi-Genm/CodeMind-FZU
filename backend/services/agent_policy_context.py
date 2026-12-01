@@ -123,13 +123,22 @@ _RECRUITMENT_SUFFIX = rf"{_STILL}(?:{_RECRUITING}|{_QUOTA})(?:吗|么)?[？?。]
 _RECRUITMENT_FOLLOW_UP = re.compile(rf"(?:请问[，,]?\s*|那\s*)?(?P<question>{_RECRUITMENT_SUFFIX})")
 _TEAM_PURPOSE_REPLY = re.compile(r"(?:报名|怎么报名|怎么进|加入|研究方向|研究什么)[？?。]*")
 _TEAM_REGISTRATION = re.compile(r"报名|怎么进|如何进|加入|招新")
+_RECRUITMENT_DEADLINE_QUESTION = re.compile(r"(?:报名|招募)[^，,；;。！？\n]{0,10}(?:截止|最晚|截至)")
 _COMPETITION_TEAM_FOLLOW_UP = re.compile(r"^(?:我们)?(?:的)?(?:竞赛|比赛)团队还(?:能|可以)报名吗[？?。]*$")
-_SOURCE_DEADLINE = re.compile(
-    r"截止(?:日期|时间)?[为是于：: ]*"
-    r"(?:(?P<year>20\d{2})[-/.年]\s*)?(?P<month>\d{1,2})[-/.月]\s*(?P<day>\d{1,2})日?"
-    r"|(?:(?P<before_year>20\d{2})年)?(?P<before_month>\d{1,2})月(?P<before_day>\d{1,2})日"
-    r"前(?:报名|提交|发送)"
+_REGISTRATION_DOCUMENT = (
+    r"报名(?:表|材料)(?:的?(?:电子版|纸质版|扫描件|原件|复印件))?"
+    r"(?:[ \t]*[（(][^\n）)]{1,24}[）)])?"
 )
+_SEND_REGISTRATION = r"(?:提交|报送|发送|上传)"
+_SOURCE_DEADLINE = re.compile(
+    r"(?P<label>(?:报名|招募)(?:材料(?:提交|报送)|时间)?[：: \t]*(?:截止(?:日期|时间)?|截至)"
+    r"[为是于：:\s]*)?"
+    r"(?<!\d)(?:(?P<year>20\d{2})[-/.年]\s*)?(?P<month>\d{1,2})[-/.月]\s*(?P<day>\d{1,2})(?!\d)[日号]?"
+    rf"(?(label)|\s*(?:前\s*(?:报名(?![表材])|{_SEND_REGISTRATION}\s*{_REGISTRATION_DOCUMENT}"
+    rf"(?=\s*(?:$|至|到|给|和|及|与))|将\s*{_REGISTRATION_DOCUMENT}\s*{_SEND_REGISTRATION})|报名(?:已)?截止))"
+)
+_OTHER_DEADLINE_STAGE = re.compile(r"面试|复试|笔试|考核|录取|公示|缴费|补交|补传")
+_DEADLINE_CLAUSE_SEPARATOR = re.compile(r"[，,；;。！？\n]|(?<!\d)\.(?!\d)")
 _QINGHE = "青禾计划"
 _QINGHE_LABS = "青禾计划实验室"
 _QINGHE_STATUS = re.compile(rf"(?:请问[，,]?\s*)?{_QINGHE}\s*(?P<question>{_RECRUITMENT_SUFFIX})")
@@ -525,6 +534,19 @@ class PublicLabQuestion:
         return _matches_lab(self.subject, names)
 
 
+def recruitment_excerpt_deadlines(content: str, default_year: int | None) -> set[date]:
+    """Read only dates linked to applying or sending registration documents."""
+    dates = set()
+    for clause in _DEADLINE_CLAUSE_SEPARATOR.split(content):
+        for match in _SOURCE_DEADLINE.finditer(clause):
+            if _OTHER_DEADLINE_STAGE.search(clause, 0, match.end()):
+                continue
+            year = match["year"] or default_year
+            if year is not None:
+                dates.add(date(int(year), int(match["month"]), int(match["day"])))
+    return dates
+
+
 @dataclass(frozen=True)
 class PolicyScope:
     today: date
@@ -547,6 +569,12 @@ class PolicyScope:
     def unresolved_current_lab_contact(self) -> bool:
         return (self.current and self.lab_contact is None and bool(_LAB_TOPIC.search(self.fact_question))
                 and bool(_LAB_CONTACT.search(self.fact_question)))
+
+    @property
+    def asks_recruitment_deadline(self) -> bool:
+        question = self.fact_question
+        return bool((_LAB_TOPIC.search(question) or r3_team_names(question))
+                    and _RECRUITMENT_DEADLINE_QUESTION.search(question))
 
     @classmethod
     def from_request(cls, request: AgentRequest, today: date) -> PolicyScope:
@@ -638,25 +666,6 @@ class PolicyScope:
                 return None
         result = self._evidence_mode(metadata, closing_recruitment=True)
         return result[1] if result and result[0] == AnswerMode.HISTORICAL else None
-
-    def recruitment_deadline(self, metadata: DocumentMetadata, content: str) -> str | None:
-        if metadata.deadline_on is not None:
-            deadline = metadata.deadline_on
-            return f"{deadline.year}年{deadline.month}月{deadline.day}日"
-        # An explicitly expired notice may give a month and day without a year.
-        deadlines = set()
-        for match in _SOURCE_DEADLINE.finditer(content):
-            year = match["year"] or match["before_year"]
-            try:
-                deadline = date(int(year or 2000), int(match["month"] or match["before_month"]),
-                                int(match["day"] or match["before_day"]))
-            except ValueError:
-                return None
-            if year and deadline >= self.today:
-                return None
-            month_day = f"{deadline.month}月{deadline.day}日"
-            deadlines.add(f"{year}年{month_day}" if year else month_day)
-        return next(iter(deadlines)) if len(deadlines) == 1 else None
 
     def _allows_public_resource_without_applicability(self, metadata: DocumentMetadata) -> bool:
         if self.needs_window:

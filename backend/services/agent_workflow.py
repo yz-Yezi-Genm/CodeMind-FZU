@@ -20,19 +20,23 @@ from backend.contracts.models import (
     TimelinessVerificationStatus, WarningItem,
 )
 from backend.contracts.protocols import LLMClient, Retriever
-from backend.services.agent_generation import Evidence, generation_request, requested_facts, verify_answer
+from backend.retrieval import local as local_retrieval
+from backend.services.agent_generation import (
+    Evidence, GenerationAbstained, generation_request, requested_facts, supports_fact, verify_answer,
+)
 from backend.services.agent_policy_context import (
-    PolicyScope, _R3_CATEGORY, _R4_CATEGORY, contextual_request, recruitment_rule_request, separate_live_lab_quota,
+    PolicyScope, _R3_CATEGORY, _R4_CATEGORY, contextual_request, recruitment_excerpt_deadlines,
+    recruitment_rule_request, separate_live_lab_quota,
 )
 from backend.services.agent_public_lab_history import (
     PublicLabBatch, PublicLabDirectoryConflict, PublicLabVersionConflict, coalesce_public_lab_versions,
-    has_lab_directory, lab_contact_values, public_lab_batch, public_lab_directory, public_lab_index,
+    has_lab_directory, indexed_version_chunks, lab_contact_values, public_lab_batch, public_lab_directory, public_lab_index,
 )
 from backend.services.alpha_business_rules import (
     VolunteerScoreKind, VolunteerScoringRequest, contextual_volunteer_request, volunteer_scoring_evidence,
     format_volunteer_hours, is_lab_admission_question, volunteer_scoring_request, volunteer_service_raw_score,
 )
-from backend.services.errors import LLMTimeoutError, LLMUnavailableError, ServiceError
+from backend.services.errors import KnowledgeBaseUnavailableError, LLMTimeoutError, LLMUnavailableError, ServiceError
 from backend.services.resource_team_names import r3_team_names
 
 logger = logging.getLogger(__name__)
@@ -282,11 +286,13 @@ class AgentWorkflow:
             if closed_notices:
                 return self._answer_closed_recruitment(request, scope, closed_notices)
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到通过审核且符合本次问题适用范围和时间的资料，无法给出确定结论。")
+        if not check_public_index and self._local_version_conflict(request, scope, evidence):
+            return _insufficient("POLICY_VERSION_CONFLICT", "同一文档有多个符合时间范围的版本，需核对版本关系后才能回答。")
         if volunteer:
             return self._answer_volunteer_scoring(request, volunteer, evidence)
-        facts = requested_facts(scope.fact_question)
-        if facts and not any(fact.search(item.chunk.content) for fact in facts for item in evidence):
-            return _insufficient("REQUESTED_FACT_NOT_FOUND", "通过审核的资料未载明所询问的金额或截止时间，暂无法确认。")
+        facts = requested_facts(scope.fact_question, recruitment_deadline=scope.asks_recruitment_deadline)
+        if facts and not any(supports_fact(fact, item.chunk.content) for fact in facts for item in evidence):
+            return _insufficient("REQUESTED_FACT_NOT_FOUND", "通过审核的资料未载明所询问的具体信息，暂无法确认。")
 
         # A fresh namespace per invocation rejects IDs copied from another turn,
         # even when the request UUID or the retrieved chunks are the same.
@@ -311,7 +317,8 @@ class AgentWorkflow:
                 raise ValueError("LLMClient must return LLMResult")
             generated = LLMResult.model_validate(generated.model_dump())
             answer, selected, partial = verify_answer(generated.content, evidence_by_id, facts)
-            citations = [item.citation() for item in selected]
+        except GenerationAbstained:
+            return _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到能直接支持本次问题答案的资料，暂无法确认。")
         except (ValueError, TypeError, RecursionError):
             return _insufficient("UNSUPPORTED_GENERATION", "模型未返回能由本次资料核对的答案和有效引用，暂时无法确认。")
 
@@ -350,7 +357,7 @@ class AgentWorkflow:
             status=AnswerStatus.ANSWERED,
             answer=answer,
             answer_mode=mode,
-            citations=citations,
+            citations=[item.citation() for item in selected],
             warnings=warnings,
         )
 
@@ -426,13 +433,13 @@ class AgentWorkflow:
         self, scope: PolicyScope, batches: dict[PublicLabBatch, list[Evidence]],
     ) -> AgentResult:
         assert scope.lab_contact is not None
-        contacts, citations = [], []
+        contacts, selected = [], []
         for batch, evidence in batches.items():
             values = set()
             for item in evidence:
                 fields = lab_contact_values(item.chunk.content, scope.lab_contact.fields)
                 if fields - values:
-                    citations.append(item.citation())
+                    selected.append(item)
                     values.update(fields)
             if not values:
                 return _insufficient("LAB_CONTACT_NOT_VERIFIED", "相应通知未载明可核验的联系人或联系方式。")
@@ -441,7 +448,7 @@ class AgentWorkflow:
             if evidence[0].mode == AnswerMode.HISTORICAL:
                 return _lab_batch_question(scope, batches)
             return _insufficient("LAB_CONTACT_CONFLICT", "可用的现行招募通知所载联系方式不一致。")
-        if len(citations) > self.top_k or sum(len(c.excerpt) for c in citations) > self.max_evidence_chars:
+        if len(selected) > self.top_k or sum(len(item.chunk.content) for item in selected) > self.max_evidence_chars:
             return _insufficient("EVIDENCE_BUDGET_EXCEEDED", "联系人资料超出证据预算，请缩小查询范围。")
         labels = "、".join(label for batch, items in batches.items() if (label := batch.label(items)))
         answer = "；".join(f"{field}：{'、'.join(sorted(value for key, value in contacts[0] if key == field))}"
@@ -455,10 +462,21 @@ class AgentWorkflow:
             if len(deadlines) != 1 or None in deadlines:
                 return _insufficient("LAB_CONTACT_CONFLICT", "可用的现行招募通知所载截止日期不一致或缺失。")
             deadline = next(iter(deadlines))
-            message = f"以下为{labels}已审核招募通知所载信息，报名截止日期为{deadline:%Y-%m-%d}。"
+            try:
+                source_dates = {
+                    value for item in selected
+                    for value in recruitment_excerpt_deadlines(item.chunk.content, deadline.year)
+                }
+                if source_dates - {deadline}:
+                    raise ValueError("Recruitment deadline disagrees with the indexed source")
+            except ValueError:
+                return _insufficient("LAB_CONTACT_CONFLICT", "引用原文与现行招募通知的截止日期不一致。")
+            message = f"以下为{labels}已审核招募通知所载信息。"
+            if source_dates:
+                message += f"报名截止日期为{deadline:%Y-%m-%d}。"
         return AgentResult(
             status=AnswerStatus.ANSWERED, answer=f"{message}\n\n{answer}。",
-            answer_mode=evidence[0].mode, citations=citations, warnings=warnings,
+            answer_mode=evidence[0].mode, citations=[item.citation() for item in selected], warnings=warnings,
         )
 
     def _public_lab_evidence(
@@ -521,11 +539,38 @@ class AgentWorkflow:
             if batch.name or batch.year not in labelled_years
         }
 
+    def _local_version_conflict(self, request: AgentRequest, scope: PolicyScope, evidence: list[Evidence]) -> bool:
+        if not isinstance(self.retriever, local_retrieval.LocalBM25Retriever):
+            return False
+        # A conflicting version may be outside the ranked top_k or may have
+        # been indexed while Qwen was running. Check only the selected records.
+        selected_versions = {item.metadata.record_code: item.metadata.version_no for item in evidence}
+        try:
+            versions = self.retriever.list_document_metadata()
+            if not isinstance(versions, list) or any(not isinstance(item, DocumentMetadata) for item in versions):
+                raise ValueError("Unexpected type in the indexed version list")
+            for metadata in versions:
+                selected_version = selected_versions.get(metadata.record_code)
+                if selected_version is None or selected_version == metadata.version_no:
+                    continue
+                if metadata.retrieval_status != RetrievalStatus.ENABLED or not _human_approved(metadata):
+                    continue
+                if any(day is not None and day > scope.today for day in (metadata.published_on, metadata.effective_on)):
+                    continue
+                chunks = indexed_version_chunks(self.retriever, self.retriever.list_parsed_chunks, metadata)
+                if any(self._eligible(request, chunk, scope) is not None for chunk in chunks):
+                    return True
+        except Exception as exc:
+            raise KnowledgeBaseUnavailableError("暂时无法核对已审核资料的版本。") from exc
+        return False
+
     def _evidence_unchanged(
         self, request: AgentRequest, selected: list[Evidence], *, public_batch: PublicLabBatch | None = None,
         check_public_index: bool = False, allow_history: bool = True,
     ) -> bool:
         fresh_scope = PolicyScope.from_request(request, self.today())
+        if not check_public_index and self._local_version_conflict(request, fresh_scope, selected):
+            return False
         try:
             if check_public_index:
                 batches = self._public_lab_evidence(
@@ -543,20 +588,38 @@ class AgentWorkflow:
     def _answer_closed_recruitment(
         self, request: AgentRequest, scope: PolicyScope, notices: list[Evidence],
     ) -> AgentResult:
-        notice = notices[0]
-        if len({(item.period, scope.recruitment_deadline(item.metadata, item.chunk.content)) for item in notices}) != 1:
+        if self._local_version_conflict(request, scope, notices):
+            return _insufficient("POLICY_VERSION_CONFLICT", "同年度招募资料有多个可用版本，需核对版本后再回答。")
+        source_notices = []
+        try:
+            for item in notices:
+                if not item.period:
+                    continue
+                recorded = item.metadata.deadline_on
+                default_year = recorded.year if recorded else (None if item.period.endswith("学年") else int(item.period[:4]))
+                dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
+                if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
+                    raise ValueError("Recruitment deadline disagrees with the indexed source")
+                if dates:
+                    source_notices.append((item, next(iter(dates))))
+        except ValueError:
+            return _insufficient("POLICY_VERSION_CONFLICT", "招募资料的截止日期与引用原文不一致。")
+        if not source_notices:
+            return _insufficient("REQUESTED_FACT_NOT_FOUND", "缺少载明该年度招募截止日期的可引用原文。")
+        if len({(item.period, deadline) for item, deadline in source_notices}) != 1:
             return _insufficient("POLICY_VERSION_CONFLICT", "同年度招募资料所载的截止情况不一致。")
+        notice, deadline = source_notices[0]
+        if deadline >= scope.today:
+            return _insufficient("POLICY_VERSION_CONFLICT", "招募资料的截止日期与已截止状态不一致。")
         if not self._evidence_unchanged(request, [notice]):
             return _insufficient("EVIDENCE_APPROVAL_CHANGED", "引用资料或适用状态已改变，本次不生成政策答案。")
-        deadline = scope.recruitment_deadline(notice.metadata, notice.chunk.content)
-        when = f"于{deadline}" if deadline else ""
         period = notice.period or ""
         if period.endswith("年") and not period.endswith("学年"):
             period += "度"
         message = "此处仅说明该年度通知的截止情况。"
         return AgentResult(
             status=AnswerStatus.ANSWERED,
-            answer=f"{period}报名已{when}截止。{message}",
+            answer=f"{period}报名已于{deadline.year}年{deadline.month}月{deadline.day}日截止。{message}",
             answer_mode=AnswerMode.HISTORICAL,
             citations=[notice.citation()],
             warnings=[WarningItem(code="HISTORICAL_POLICY", message=message)],
@@ -586,6 +649,10 @@ class AgentWorkflow:
                 return None
             metadata = DocumentMetadata.model_validate(metadata.model_dump())
             parsed = ParsedChunk.model_validate(parsed.model_dump())
+            if isinstance(self.retriever, local_retrieval.LocalBM25Retriever) and (
+                chunk.document_id, chunk.version_id, chunk.file_id, chunk.chunk_id
+            ) != local_retrieval.local_index_chunk_ids(metadata, parsed):
+                return None
             matches_metadata = all(
                 getattr(metadata, field) == getattr(chunk, field)
                 for field in ("title", "source_url", "publisher", "published_on", "effective_on",
@@ -653,7 +720,6 @@ async def create_alpha_workflow(
     """
     from importlib import import_module
 
-    from backend.retrieval.local import LocalBM25Retriever
     from backend.services.errors import LLMConfigurationError
     from backend.services.qwen_client import create_qwen_client_from_env
 
@@ -668,7 +734,7 @@ async def create_alpha_workflow(
         if any(not _human_approved(package.metadata) for package in packages):
             raise ServiceError("政策资料缺少明确的人工审核通过标记。",
                                code="SERVICE_NOT_CONFIGURED", http_status=503)
-        retriever = LocalBM25Retriever(file_root=file_root)
+        retriever = local_retrieval.LocalBM25Retriever(file_root=file_root)
     elif retriever is None:
         try:
             loader = import_module("backend.retrieval.alpha_corpus")
