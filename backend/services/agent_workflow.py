@@ -33,8 +33,10 @@ from backend.services.agent_public_lab_history import (
     has_lab_directory, indexed_version_chunks, lab_contact_values, public_lab_batch, public_lab_directory, public_lab_index,
 )
 from backend.services.alpha_business_rules import (
-    VolunteerScoreKind, VolunteerScoringRequest, contextual_volunteer_request, volunteer_scoring_evidence,
-    format_volunteer_hours, is_lab_admission_question, volunteer_scoring_request, volunteer_service_raw_score,
+    QUESTION_TOPIC, QUESTION_RESOURCE_TYPE, VolunteerScoreKind, VolunteerScoringRequest,
+    contextual_volunteer_request, volunteer_scoring_evidence, format_volunteer_hours,
+    is_lab_admission_question,
+    volunteer_scoring_request, volunteer_service_raw_score,
 )
 from backend.services.errors import KnowledgeBaseUnavailableError, LLMTimeoutError, LLMUnavailableError, ServiceError
 from backend.services.resource_team_names import r3_team_names
@@ -161,16 +163,25 @@ class AgentWorkflow:
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "没有能确认该实验室当前联系人的已审核招募通知。")
         try:
             question = self.clarification_rule(request.model_copy(deep=True))
+            if (question in {QUESTION_TOPIC, QUESTION_RESOURCE_TYPE}
+                    and (scope.public_lab is not None or scope.lab_recruitment is not None)):
+                # A bare lab alias (for example "EDA研究什么") is already a
+                # complete S4 public-lab question in the business layer; do not
+                # let the generic scenario fallback ask for an unrelated topic.
+                question = None
             if question is not None and (not isinstance(question, str) or not question.strip()):
                 raise ValueError("Clarification rule must return a nonblank question or None")
         except Exception:
             logger.warning("Clarification rule failed; request_id=%s", request.request_id)
             return _insufficient("CLARIFICATION_RULE_FAILED", "必要信息检查暂时不可用，本次不生成政策答案。")
         directory = scope.public_lab is not None and scope.public_lab.subject is None
-        check_public_index = bool(scope.lab_contact or directory or (allow_public_history and scope.public_lab and (
-            scope.infer_public_history or scope.periods or scope.public_batch_name
-        )))
-        if (not question and scope.historical and not scope.periods and not scope.current and not scope.lab_contact
+        check_public_index = bool(scope.lab_contact or scope.lab_recruitment or directory or (
+            allow_public_history and scope.public_lab and (
+                scope.infer_public_history or scope.periods or scope.public_batch_name
+            )
+        ))
+        if (not question and scope.historical and not scope.periods and not scope.current
+                and not scope.lab_contact and scope.lab_recruitment is None
                 and not is_lab_admission_question(scope.fact_question)):
             question = "请问你想查哪一年或哪一学年的历史资料？"
         if question:
@@ -269,7 +280,13 @@ class AgentWorkflow:
             if batches:
                 if scope.lab_contact:
                     return self._answer_lab_contacts(scope, batches)
-                if len(batches) > 1:
+                if scope.lab_recruitment is not None:
+                    if len(batches) > 1:
+                        return _insufficient(
+                            "LAB_RECRUITMENT_BATCH_AMBIGUOUS",
+                            "库内存在多个相关实验室报名批次，且未指定年度或批次，无法唯一确定应使用的通知。",
+                        )
+                elif len(batches) > 1:
                     return _lab_batch_question(scope, batches)
                 public_batch, public_evidence = next(iter(batches.items()))
                 if directory:
@@ -343,7 +360,7 @@ class AgentWorkflow:
             if all(scope.expired_team_registration_mode(item.metadata) for item in selected):
                 note = "所引通知对应年度的报名已截止。"
             message = f"以下为{periods}历史资料。{note}请勿用于当前办理。"
-            if scope.public_lab is not None:
+            if scope.public_lab is not None or scope.lab_recruitment is not None:
                 if public_batch is not None:
                     periods = public_batch.label(selected)
                 message = f"以下为{periods}历史资料所反映的实验室情况，不代表当前状态。"
@@ -483,8 +500,11 @@ class AgentWorkflow:
         self, request: AgentRequest, scope: PolicyScope, ranked: dict[UUID, RetrievedChunk], *, allow_history: bool = True,
     ) -> dict[PublicLabBatch, list[Evidence]]:
         """Enumerate relevant records, check versions, then group by source batch."""
-        question = scope.lab_contact or scope.public_lab
-        indexed = public_lab_index(self.retriever, _R3_CATEGORY if scope.lab_contact else _R4_CATEGORY)
+        question = scope.lab_contact or scope.lab_recruitment or scope.public_lab
+        indexed = public_lab_index(
+            self.retriever,
+            _R3_CATEGORY if (scope.lab_contact or scope.lab_recruitment) else _R4_CATEGORY,
+        )
         if indexed is None or question is None:
             raise ValueError("Complete public lab enumeration is unavailable")
         versions: dict[str, dict[str, list[Evidence]]] = {}
@@ -494,7 +514,9 @@ class AgentWorkflow:
             chunk = snapshot.model_copy(update={"score": hit.score}) if hit else snapshot
             item = self._eligible(
                 request, chunk, scope,
-                inspect_public_history=allow_history and (scope.infer_public_history or bool(scope.periods)),
+                inspect_public_history=allow_history and (
+                    scope.infer_public_history or bool(scope.periods) or scope.lab_recruitment is not None
+                ),
             )
             if item is None:
                 continue
