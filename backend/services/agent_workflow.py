@@ -267,30 +267,44 @@ class AgentWorkflow:
             return _insufficient("INVALID_RETRIEVAL_RESULT", "检索结果不符合公共契约或存在片段冲突，本次不生成政策答案。")
 
         public_batch = None
+        batch_warnings = []
         if check_public_index:
             if self.evidence_check is None:
                 return _insufficient("APPLICABILITY_NOT_VERIFIED", "本次无法核验实验室资料的适用范围。")
+            metadata_conflicts: set[str] = set()
             try:
-                batches = self._public_lab_evidence(request, scope, seen, allow_history=allow_public_history)
+                batches = self._public_lab_evidence(
+                    request, scope, seen, allow_history=allow_public_history, metadata_conflicts=metadata_conflicts,
+                )
             except PublicLabVersionConflict:
+                logger.warning("Public lab source version conflict; request_id=%s", request.request_id)
                 return _insufficient("POLICY_VERSION_CONFLICT", "同一份实验室资料的可用版本内容不一致，需核对版本后再回答。")
             except Exception:
                 logger.warning("Public lab batch lookup failed; request_id=%s", request.request_id)
                 return _insufficient("PUBLIC_LAB_INDEX_UNAVAILABLE", "无法完整枚举已审核的实验室资料，暂无法核验可用批次。")
+            if metadata_conflicts:
+                logger.warning("BATCH_METADATA_CONFLICT request_id=%s version_ids=%s",
+                               request.request_id, sorted(metadata_conflicts))
+                batch_warnings.append(WarningItem(
+                    code="BATCH_METADATA_CONFLICT", message="资料批次标注与原文不一致，按原文认定，请核对元数据。",
+                ))
             if batches:
                 if scope.lab_contact:
-                    return self._answer_lab_contacts(scope, batches)
-                if scope.lab_recruitment is not None:
-                    if len(batches) > 1:
-                        return _insufficient(
+                    result = self._answer_lab_contacts(scope, batches)
+                    return result.model_copy(update={"warnings": [*result.warnings, *batch_warnings]})
+                if len(batches) > 1:
+                    if scope.lab_recruitment is not None:
+                        result = _insufficient(
                             "LAB_RECRUITMENT_BATCH_AMBIGUOUS",
                             "库内存在多个相关实验室报名批次，且未指定年度或批次，无法唯一确定应使用的通知。",
                         )
-                elif len(batches) > 1:
-                    return _lab_batch_question(scope, batches)
+                    else:
+                        result = _lab_batch_question(scope, batches)
+                    return result.model_copy(update={"warnings": [*result.warnings, *batch_warnings]})
                 public_batch, public_evidence = next(iter(batches.items()))
                 if directory:
-                    return self._answer_public_lab_directory(public_batch, public_evidence)
+                    result = self._answer_public_lab_directory(public_batch, public_evidence)
+                    return result.model_copy(update={"warnings": [*result.warnings, *batch_warnings]})
                 for item in public_evidence[:self.top_k]:
                     if evidence_chars + len(item.chunk.content) > self.max_evidence_chars:
                         break
@@ -302,7 +316,8 @@ class AgentWorkflow:
         if not evidence:
             if closed_notices:
                 return self._answer_closed_recruitment(request, scope, closed_notices)
-            return _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到通过审核且符合本次问题适用范围和时间的资料，无法给出确定结论。")
+            result = _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到通过审核且符合本次问题适用范围和时间的资料，无法给出确定结论。")
+            return result.model_copy(update={"warnings": [*result.warnings, *batch_warnings]})
         if not check_public_index and self._local_version_conflict(request, scope, evidence):
             return _insufficient("POLICY_VERSION_CONFLICT", "同一文档有多个符合时间范围的版本，需核对版本关系后才能回答。")
         if volunteer:
@@ -348,7 +363,7 @@ class AgentWorkflow:
             return _insufficient("EVIDENCE_APPROVAL_CHANGED", "引用资料或适用状态已改变，本次不生成政策答案。")
 
         mode = AnswerMode.CURRENT_POLICY
-        warnings = []
+        warnings = batch_warnings
         if any(item.mode == AnswerMode.HISTORICAL for item in selected):
             if any(item.mode != AnswerMode.HISTORICAL for item in selected):
                 return _insufficient("POLICY_PERIOD_CONFLICT", "资料涉及不同的政策时效，请分别查询历史和现行政策。")
@@ -498,6 +513,7 @@ class AgentWorkflow:
 
     def _public_lab_evidence(
         self, request: AgentRequest, scope: PolicyScope, ranked: dict[UUID, RetrievedChunk], *, allow_history: bool = True,
+        metadata_conflicts: set[str] | None = None,
     ) -> dict[PublicLabBatch, list[Evidence]]:
         """Enumerate relevant records, check versions, then group by source batch."""
         question = scope.lab_contact or scope.lab_recruitment or scope.public_lab
@@ -508,6 +524,7 @@ class AgentWorkflow:
         if indexed is None or question is None:
             raise ValueError("Complete public lab enumeration is unavailable")
         versions: dict[str, dict[str, list[Evidence]]] = {}
+        version_sources: dict[UUID, list[ParsedChunk]] = {}
         unknown = False
         for snapshot in indexed:
             hit = ranked.get(snapshot.chunk_id)
@@ -520,6 +537,7 @@ class AgentWorkflow:
             )
             if item is None:
                 continue
+            version_sources.setdefault(chunk.version_id, []).append(item.parsed)
             version = versions.setdefault(item.metadata.record_code, {}).setdefault(item.metadata.version_no, [])
             related = question.includes(item.metadata, item.chunk.content)
             if related is None:
@@ -533,15 +551,18 @@ class AgentWorkflow:
         for record in versions.values():
             if not any(record.values()):
                 continue
-            if scope.public_batch_name and not any(
-                public_lab_batch(item).name == scope.public_batch_name for version in record.values() for item in version
-            ):
+            batch_by_version = {
+                number: public_lab_batch(
+                    items[0], version_items=items, version_sources=version_sources[items[0].chunk.version_id],
+                    metadata_conflicts=metadata_conflicts,
+                )
+                for number, items in record.items() if items
+            }
+            items = coalesce_public_lab_versions(list(record.values()), batch_by_version)
+            batch = batch_by_version[items[0].metadata.version_no]
+            if scope.public_batch_name and batch.name != scope.public_batch_name:
                 continue
-            items = coalesce_public_lab_versions(list(record.values()))
             for item in items:
-                batch = public_lab_batch(item)
-                if scope.public_batch_name and batch.name != scope.public_batch_name:
-                    continue
                 groups = historical if item.mode == AnswerMode.HISTORICAL else current
                 groups.setdefault(batch, []).append(item)
         if directory and not (scope.periods or scope.public_batch_name):
@@ -700,6 +721,9 @@ class AgentWorkflow:
             return None
         if scope_result is None or (metadata.applicability_raw is None and self.evidence_check is None):
             return None
+        if (scope_result[0] == AnswerMode.PROCEDURE_REFERENCE and scope.current
+                and metadata.category_name == _R3_CATEGORY and is_lab_admission_question(scope.fact_question)):
+            scope_result = AnswerMode.CURRENT_POLICY, scope_result[1]
         if (not inspect_public_history and scope.public_lab is not None
                 and (scope.public_lab.subject is None or scope.infer_public_history or scope.periods
                      or scope_result[0] == AnswerMode.HISTORICAL)

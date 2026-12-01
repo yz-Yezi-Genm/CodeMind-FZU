@@ -12,7 +12,7 @@ from backend.contracts.protocols import Retriever
 from backend.retrieval.local import local_index_chunk_ids
 from backend.services.agent_generation import Evidence
 from backend.services.agent_policy_context import (
-    _LAB_NAME_FIELD, _LAB_SUBJECT, _LIST_HEADING, _PUBLIC_BATCH, _R4_CATEGORY, _batch_name, _lab_key,
+    _LAB_NAME_FIELD, _LAB_SUBJECT, _LIST_HEADING, _PUBLIC_BATCH, _R4_CATEGORY, _batch_name, _explicit_periods, _lab_key,
 )
 
 
@@ -82,27 +82,59 @@ _PACKAGING_HEADING = re.compile(r"^R[34]·实验室序号")
 _SOURCE_BATCH_LINE = re.compile(r"^(?:20\d{2}(?:\s*年(?:度)?|[-—]20\d{2}学年)\s*)?(?:第|春季|夏季|秋季|冬季|春招|秋招)")
 
 
-def public_lab_batch(item: Evidence) -> PublicLabBatch:
-    content = item.chunk.content
-    headings = [line for line in _SOURCE_HEADING.findall(content) if not _PACKAGING_HEADING.match(line)]
-    first_line = content.lstrip().partition("\n")[0]
-    if _SOURCE_BATCH_LINE.match(first_line):
-        headings.append(first_line)
-    labels = {
-        _batch_name(match)
-        for text in (item.metadata.title, *headings, *_BATCH_FIELD.findall(content))
-        for match in _PUBLIC_BATCH.finditer(unicodedata.normalize("NFKC", text))
-    }
+def public_lab_batch(
+    item: Evidence, *, version_items: list[Evidence] | None = None,
+    version_sources: list[ParsedChunk] | None = None,
+    metadata_conflicts: set[str] | None = None,
+) -> PublicLabBatch:
+    """Resolve one batch from the same version's original text and reviewed metadata."""
+    items = version_items if version_items is not None else [item]
+    labels = set()
+    for entry in items:
+        content = entry.chunk.content
+        headings = [line for line in _SOURCE_HEADING.findall(content) if not _PACKAGING_HEADING.match(line)]
+        first_line = content.lstrip().partition("\n")[0]
+        if _SOURCE_BATCH_LINE.match(first_line):
+            headings.append(first_line)
+        for text in (entry.metadata.title, *headings, *_BATCH_FIELD.findall(content)):
+            labels.update(_batch_name(match) for match in _PUBLIC_BATCH.finditer(unicodedata.normalize("NFKC", text)))
     if len(labels) > 1:
-        raise PublicLabVersionConflict("The same lab excerpt declares conflicting batches")
-    return PublicLabBatch(int(item.period[:4]) if item.period else None, next(iter(labels), None))
+        raise PublicLabVersionConflict("The same source version declares conflicting batches")
+    source_label = next(iter(labels), None)
+    sources = version_sources if version_sources is not None else [entry.parsed for entry in items]
+    reviewed_label = _reviewed_batch_name(item, sources)
+    if source_label and reviewed_label and source_label != reviewed_label and metadata_conflicts is not None:
+        metadata_conflicts.add(str(item.chunk.version_id))
+    return PublicLabBatch(int(item.period[:4]) if item.period else None, source_label or reviewed_label)
+
+
+def _reviewed_batch_name(item: Evidence, sources: list[ParsedChunk]) -> str | None:
+    notes = item.metadata.temporal_notes or {}
+    if notes.get("human_approved") is not True or notes.get("资料批次_human_approved") is not True:
+        return None
+    name = notes.get("资料批次")
+    source = notes.get("资料批次_来源")
+    if not isinstance(name, str) or not isinstance(source, dict):
+        return None
+    name = unicodedata.normalize("NFKC", name).strip()
+    match = _PUBLIC_BATCH.fullmatch(name)
+    file_key = source.get("original_file_key")
+    locator = source.get("original_locator")
+    if (not match or _explicit_periods(name) or not isinstance(file_key, str) or not file_key.strip()
+            or not isinstance(locator, str) or not locator.strip()):
+        return None
+    if not any(parsed.original_file_key == file_key and parsed.original_locator == locator for parsed in sources):
+        return None
+    return _batch_name(match)
 
 
 class PublicLabVersionConflict(ValueError):
     """Eligible versions of one record disagree on the requested public information."""
 
 
-def coalesce_public_lab_versions(versions: list[list[Evidence]]) -> list[Evidence]:
+def coalesce_public_lab_versions(
+    versions: list[list[Evidence]], batch_by_version: dict[str, PublicLabBatch],
+) -> list[Evidence]:
     """Keep one version only after checking the relevant evidence agrees."""
     reference = versions[0]
     if any(not version for version in versions):
@@ -117,7 +149,7 @@ def coalesce_public_lab_versions(versions: list[list[Evidence]]) -> list[Evidenc
     expected = signature(reference)
     for version in versions[1:]:
         if (
-            {public_lab_batch(item) for item in reference} != {public_lab_batch(item) for item in version}
+            batch_by_version[first.metadata.version_no] != batch_by_version[version[0].metadata.version_no]
             or first.period != version[0].period
             or first.mode != version[0].mode
             or first.metadata.source_url != version[0].metadata.source_url
