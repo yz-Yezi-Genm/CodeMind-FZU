@@ -173,61 +173,65 @@ A4 仍**不能宣布通过**，需实现侧修复 D-A4-02/05/06/13 等 P1 缺陷
 
 ## 6. A4 §6 执行表（可直接粘贴回矩阵 v1.5）
 
-> 本分支不占改 `a4-acceptance-matrix.md`（避免与组长 v1.5 文档分支冲突）。
-> 待 v1.5 入库后，将下表并入其 §6 执行表即可。时间统一 `2026-11-29`。
+> A4 矩阵 v1.5 已于 2026-11-30 合入 main（#67 `b187d3e`）。本 PR **不修改矩阵**，
+> 下表供矩阵 §6 执行表**另行同步**使用。
+>
+> **日期口径**：首次执行为 2026-11-29（基线 `081eac4`）；本表记录的是
+> **最近一次执行**——2026-12-01 在 `main@718039d`（含 #64/#66/#67/#68）上全部重跑，
+> 因此统一标 `2026-12-01`。
 
 | 用例 | 时间 | status | answer_mode | citations | 文本要点 | 结论 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | 2026-11-29 | answered | historical | 1 | 声明 2024 | 通过 | `test_b1_...` |
-| B2 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
-| B3 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
-| B4 | 2026-11-29 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
-| B5①(p) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a1_...` |
-| B5①(t) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 错别字差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a2_...` |
-| B5①(l) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 排版差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a3_...` |
-| B5② | 2026-11-29 | — | — | — | R3/R4 批次身份相同（`PublicLabBatch(2026)`） | 通过 | `test_b5b_...` |
-| B6 | 2026-11-29 | answered | historical | 1 | 仅 2025，review_only 被过滤 | 通过 | `test_b6_...` |
-| B7 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | 通过 | `test_b7_...` |
-| B8 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 全角未归一化 | **失败**（D-A4-01） | `test_b8_...` |
-| B9 | 2026-11-29 | answered | historical | 1 | 别名命中 | 通过 | `test_b9_...` |
-| B10① / ② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 类别隔离 | 通过 | `test_b10a/b_...` |
-| B11 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b11_...` |
-| B12 | 2026-11-29 | answered | historical | 1 | 只答第二批 | 通过 | `test_b12_...` |
-| B13 | 2026-11-29 | answered | historical | 1 | 多包多版本归并 | 通过 | `test_b13_...` |
-| B14 | 2026-11-29 | answered | historical | 1 | 无「第 N 批」序号 | 通过 | `test_b14_...` |
-| B15 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b15_...` |
-| B16 | 2026-11-29 | answered | historical | 1 | 只用第二批（乙） | 通过 | `test_b16_...` |
-| B17 | 2026-11-29 | answered | historical | 2 | 合并两批 | 通过 | `test_b17_...` |
+| B1 | 2026-12-01 | answered | historical | 1 | 声明 2024 | 通过 | `test_b1_...` |
+| B2 | 2026-12-01 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
+| B3 | 2026-12-01 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
+| B4 | 2026-12-01 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
+| B5①(p) | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 标点差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a1_...` |
+| B5①(t) | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 错别字差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a2_...` |
+| B5①(l) | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 排版差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a3_...` |
+| B5② | 2026-12-01 | — | — | — | R3/R4 批次身份相同（`PublicLabBatch(2026)`） | 通过 | `test_b5b_...` |
+| B6 | 2026-12-01 | answered | historical | 1 | 仅 2025，review_only 被过滤 | 通过 | `test_b6_...` |
+| B7 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | 通过 | `test_b7_...` |
+| B8 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 全角未归一化 | **失败**（D-A4-01） | `test_b8_...` |
+| B9 | 2026-12-01 | answered | historical | 1 | 别名命中 | 通过 | `test_b9_...` |
+| B10① / ② | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 类别隔离 | 通过 | `test_b10a/b_...` |
+| B11 | 2026-12-01 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b11_...` |
+| B12 | 2026-12-01 | answered | historical | 1 | 只答第二批 | 通过 | `test_b12_...` |
+| B13 | 2026-12-01 | answered | historical | 1 | 多包多版本归并 | 通过 | `test_b13_...` |
+| B14 | 2026-12-01 | answered | historical | 1 | 无「第 N 批」序号 | 通过 | `test_b14_...` |
+| B15 | 2026-12-01 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b15_...` |
+| B16 | 2026-12-01 | answered | historical | 1 | 只用第二批（乙） | 通过 | `test_b16_...` |
+| B17 | 2026-12-01 | answered | historical | 2 | 合并两批 | 通过 | `test_b17_...` |
 | B18-a | 2026-12-01 | answered | historical | 1 | 继承 2025 年度与甲老师 | 通过（D-A4-04 已修复） | `test_b18a_...` |
-| B18-b | 2026-11-29 | answered | historical | 1 | 继承第一批（甲） | 通过 | `test_b18b_...` |
-| B18-c | 2026-11-29 | needs_clarification | null | 0 | 换主题不继承 | 通过 | `test_b18c_...` |
-| B19-① | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判冲突 | **失败**（D-A4-02） | `test_b5a_...` |
-| B19-② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
-| B19-③ | 2026-11-29 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
-| B19-④ | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 定位不同被判冲突 | **失败**（D-A4-12） | `test_b19d_...` |
-| B20-a | 2026-11-29 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
-| B20-b | 2026-11-29 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
-| B21-a | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
+| B18-b | 2026-12-01 | answered | historical | 1 | 继承第一批（甲） | 通过 | `test_b18b_...` |
+| B18-c | 2026-12-01 | needs_clarification | null | 0 | 换主题不继承 | 通过 | `test_b18c_...` |
+| B19-① | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 标点差异被判冲突 | **失败**（D-A4-02） | `test_b5a_...` |
+| B19-② | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
+| B19-③ | 2026-12-01 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
+| B19-④ | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 定位不同被判冲突 | **失败**（D-A4-12） | `test_b19d_...` |
+| B20-a | 2026-12-01 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
+| B20-b | 2026-12-01 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
+| B21-a | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
 | B22-a | 2026-12-01 | answered | historical | 1 | 答「2026年第2批」 | 通过 | `test_b22a_...` |
 | B22-b | 2026-12-01 | answered | historical | 1 | 未签核→无「第2批」 | 通过 | `test_b22b_...` |
 | B22-c | 2026-12-01 | answered | historical | 1 | 不可追溯→无「第2批」 | 通过 | `test_b22c_...` |
 | B22-d | 2026-12-01 | answered | historical | 1 | 含学年→无「第2批」 | 通过 | `test_b22d_...` |
 | B22-e | 2026-12-01 | answered | historical | 1 | 以原文第1批 + `BATCH_METADATA_CONFLICT` | 通过 | `test_b22e_...` |
-| B23 | 2026-11-29 | answered | historical | 1 | R3/R4 并存，问名录只枚举 R4、问联系人只枚举 R3 | 通过 | `test_b23_...` |
-| B24-a | 2026-11-29 | answered | historical | 1 | 输出「2027年历史名录」未换算 | **失败**（D-A4-07） | `test_b24a_...` |
-| B24-b | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 未凭空产生批次年 | 通过 | `test_b24b_...` |
-| B25-a | 2026-11-29 | answered | historical | 20 | 「已核验 24 条…」文案不符 | **失败**（D-A4-08） | `test_b25a_...` |
-| B25-b | 2026-11-29 | answered | historical | 5 | 文案不符（应「共 5 条…本次展示 5 条」） | **失败**（D-A4-08） | `test_b25b_...` |
+| B23 | 2026-12-01 | answered | historical | 1 | R3/R4 并存，问名录只枚举 R4、问联系人只枚举 R3 | 通过 | `test_b23_...` |
+| B24-a | 2026-12-01 | answered | historical | 1 | 输出「2027年历史名录」未换算 | **失败**（D-A4-07） | `test_b24a_...` |
+| B24-b | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 未凭空产生批次年 | 通过 | `test_b24b_...` |
+| B25-a | 2026-12-01 | answered | historical | 20 | 「已核验 24 条…」文案不符 | **失败**（D-A4-08） | `test_b25a_...` |
+| B25-b | 2026-12-01 | answered | historical | 5 | 文案不符（应「共 5 条…本次展示 5 条」） | **失败**（D-A4-08） | `test_b25b_...` |
 | S4-23b | 2026-12-01 | answered | current_policy | 1 | 符合 A4 | 通过（D-A4-09 已修复） | `test_s4_23b_...` |
-| S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
-| S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
+| S4-03/C1 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
+| S4-04/05/06 | 2026-12-01 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
 | S4-08 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | `REQUESTED_FACT_NOT_FOUND` | **失败**（D-A4-13 回归） | `test_s4_08_...` |
-| S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
-| S4-10 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
-| S4-17 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P3 未满足 | **BLOCKED** | `test_s4_17_...` |
-| S4-19 / 20 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前联系人/名额 | 通过 | `test_s4_19/20_...` |
-| S4-23/C3 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前通知 | 通过 | `test_s4_23_...` |
-| S4-24 | 2026-11-29 | insufficient_evidence | insufficient_data | **0** | 不引用已截止历史通知 | 通过（负向达标） | `test_s4_24_...` |
+| S4-08 阻塞态 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
+| S4-10 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
+| S4-17 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | P3 未满足 | **BLOCKED** | `test_s4_17_...` |
+| S4-19 / 20 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 无当前联系人/名额 | 通过 | `test_s4_19/20_...` |
+| S4-23/C3 | 2026-12-01 | insufficient_evidence | insufficient_data | 0 | 无当前通知 | 通过 | `test_s4_23_...` |
+| S4-24 | 2026-12-01 | insufficient_evidence | insufficient_data | **0** | 不引用已截止历史通知 | 通过（负向达标） | `test_s4_24_...` |
 
 ---
 
@@ -291,4 +295,6 @@ python -m pytest tests/ -q
 2. `D-A4-01`（全角归一化）、`D-A4-07`（届别换算）、`D-A4-08`（统计句文案）随后修复。
 3. **P1 资料签核后**补 S4-01/02/07/13/18/22 真实资料验收；S4-08 正式资料验收同样待 P1，
    但 D-A4-13 的合成回归**已独立成立**，不因 P1 而豁免。
-4. A4 矩阵结论（#67 已入库）与本报告执行表保持一致；后续修复后同步更新。
+4. **矩阵执行表待另行同步**：main 中的 A4 矩阵 §6 目前仍保留 B18-a 失败、B22 BLOCKED、
+   S4-23b 失败等**旧结果**（矩阵于 #67 合入时尚未包含 #68 复验结论），与本报告 §6 不一致。
+   本 PR 不改矩阵；待实现侧修复 D-A4-13 等缺陷后，由矩阵负责人按本报告 §6 一并回填。

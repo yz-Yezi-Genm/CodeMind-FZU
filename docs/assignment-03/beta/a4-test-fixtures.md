@@ -24,9 +24,15 @@
 | 分类 | `category_name` | R4=`研究方向与公开介绍`，R3=`实验室与科研团队` |
 | 方向码 | `business_direction_codes` | 必须含 `COLLEGE_RESOURCES` |
 
-> **重要**：批次标注**必须写在 `title` 或 `chunk.content`**，写在
-> `metadata.temporal_notes["资料批次"]` **不会被 `public_lab_batch()` 读取**。
-> 初版 fixture 曾误写在后者的位置，导致 B11/B12 误判，已修正。
+> **重要（#68 后更新）**：
+> - **原文批次**写在 `title` 或 `chunk.content`（如 `资料批次：第二批`），属原文事实，判定时**优先**；
+> - `metadata.temporal_notes["资料批次"]` **现在会被 `public_lab_batch()` 读取**（#68 的
+>   `_reviewed_batch_name`），但必须同时满足：文档级 `human_approved` 与字段级
+>   `资料批次_human_approved` 均为 `True`、批次名不含学年、来源
+>   `{original_file_key, original_locator}` 可追溯到 `ParsedChunk`；
+> - 两者冲突时**以原文为准**，并写 `BATCH_METADATA_CONFLICT`；
+> - 初版 fixture 曾把批次只写在 `temporal_notes`（当时实现不读取该字段），导致 B11/B12
+>   误判，已修正——现在两种来源都成立，但语义不同，见 §4.2。
 
 ## 3. 三类 fixture
 
@@ -135,11 +141,12 @@ contact@example.invalid
 > 3. 问句实体（如「青禾计划」）必须真实出现在资料标题或正文里，否则检索不命中——
 >    S4-08 早期误判为 BLOCKED 就是这个原因。
 
-### 4.2 B22 批次字段技术约定（v1.5，尚未实现）
+### 4.2 B22 批次字段技术约定（**#68 已实现**）
 
-按矩阵 v1.5 §3.1 与王智洋 2026-11-29 约定，B22 的三类样本需满足：
+#68 的 `_reviewed_batch_name` 已实现矩阵 v1.5 §3.1 与王智洋 2026-11-29 的约定。
+下面 6 条是**契约维度**；测试侧把它拆成 **5 条用例**覆盖（见 §4 的 B22-a—e）。
 
-| 约定 | 要求 |
+| 契约 | 要求 |
 | --- | --- |
 | 字段内容 | `资料批次` **只存原文批次名**（第一批/第二批/春季批/秋招批），**不存学年**；无批次留空或 `None` |
 | 适用年度 | 仍由 `item.period` 提取，不从批次名推断 |
@@ -148,9 +155,19 @@ contact@example.invalid
 | 不合格 | fail-closed（不参与批次判断） |
 | 原文冲突 | 以原文为业务事实，写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账，该资料不参与归并 |
 
-> **#68 已实现**（`_reviewed_batch_name`）：双签核 + 名称合规 + 来源可追溯到 `ParsedChunk`
-> 才参与识别；不合格 fail-closed；原文与元数据冲突时以原文为准并写 `BATCH_METADATA_CONFLICT`。
-> 本批 5 类用例全部通过，B22 的 BLOCKED 已解除。
+**5 条用例与契约的对应关系**：
+
+| 用例 | 覆盖契约 | 断言要点 |
+| --- | --- | --- |
+| B22-a 有效 | 字段内容 + 审核 + 来源定位 | 答「2026年第2批」 |
+| B22-b 未签核 | 审核（字段级） | 无「第2批」 |
+| B22-c 不可追溯 | 来源定位 | 无「第2批」 |
+| B22-d 含学年 | 字段内容 | 无「第2批」 |
+| B22-e 原文冲突 | 原文冲突 | 用原文批次 + `BATCH_METADATA_CONFLICT` |
+
+> **实现现状**：双签核 + 名称合规 + 来源可追溯到 `ParsedChunk` 才参与识别；不合格
+> fail-closed；原文与元数据冲突时以原文为准并写 `BATCH_METADATA_CONFLICT`。
+> 本批 5 条用例在 `main@718039d` 上**全部通过**，B22 的 BLOCKED 已解除。
 >
 > 构造要点：`chunk.original_file_key` / `chunk.original_locator` 必须与
 > `temporal_notes["资料批次_来源"]` 里的两个字段**逐字一致**，否则视为不可追溯。
