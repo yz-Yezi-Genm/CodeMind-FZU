@@ -134,8 +134,12 @@ contact@example.invalid
 | S4-23b | 1×R3，**current**，deadline=2027-03-31（合成当前通知） |
 
 > **批次构造注意（踩坑记录）**：
-> 1. 批次名必须写进 `title` 或 `chunk.content`（`资料批次：第二批`）。`temporal_notes["资料批次"]`
->    当前**不会**被 `public_lab_batch()` 读取（这正是 B22 的待实现项）。
+> 1. 批次有两种写法：**原文批次**（写进 `title` 或 `chunk.content`，如 `资料批次：第二批`）
+>    属原文事实、判定时**优先**；**元数据批次**（写进 `temporal_notes["资料批次"]`）经 #68 的
+>    `_reviewed_batch_name` **已可读取**，但仅当同时满足双重审核（文档级 `human_approved`
+>    与字段级 `资料批次_human_approved` 均为 `True`）、批次名不含学年、来源
+>    `{original_file_key, original_locator}` 可追溯到 `ParsedChunk` 时才参与判断。
+>    两者冲突时以**原文批次**为准，详见 §4.2。
 > 2. 首尾空白差异会被 `ContractModel(str_strip_whitespace=True)` 归一化，无法用来构造
 >    首尾空白差异；**排版差异**用「名称内部多余空格」构造（`_lab_key` 归一化后名称相同）。
 > 3. 问句实体（如「青禾计划」）必须真实出现在资料标题或正文里，否则检索不命中——
@@ -153,7 +157,7 @@ contact@example.invalid
 | 审核 | 文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格为 `True`（丁晓炜填报 / 罗宇泽签核） |
 | 来源定位 | 唯一使用 `{"original_file_key": ..., "original_locator": ...}`，两字段非空且与 `ParsedChunk` 命名一致 |
 | 不合格 | fail-closed（不参与批次判断） |
-| 原文冲突 | 以原文为业务事实，写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账，该资料不参与归并 |
+| 原文冲突 | 以**原文批次**为业务依据；冲突的**元数据批次值**不参与批次识别与归并，同时写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账。原文批次仍然有效，不被冲突元数据覆盖 |
 
 **5 条用例与契约的对应关系**：
 
