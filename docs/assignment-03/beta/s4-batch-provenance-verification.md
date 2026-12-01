@@ -1,6 +1,6 @@
 # S4 批次来源与当前招募验收记录
 
-PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务层及 S4-23 当前接收条件的模式。本文记录合成资料验证。B22 的正式验收仍待 A4 负责人复审、正式字段填报及组长签核。
+PR #68 已通过合并提交同步 `main@d18dfd8`，包含 #66、#64 和 A4 v1.5。本文记录 B22、B23 与 S4-23 的合成资料验证。B22 的正式验收仍待 A4 负责人复审、正式字段填报及组长签核。
 
 ## 字段接入
 
@@ -25,9 +25,14 @@ PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务
 | B23 实际问句类别隔离 | 联系人问句只枚举和引用 R3，研究方向问句只枚举和引用 R4，模型只接收研究方向的 R4 片段。 | 两种问句的枚举类别、Citation 和生成输入均符合预期。业务批次身份归一化由 #65 的 B5② 验收。[`test_beta_s4_b23_keeps_query_categories_isolated`](../../../tests/test_agent_workflow_qwen.py) |
 | S4-23 当前接收 | 有适用的已审核当前 R3 时，当前接收条件返回 `answered/current_policy`。 | HTTP 返回预期模式，Citation 摘录为当前 R3 原文。[`test_beta_s4_current_recruitment_respects_applicability`](../../../tests/test_agent_workflow_qwen.py) |
 
-## 与 #64 同步
+## 主线同步
 
 `agent_public_lab_history.py` 和 `test_agent_workflow_qwen.py` 自动合并。`agent_workflow.py` 在无证据返回处有一处文本冲突，保留 #68 的批次警告传递和 #64 在非 S4 批次枚举路径上的竞争版本检查。比对同步后的差异，#64 的索引身份复核、当前请求证据 ID 约束、生成前后证据检查、答案校验和 Citation 构造均继续使用 main 中的实现。
+
+同步 #66 时使用 `git merge --no-commit --no-ff origin/main`。两个文件出现文本冲突。
+
+- `agent_workflow.py` 保留 #66 的实验室身份过滤、`scope.lab_recruitment`、个人报名问句识别和多报名批次返回 `LAB_RECRUITMENT_BATCH_AMBIGUOUS` 的路径。联系人、报名和研究方向分支继续传递 #68 的批次元数据警告。版本一致性检查仍先于指定批次筛选。
+- `test_agent_workflow_qwen.py` 合并两边的导入。#66 的报名、别名和跨实验室引用用例与 #68 的 B22、B23、S4-23 用例均保留。
 
 ## 回归统计
 
@@ -37,8 +42,10 @@ PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务
 | --- | ---: | ---: | ---: | ---: |
 | #68 B22 定向 | 2 | 0 | 0 | 10 |
 | #68 B23 定向 | 1 | 0 | 0 | 2 |
-| `main@8561ba1` 全量 | 831 | 3 | 3 | 497 |
-| 本轮 #68 全量 | 834 | 3 | 3 | 509 |
+| #68 `test_agent_workflow_qwen.py -k beta_s4` | 57 | 0 | 0 | 167 |
+| #68 `test_agent_workflow.py` | 62 | 0 | 0 | 108 |
+| `main@d18dfd8` 全量 | 847 | 3 | 3 | 568 |
+| 同步 #66 后的 #68 全量 | 850 | 3 | 3 | 580 |
 
 两项定向测试分别用 `pytest tests/test_agent_workflow_qwen.py -k b22` 和 `-k b23` 运行。新增第三批用例在 `95b2769` 的实现上复现了 `NO_ELIGIBLE_EVIDENCE`，调整检查顺序后返回预期的 `POLICY_VERSION_CONFLICT`。
 

@@ -101,7 +101,9 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     def test_contact_followup_inherits_one_lab_and_uses_the_current_turn_time(self):
         for prior, query, subject, current, periods in (
-            ("2024年 EDA 实验室研究什么？", "那联系人是谁？", "eda实验室", False, set()),
+            # The follow-up names no year: the year stated in the last related
+            # turn is inherited.  Asking "现在" drops the historical year instead.
+            ("2024年 EDA 实验室研究什么？", "那联系人是谁？", "eda实验室", False, {2024}),
             ("2024年 EDA 实验室研究什么？", "那现在该联系谁？", "eda实验室", True, set()),
             ("ＥＤＡ 实验室目前研究什么？", "那2025年联系人是谁？", "eda实验室", False, {2025}),
             ("人工智能自主创新实验室研究什么？", "这个实验室的邮箱呢？", "人工智能自主创新实验室", False, set()),
@@ -460,10 +462,12 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.answer_mode, "procedure_reference")
 
     async def test_short_availability_followups_keep_the_active_topic(self):
-        for topic, query, resolved in (
-            ("2026年院级奖学金怎么申请？", "还能申请吗？", "还能申请吗？"),
-            ("2026年EDA实验室怎么报名？", "还能报名吗", "EDA实验室还能报名吗"),
-            ("2026年EDA实验室怎么报名？", "请问还可以报名吗？", "EDA实验室还可以报名吗？"),
+        # A lab status question is answered by the approved current R3 as
+        # current_policy; the scholarship topic keeps its procedure reference.
+        for topic, query, resolved, mode in (
+            ("2026年院级奖学金怎么申请？", "还能申请吗？", "还能申请吗？", "procedure_reference"),
+            ("2026年EDA实验室怎么报名？", "还能报名吗", "EDA实验室还能报名吗", "current_policy"),
+            ("2026年EDA实验室怎么报名？", "请问还可以报名吗？", "EDA实验室还可以报名吗？", "current_policy"),
         ):
             with self.subTest(query=query):
                 service = self.annual_fixture(year="2026年", status="current", deadline=date(2026, 12, 3))
@@ -483,7 +487,7 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 self.retriever.retrieve.return_value = [self.chunk]
                 history = [ConversationTurn(role="user", content=topic)]
                 result = await service.run(self.request(query, history))
-                self.assertEqual(result.answer_mode, "procedure_reference")
+                self.assertEqual(result.answer_mode, mode)
                 retrieval_query = self.retriever.retrieve.call_args.args[0].query
                 self.assertEqual(retrieval_query, f"{topic}\n{resolved}")
 
