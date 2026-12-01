@@ -1,14 +1,18 @@
 # S4 批次来源与当前招募验收记录
 
-本分支基于 `main@081eac4`，实现 B22、B23 业务层及 S4-23 当前接收条件的模式。使用合成资料完成本地验证，B22 等待 A4 负责人复审、正式字段填报及组长签核。
+PR #68 已同步含 #64 和 A4 v1.5 的 `main@8561ba1`，实现 B22、B23 业务层及 S4-23 当前接收条件的模式。本文记录合成资料验证。B22 的正式验收仍待 A4 负责人复审、正式字段填报及组长签核。
 
 ## 字段接入
 
-`temporal_notes["资料批次"]` 只存批次名，例如「第二批」。年度继续由已有适用年度字段判定。文档级 `human_approved` 和字段级 `资料批次_human_approved` 都必须严格为布尔值 `true`。
+字段规范已冻结，以下字段均位于 `temporal_notes`。
 
-本实现将来源对象放在 `temporal_notes["资料批次_来源"]`，键名采用 `original_file_key` 和 `original_locator`。两个值都必须非空，并与当前版本已通过证据门禁的索引片段的原件定位完全对应。批次元数据的来源对象与字段名交由丁晓炜、王智洋对接确认。原始资料由丁晓炜核验、填报，组长签核。
+- `资料批次` 只存批次名称，例如「第二批」。适用年度继续由现有年度字段判定。
+- `资料批次_human_approved` 是字段级审核标记。它和文档级 `human_approved` 都必须严格为布尔值 `true`。
+- `资料批次_来源` 是包含 `original_file_key` 和 `original_locator` 的对象。两项必须非空，并与同一资料版本中已通过证据门禁的索引片段的原件定位完全对应。
 
-原文的唯一批次优先。经核验的元数据与之不一致时，输出 `BATCH_METADATA_CONFLICT` 并按版本 ID、请求 ID 记录日志，以供修正。元数据不会产生额外业务批次。原文内部矛盾时返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT` 与空引用，需人工复核。
+丁晓炜负责原始资料核验和填报，组长负责签核。 [A4 v1.5 批次规则](resource-navigation-design.md)
+
+原文有唯一批次时，批次筛选和归并均使用原文批次。经核验的元数据与之冲突时，输出 `BATCH_METADATA_CONFLICT`，并记录请求 ID 和版本 ID 供修正。冲突的元数据值不能用于生成业务批次、筛选和归并。原文自身有互相矛盾的批次，或同一记录的两个合格版本所确认的批次不同，均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT` 与空引用，进入人工复核。
 
 ## 测试结果
 
@@ -16,8 +20,24 @@
 | --- | --- | --- |
 | B22 有效字段 | 原文没有批次时，以复核通过的字段区分同年度第一批与第二批。 | HTTP 先追问批次，再根据用户指定第二批返回该批历史联系人，Citation 含原表定位。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
 | B22 不合格字段 | 文档未审核、字段审核错型、来源缺失、原件或定位错配、批次字段混入年度，均不得凭该字段命中指定批次。 | 各子用例返回证据不足和空引用。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
-| B22 批次冲突 | 原文与元数据冲突时保留原文并记录警告。原文自身冲突时拒答。 | 第一种仍回答原文第二批并产生 `BATCH_METADATA_CONFLICT` 和日志。第二种返回 `POLICY_VERSION_CONFLICT`、空引用。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
+| B22 原文与元数据冲突 | 采用原文批次，输出警告并记录日志。元数据批次不出现在候选中，也无法用来命中资料。 | 原文第二批仍能作答并产生 `BATCH_METADATA_CONFLICT` 和日志。追问只列第一、第二批。单独问冲突元数据所写的第三批时证据不足且引用为空。原文自身同时标注第二、第三批时返回 `POLICY_VERSION_CONFLICT`、空引用。[`test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http`](../../../tests/test_agent_workflow_qwen.py) |
+| B22 同记录跨版本批次冲突 | 两个合格版本原文相同且未写批次，经双重审核和同版本原件定位核验的元数据分别为第一、第二批。应拒答且无 Qwen 调用。 | `top_k=1` 时仍枚举到两个版本。未指定批次、指定第一批、指定第二批三个子用例均返回 `insufficient_evidence/insufficient_data`、`POLICY_VERSION_CONFLICT`、空引用，无追问及 Qwen 调用。[`test_beta_s4_b22_conflicting_reviewed_batches_across_versions_fail_closed_over_http`](../../../tests/test_agent_workflow_qwen.py) |
 | B23 批次身份与类别隔离 | 同年度 R3、R4 得到同一业务批次身份。联系人问句只枚举 R3，研究问句只枚举 R4。 | 两类独立枚举都得到 `PublicLabBatch(2026, None)`。实际问句的枚举类别、Citation 身份和生成输入均符合预期。[`test_beta_s4_b23_shares_batch_identity_and_keeps_query_categories_isolated`](../../../tests/test_agent_workflow_qwen.py) |
 | S4-23 当前接收 | 有适用的已审核当前 R3 时，当前接收条件返回 `answered/current_policy`。 | HTTP 返回预期模式，Citation 摘录为当前 R3 原文。[`test_beta_s4_current_recruitment_respects_applicability`](../../../tests/test_agent_workflow_qwen.py) |
 
-Python 3.10.11 定向回归 6 项通过，10 个子用例通过。扩展回归 440 项通过，303 个子用例通过，1 项跳过，1 项失败。失败项 `test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions` 已在 `main@081eac4` 复现，旧断言与 #63 的限定范围人工审核标记不同。
+## 与 #64 同步
+
+`agent_public_lab_history.py` 和 `test_agent_workflow_qwen.py` 自动合并。`agent_workflow.py` 在无证据返回处有一处文本冲突，保留 #68 的批次警告传递和 #64 在非 S4 批次枚举路径上的竞争版本检查。比对同步后的差异，#64 的索引身份复核、当前请求证据 ID 约束、生成前后证据检查、答案校验和 Citation 构造均继续使用 main 中的实现。
+
+## 回归统计
+
+2026-12-01 使用 Windows、Python 3.10.11 执行。全量通过 `python -X utf8 -m pytest -q --tb=short` 在两个独立工作树运行。
+
+| 测试范围 | 通过 | 失败 | 跳过 | 通过的子用例 |
+| --- | ---: | ---: | ---: | ---: |
+| #68 定向（B22、B23、S4-23 和 #64 的版本、引用及报名截止回归） | 10 | 0 | 0 | 15 |
+| #68 扩展（工作流、规则、检索、模型、HTTP 和契约） | 571 | 1 | 2 | 369 |
+| `main@8561ba1` 全量 | 831 | 3 | 3 | 497 |
+| 同步后 #68 全量 | 834 | 3 | 3 | 508 |
+
+全量失败用例列表完全一致，本次新增失败为 0。两项知识处理测试分别因预检先读取审核登记表、临时夹具缺少审核登记表而失败。志愿服务用例仍断言 `human_approved=false`，#63 已更新该标记，资料仍保持 `retrieval_status=blocked`。志愿服务用例也是扩展回归中唯一的失败。 [#64 基线说明](agent-workflow-evidence-audit-stage3.md)

@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from backend.app.main import create_app
 from backend.app.config import AppSettings
 from backend.contracts.models import (
-    AgentRequest, DocumentPackage, FileProcessingStatus, RetrievalRequest, RetrievalStatus,
+    AgentRequest, Citation, DocumentPackage, FileProcessingStatus, LLMResult, RetrievalRequest, RetrievalStatus,
     SourceVerificationStatus, TimelinessVerificationStatus,
 )
 from backend.retrieval.alpha_corpus import load_approved_alpha_retriever
@@ -125,8 +125,94 @@ class AgentWorkflowQwenTests(unittest.TestCase):
             self.assertEqual(body["citations"], [])
             client.portal.call(upstream.aclose)
 
+    def test_qwen_canonical_abstention_is_distinguished_from_invalid_output(self):
+        content = json.dumps({"answer": "", "used_evidence_ids": []})
+        app, upstream = self.app(lambda request: httpx.Response(200, json={
+            "choices": [{"message": {"content": content}}],
+        }))
+        with TestClient(app) as client:
+            response = client.post("/api/v1/ask", json={"query": "选课有哪些步骤？"})
+            client.portal.call(upstream.aclose)
+        result = response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual((result["status"], result["answer_mode"]), ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(result["warnings"][0]["code"], "NO_ELIGIBLE_EVIDENCE")
+        self.assertEqual(result["citations"], [])
+
+    def test_citation_construction_failure_is_an_internal_error(self):
+        def handler(request):
+            item = json.loads(json.loads(request.content)["messages"][-1]["content"])["evidence"][0]
+            content = json.dumps({"answer": item["content"], "used_evidence_ids": [item["evidence_id"]]})
+            return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+        app, upstream = self.app(handler)
+        with TestClient(app) as client, patch.object(Citation, "__init__", side_effect=ValueError("private detail")):
+            response = client.post("/api/v1/ask", json={"query": "选课有哪些步骤？"})
+            client.portal.call(upstream.aclose)
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json()["error"]["code"], "INTERNAL_ERROR")
+        self.assertNotIn("private detail", response.text)
+        self.assertNotIn("citations", response.json())
+
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class RecordedQwenWorkflowTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stage2_real_qwen_response_replays_only_in_its_original_evidence_namespace(self):
+        trace_file = ROOT / "docs/assignment-03/beta/evidence/runtime-http-smoke.txt"
+        trace_text = trace_file.read_text(encoding="utf-8-sig")
+        trace = json.loads(trace_text[trace_text.index("{\n"):])["synthetic"]
+        recorded = trace["model_response"]
+        raw_content = recorded["raw_content"]
+        original_id, = json.loads(raw_content)["used_evidence_ids"]
+        namespace = UUID(hex=original_id.split("-", 1)[1])
+        observed = []
+
+        def replay(request):
+            payload = json.loads(json.loads(request.content)["messages"][-1]["content"])
+            observed.append(payload["evidence"])
+            return httpx.Response(200, json={
+                "model": recorded["model"], "usage": recorded["usage"],
+                "choices": [{"message": {"content": raw_content}}],
+            })
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(replay)) as upstream:
+            llm = QwenLLMClient(QwenSettings(api_key="offline-recorded-response"), http_client=upstream)
+            workflow = await create_alpha_workflow(
+                file_root=ROOT, corpus_dir=ROOT / "tests/fixtures/beta_live_synthetic",
+                llm_client=llm, today=lambda: date(2026, 11, 25),
+            )
+            agent = ConversationAgentService(workflow, InMemoryConversationStore())
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=agent)),
+                                         base_url="http://test") as client:
+                with patch("backend.services.agent_workflow.uuid4", return_value=namespace):
+                    response = await client.post("/api/v1/ask", json={"query": trace["query"]})
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                for field in ("status", "answer_mode", "answer"):
+                    self.assertEqual(result[field], trace[field])
+                citation, = result["citations"]
+                previous_citation, = trace["citations"]
+                # The fixture directory was renamed after the live trace, so
+                # the current index derives a different ID from the storage key.
+                self.assertEqual(
+                    {key: value for key, value in citation.items() if key != "chunk_id"},
+                    {key: value for key, value in previous_citation.items() if key != "chunk_id"},
+                )
+                hit, = await workflow.retriever.retrieve(RetrievalRequest(query=trace["query"]))
+                self.assertEqual(citation["chunk_id"], str(hit.chunk_id))
+                self.assertEqual(citation["excerpt"], hit.content)
+                second = await client.post("/api/v1/ask", json={
+                    "query": trace["query"], "conversation_id": result["conversation_id"],
+                })
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.json()["status"], "insufficient_evidence")
+        self.assertEqual(second.json()["warnings"][0]["code"], "UNSUPPORTED_GENERATION")
+        self.assertEqual(second.json()["citations"], [])
+        first_evidence, second_evidence = observed
+        self.assertEqual(first_evidence[0]["evidence_id"], original_id)
+        self.assertNotEqual(second_evidence[0]["evidence_id"], original_id)
 
 
 def fixture_clarification(request, *, today=None):
@@ -653,6 +739,180 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         return AgentRequest(request_id=uuid4(), conversation_id=uuid4(), query=query,
                             history=[ConversationTurn(role="user", content=t) for t in history or []])
 
+    async def test_scholarship_materials_reject_an_unrelated_passage_from_the_same_policy(self):
+        self.package.chunks[0].content = "合成测试：优秀学生综合奖学金按学年评选。"
+        workflow = await self.workflow()
+        result = await workflow.run(self.request("2026年优秀学生综合奖学金申请需要提交什么材料？"))
+        self.assertEqual((result.status, result.answer_mode), ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(result.warnings[0].code, "REQUESTED_FACT_NOT_FOUND")
+        self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_material_requirements_and_link_only_notices_over_http(self):
+        workflow = await self.workflow()
+        app = create_app(agent_service=workflow)
+        variants = (
+            ("申请材料有哪些？", "申请材料包括：成绩单。", True),
+            ("报名材料有哪些？", "报名材料包括：身份证复印件。", True),
+            ("申请材料有哪些？", "请提交获奖证书。", True),
+            ("申请材料有哪些？", "请提供身份证原件。", True),
+            ("申请材料有哪些？", "请准备个人陈述。", True),
+            ("申请材料有哪些？", "优秀学生综合奖学金需提交获奖证书。", True),
+            ("申请需要准备的材料有哪些？", "优秀学生综合奖学金需提交身份证原件。", True),
+            ("申请需要提交什么材料？", "优秀学生综合奖学金需提交获奖证书和身份证原件。", True),
+            ("申请材料有哪些？", "申请材料：\n1. 成绩单。", True),
+            ("申请材料有哪些？", "申请表下载链接已更新。", False),
+            ("申请需要准备的材料有哪些？", "申请材料：详见通知。", False),
+            ("申请材料有哪些？", "材料详见通知。", False),
+            ("申请需要准备的材料有哪些？", "申请材料：申请表下载链接已更新。", False),
+            ("申请材料有哪些？", "无需提交获奖证书。申请材料：附件。", False),
+        )
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            for question, source, supports_answer in variants:
+                with self.subTest(question=question, source=source):
+                    self.package.chunks[0].content = source
+                    self.assertEqual((await workflow.retriever.index_document(self.package)).status, "indexed")
+                    calls = len(self.observed)
+                    response = await client.post("/api/v1/ask", json={"query": f"2026年优秀学生综合奖学金{question}"})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    if supports_answer:
+                        self.assertEqual((result["status"], result["answer_mode"]), ("answered", "current_policy"))
+                        self.assertEqual(result["answer"], source)
+                        self.assertEqual([c["excerpt"] for c in result["citations"]], [source])
+                        self.assertEqual(len(self.observed), calls + 1)
+                    else:
+                        self.assertEqual((result["status"], result["answer_mode"]),
+                                         ("insufficient_evidence", "insufficient_data"))
+                        self.assertEqual(result["warnings"][0]["code"], "REQUESTED_FACT_NOT_FOUND")
+                        self.assertEqual(result["citations"], [])
+                        self.assertEqual(len(self.observed), calls)
+
+    async def test_materials_question_rejects_a_valid_id_from_the_wrong_passage(self):
+        matching = self.package.chunks[0]
+        unrelated = matching.model_copy(update={
+            "chunk_no": matching.chunk_no + 1,
+            "content": "合成测试：优秀学生综合奖学金申请表下载链接已更新。",
+        })
+        self.package.chunks.append(unrelated)
+        workflow = await self.workflow()
+
+        async def select_unrelated(prompt):
+            evidence = json.loads(prompt.messages[-1].content)["evidence"]
+            self.assertEqual({item["content"] for item in evidence}, {matching.content, unrelated.content})
+            wrong = next(item for item in evidence if item["content"] == unrelated.content)
+            return LLMResult(model="offline-fixture", content=json.dumps({
+                "answer": wrong["content"], "used_evidence_ids": [wrong["evidence_id"]],
+            }))
+
+        with patch.object(self.llm, "generate", side_effect=select_unrelated) as generate:
+            result = await workflow.run(self.request("2026年优秀学生综合奖学金申请需要准备的材料有哪些？"))
+        generate.assert_awaited_once()
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.warnings[0].code, "UNSUPPORTED_GENERATION")
+        self.assertEqual(result.citations, [])
+
+    async def test_version_index_checks_beyond_top_k_and_after_generation(self):
+        workflow = await self.workflow()
+        workflow.top_k = 1
+        changed = self.package.model_copy(deep=True)
+        changed.metadata.version_no += "-corrected"
+        changed.chunks[0].content = "合成测试：优秀学生综合奖学金申请须提交成绩单。"
+        original_generate = self.llm.generate
+
+        async def index_during_generation(prompt):
+            result = await original_generate(prompt)
+            self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+            return result
+
+        with patch.object(self.llm, "generate", side_effect=index_during_generation):
+            result = await workflow.run(self.request())
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.warnings[0].code, "EVIDENCE_APPROVAL_CHANGED")
+        self.assertEqual(result.citations, [])
+
+        result = await workflow.run(self.request())
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.warnings[0].code, "POLICY_VERSION_CONFLICT")
+        self.assertEqual(result.citations, [])
+        self.assertEqual(len(self.observed), 1)
+
+    async def test_version_check_ignores_ineligible_competitors_before_and_after_generation(self):
+        query = "2026年优秀学生综合奖学金申请材料有哪些？"
+        for case in ("wrong_business_scope", "blocked", "future_effective", "future_published"):
+            with self.subTest(case=case):
+                workflow = await self.workflow()
+                original, = await workflow.retriever.retrieve(RetrievalRequest(query=query, top_k=1))
+                workflow.top_k = 1
+                changed = self.package.model_copy(deep=True)
+                changed.metadata.version_no += f"-{case}"
+                if case == "wrong_business_scope":
+                    changed.chunks[0].locator_note = "教师奖教金"
+                    changed.chunks[0].content = "合成测试：教师申请需提交成绩单。"
+                elif case == "blocked":
+                    changed.metadata.retrieval_status = RetrievalStatus.BLOCKED
+                elif case == "future_effective":
+                    changed.metadata.effective_on = date(2026, 12, 1)
+                else:
+                    changed.metadata.published_on = date(2026, 12, 1)
+                original_generate = self.llm.generate
+
+                async def add_competitor(prompt):
+                    generated = await original_generate(prompt)
+                    self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+                    return generated
+
+                with patch.object(workflow.retriever, "retrieve", return_value=[original]):
+                    with patch.object(self.llm, "generate", side_effect=add_competitor):
+                        after = await workflow.run(self.request(query))
+                    before = await workflow.run(self.request(query))
+                for result in (after, before):
+                    self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+                    self.assertEqual([c.version_id for c in result.citations], [original.version_id])
+
+    async def test_s4_version_check_uses_the_competing_excerpt_for_lab_identity(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "EDA实验室")
+        self.package.metadata.title = "合成测试：2026年学院实验室报名通知"
+        self.package.chunks[0].content = "实验室名称：\nEDA实验室\n报名截止日期为2026年10月31日。"
+        workflow = await self.workflow()
+        workflow.top_k = 1
+        request = self.request("2026年EDA实验室报名截止了吗？")
+        hit, = await workflow.retriever.retrieve(RetrievalRequest(query=request.query, top_k=1))
+        changed = self.package.model_copy(deep=True)
+        changed.metadata.version_no += "-updated"
+        changed.chunks[0].content = "实验室名称：\n数据智能实验室\n报名截止日期为2026年10月30日。"
+        self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+        with patch.object(workflow.retriever, "retrieve", return_value=[hit]):
+            result = await workflow.run(request)
+            self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
+            self.assertEqual([c.version_id for c in result.citations], [hit.version_id])
+            changed.chunks[0].content = changed.chunks[0].content.replace("数据智能实验室", "EDA实验室")
+            self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+            result = await workflow.run(request)
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.warnings[0].code, "POLICY_VERSION_CONFLICT")
+        self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_local_identity_blocks_cross_version_chunk_and_document_id_mixups(self):
+        workflow = await self.workflow()
+        request = self.request()
+        hits = await workflow.retriever.retrieve(RetrievalRequest(query=request.query))
+        original = hits[0]
+        changed = self.package.model_copy(deep=True)
+        changed.metadata.version_no += "-corrected"
+        self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+        updated = next(item for item in await workflow.retriever.retrieve(RetrievalRequest(query=request.query))
+                       if item.version_id != original.version_id)
+        for forged in ({"document_id": uuid4()}, {"version_id": updated.version_id, "file_id": updated.file_id}):
+            with self.subTest(fields=list(forged)), patch.object(
+                workflow.retriever, "retrieve", return_value=[original.model_copy(update=forged)],
+            ):
+                result = await workflow.run(request)
+                self.assertEqual(result.status, "insufficient_evidence")
+                self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
     async def test_real_rules_clarify_before_retrieval_and_model(self):
         workflow = await self.workflow()
         with patch.object(workflow.retriever, "retrieve", wraps=workflow.retriever.retrieve) as retrieve:
@@ -1174,12 +1434,77 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("BATCH_METADATA_CONFLICT", [warning["code"] for warning in result["warnings"]])
             self.assertIn("BATCH_METADATA_CONFLICT", "\n".join(captured.output))
 
+            result = await ask("2026年EDA实验室通知里的联系人是谁？")
+            self.assertEqual(result["status"], "needs_clarification")
+            self.assertIn("第1批", result["clarifying_question"])
+            self.assertIn("第2批", result["clarifying_question"])
+            self.assertNotIn("第3批", result["clarifying_question"])
+
+            result = await ask("2026年第三批EDA实验室通知里的联系人是谁？")
+            self.assertEqual((result["status"], result["answer_mode"]), ("insufficient_evidence", "insufficient_data"))
+            self.assertEqual(result["citations"], [])
+            self.assertIn("BATCH_METADATA_CONFLICT", [warning["code"] for warning in result["warnings"]])
+
             second.chunks[0].content += "\n资料批次：第三批"
             self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
             result = await ask(query)
             self.assertEqual((result["status"], result["answer_mode"]), ("insufficient_evidence", "insufficient_data"))
             self.assertEqual(result["warnings"][0]["code"], "POLICY_VERSION_CONFLICT")
             self.assertEqual(result["citations"], [])
+        self.assertEqual(self.observed, [])
+
+    async def test_beta_s4_b22_conflicting_reviewed_batches_across_versions_fail_closed_over_http(self):
+        first = self.public_lab_package("b22-versions", "EDA创新实验室", year=2026)
+        parsed = first.chunks[0]
+        parsed.original_file_key = first.files[0].storage_key
+        parsed.original_locator = "原表第4行"
+        first.metadata.temporal_notes.update({
+            "human_approved": True,
+            "资料批次_human_approved": True,
+            "资料批次": "第一批",
+            "资料批次_来源": {
+                "original_file_key": parsed.original_file_key,
+                "original_locator": parsed.original_locator,
+            },
+        })
+        second = first.model_copy(deep=True)
+        second.metadata.version_no += "-second"
+        second.metadata.temporal_notes["资料批次"] = "第二批"
+        workflow = await self.workflow(first)
+        workflow.top_k = 1
+        self.assertEqual((await workflow.retriever.index_document(second)).status, "indexed")
+
+        category = first.metadata.category_name
+        query = "2026年EDA实验室研究什么？"
+        request = self.request(query)
+        scope = PolicyScope.from_request(request, workflow.today())
+        indexed = list(public_lab_index(workflow.retriever, category))
+        self.assertEqual(len(indexed), 2)
+        self.assertEqual(len({hit.version_id for hit in indexed}), 2)
+        self.assertEqual(len({hit.document_id for hit in indexed}), 1)
+        self.assertEqual({hit.content for hit in indexed}, {parsed.content})
+        versions = {}
+        for hit in indexed:
+            evidence = workflow._eligible(request, hit, scope, inspect_public_history=True)
+            self.assertIsNotNone(evidence)
+            versions[evidence.metadata.version_no] = public_lab_batch(evidence)
+        self.assertEqual(versions, {
+            first.metadata.version_no: PublicLabBatch(2026, "第1批"),
+            second.metadata.version_no: PublicLabBatch(2026, "第2批"),
+        })
+
+        app = create_app(agent_service=workflow)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            for question in (query, "2026年第一批EDA实验室研究什么？", "2026年第二批EDA实验室研究什么？"):
+                with self.subTest(question=question):
+                    response = await client.post("/api/v1/ask", json={"query": question})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual((result["status"], result["answer_mode"]),
+                                     ("insufficient_evidence", "insufficient_data"))
+                    self.assertEqual([warning["code"] for warning in result["warnings"]], ["POLICY_VERSION_CONFLICT"])
+                    self.assertEqual(result["citations"], [])
+                    self.assertIsNone(result["clarifying_question"])
         self.assertEqual(self.observed, [])
 
     async def test_beta_s4_b23_shares_batch_identity_and_keeps_query_categories_isolated(self):
@@ -1223,6 +1548,12 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(response.json()["status"], "insufficient_evidence")
                     self.assertIsNone(response.json()["clarifying_question"])
                     self.assertEqual(response.json()["citations"], [])
+
+            with patch.object(workflow.retriever, "list_document_metadata", return_value={}):
+                response = await client.post("/api/v1/ask", json={"query": "EDA实验室研究什么？"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["warnings"][0]["code"], "PUBLIC_LAB_INDEX_UNAVAILABLE")
+                self.assertEqual(response.json()["citations"], [])
 
             archive.metadata.temporal_notes["human_approved"] = False
             await workflow.retriever.index_document(archive)
@@ -1444,6 +1775,7 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         current.metadata.record_code += "-current"
         current.metadata.timeliness_verification_status = TimelinessVerificationStatus.CURRENT
         current.metadata.deadline_on = date(2026, 12, 1)
+        current.chunks[0].content += "\n报名截止日期为2026-12-01。"
         await workflow.retriever.index_document(current)
         result = await workflow.run(self.request(query))
         self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
@@ -1883,6 +2215,116 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.citations, [])
         self.assertEqual(self.observed, [])
 
+    async def test_beta_s4_historical_closure_cites_only_a_verified_source_date(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "青禾计划")
+        workflow_query = self.request("2026年青禾计划报名截止了吗？")
+        for source in ("青禾计划报名要求提交申请表。", "青禾计划报名截止日期为2026年10月30日。"):
+            with self.subTest(source=source):
+                self.package.chunks[0].content = source
+                workflow = await self.workflow()
+                result = await workflow.run(workflow_query)
+                self.assertEqual(result.status, "insufficient_evidence")
+                self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_beta_s4_historical_closure_checks_deadline_purpose_over_http(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "青禾计划")
+        official_sentence = "于10月31日前将报名表电子版（附件2）发送至各实验室联系邮箱"
+        variants = (
+            ("报名截止日期为2026年10月31日；面试材料提交截止日期为2026年11月5日。", None),
+            ("面试材料提交截止日期为2026年10月31日。", "REQUESTED_FACT_NOT_FOUND"),
+            ("于2026年10月31日前提交面试材料。", "REQUESTED_FACT_NOT_FOUND"),
+            ("面试报名截止日期为2026年10月31日。", "REQUESTED_FACT_NOT_FOUND"),
+            ("于2026年10月31日前发送报名表下载链接。", "REQUESTED_FACT_NOT_FOUND"),
+            ("报名截止日期为2026年10月31日；通知也写明报名截止日期为2026年10月30日。", "POLICY_VERSION_CONFLICT"),
+            (f"报名方式：{official_sentence}（详见附件1）。", None),
+        )
+        workflow = await self.workflow()
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(agent_service=workflow)),
+                                     base_url="http://test") as client:
+            for excerpt, warning in variants:
+                with self.subTest(excerpt=excerpt):
+                    source = f"合成测试：青禾计划本科生进实验室通知。{excerpt}"
+                    self.package.chunks[0].content = source
+                    self.assertEqual((await workflow.retriever.index_document(self.package)).status, "indexed")
+                    response = await client.post("/api/v1/ask", json={"query": "2026年青禾计划报名截止了吗？"})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    if warning:
+                        self.assertEqual((result["status"], result["answer_mode"]),
+                                         ("insufficient_evidence", "insufficient_data"))
+                        self.assertEqual(result["warnings"][0]["code"], warning)
+                        self.assertEqual(result["citations"], [])
+                    else:
+                        self.assertEqual((result["status"], result["answer_mode"]), ("answered", "historical"))
+                        self.assertIn("2026年10月31日截止", result["answer"])
+                        self.assertNotIn("11月5日", result["answer"])
+                        self.assertEqual([c["excerpt"] for c in result["citations"]], [source])
+        self.assertEqual(self.observed, [])
+
+    async def test_s4_generation_does_not_use_an_interview_deadline_as_a_registration_deadline(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "EDA实验室")
+        self.package.chunks[0].content = (
+            "EDA实验室报名须提交报名表。面试材料提交截止日期为2026年10月31日。"
+        )
+        workflow = await self.workflow()
+        result = await workflow.run(self.request("2026年EDA实验室当时报名流程和截止时间是什么？"))
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(result.warnings[0].code, "REQUESTED_FACT_NOT_FOUND")
+        self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_current_registration_deadline_questions_require_a_registration_date_over_http(self):
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "EDA实验室")
+        self.package.chunks[0].content = "EDA实验室报名须提交报名表。面试材料提交截止日期为2026年12月1日。"
+        workflow = await self.workflow()
+        app = create_app(agent_service=workflow)
+        questions = (
+            "报名截止时间是什么？",
+            "报名截止了吗？",
+            "报名截止日是什么时候？",
+            "报名最晚日期是什么？",
+        )
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            for question in questions:
+                with self.subTest(question=question):
+                    response = await client.post("/api/v1/ask", json={"query": f"EDA实验室{question}"})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual((result["status"], result["answer_mode"]),
+                                     ("insufficient_evidence", "insufficient_data"))
+                    self.assertEqual(result["warnings"][0]["code"], "REQUESTED_FACT_NOT_FOUND")
+                    self.assertEqual(result["citations"], [])
+        self.assertEqual(self.observed, [])
+
+    async def test_beta_s4_historical_closure_refuses_conflicting_source_versions(self):
+        self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "青禾计划")
+        workflow = await self.workflow()
+        changed = self.package.model_copy(deep=True)
+        changed.metadata.version_no += "-corrected"
+        changed.chunks[0].content = "青禾计划报名截止日期为2026年10月30日，请提交报名表。"
+        self.assertEqual((await workflow.retriever.index_document(changed)).status, "indexed")
+        workflow.top_k = 1
+        request = self.request("2026年青禾计划报名截止了吗？")
+        result = await workflow.run(request)
+        self.assertEqual((result.status, result.answer_mode), ("insufficient_evidence", "insufficient_data"))
+        self.assertEqual(result.warnings[0].code, "POLICY_VERSION_CONFLICT")
+        self.assertEqual(result.citations, [])
+        self.assertEqual(self.observed, [])
+
+    async def test_beta_s4_current_contact_does_not_state_an_uncited_deadline(self):
+        current = self.historical_contact_package(2026, "丁老师")
+        current.metadata.timeliness_verification_status = TimelinessVerificationStatus.CURRENT
+        current.metadata.deadline_on = date(2026, 12, 1)
+        current.chunks[0].content += "\n面试材料提交截止日期为2026-12-01。"
+        workflow = await self.workflow(current)
+        result = await workflow.run(self.request("EDA实验室现在该联系谁？"))
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+        self.assertIn("丁老师", result.answer)
+        self.assertNotIn("2026-12-01", result.answer)
+        self.assertEqual([item.excerpt for item in result.citations], [current.chunks[0].content])
+        self.assertEqual(self.observed, [])
+
     def lab_recruitment_fixture(self, deadline, timeliness, lab="EDA 实验室"):
         metadata = self.package.metadata
         metadata.title = f"合成测试：2026年 {lab}报名通知"
@@ -2170,17 +2612,19 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         for content, expected_deadline in (
             (source_info, None),
             (source_info + "报名截止日期为2026年10月31日。", "2026年10月31日"),
-            (source_info + "请于10月31日前提交。", "10月31日"),
+            (source_info + "请于10月31日前提交报名表。", "2026年10月31日"),
         ):
             with self.subTest(content=content):
                 self.package.chunks[0].content = content
                 workflow = await self.workflow()
                 result = await workflow.run(self.request(f"2026年{lab}报名截止了吗？"))
+                if expected_deadline is None:
+                    self.assertEqual(result.status, "insufficient_evidence")
+                    self.assertEqual(result.warnings[0].code, "REQUESTED_FACT_NOT_FOUND")
+                    self.assertEqual(result.citations, [])
+                    continue
                 self.assertEqual((result.status, result.answer_mode), ("answered", "historical"))
-                self.assertIn("截止", result.answer)
-                self.assertEqual("月" in result.answer, expected_deadline is not None)
-                if expected_deadline:
-                    self.assertIn(expected_deadline, result.answer)
+                self.assertIn(f"{expected_deadline}截止", result.answer)
                 self.assertEqual(result.citations[0].excerpt, content)
 
         self.package.metadata.temporal_notes["human_approved"] = False
