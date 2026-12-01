@@ -115,7 +115,11 @@ contact@example.invalid
 | B20-a | 2×R3（同 2026、无批次标注），联系人甲/乙不同 |
 | B20-b | 1×R3，正文含 `联系人（E3）：\n甲老师、乙老师` |
 | B21-a | 2×R3（同 2026，第一批/第二批），**均 current**，deadline=2027-03-31，联系人甲/乙 |
-| B22 | 需可追溯 `temporal_notes["资料批次"]` 审批样本（**BLOCKED**） |
+| B22-a | 单包，原文无批次；元数据双签核 + `资料批次=第二批` + 来源可追溯 → 答「第2批」 |
+| B22-b | 同上但 `资料批次_human_approved=False` → 不参与，无「第2批」 |
+| B22-c | 同上但来源 `{original_file_key, original_locator}` 指向不存在的片段 → 不参与 |
+| B22-d | 同上但 `资料批次="2026年第二批"`（含学年）→ 不合格，不参与 |
+| B22-e | 原文 `资料批次：第一批` + 元数据 `第二批` → 以原文第 1 批为准 + `BATCH_METADATA_CONFLICT` |
 | B23 | 同年度 R3 + R4 **并存**，用于验证问名录只枚举 R4、问联系人只枚举 R3（批次身份归一化由 B5② 负责） |
 | B24-a | 1×R4，`applicability_raw={"适用届别": "2027届"}`，year=None |
 | B24-b | 同上，届别为无法换算的「某届」 |
@@ -144,8 +148,12 @@ contact@example.invalid
 | 不合格 | fail-closed（不参与批次判断） |
 | 原文冲突 | 以原文为业务事实，写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账，该资料不参与归并 |
 
-> 现实现 `public_lab_batch()` **不读取** `temporal_notes["资料批次"]`，故 B22 保持 BLOCKED，
-> 不得标记通过。
+> **#68 已实现**（`_reviewed_batch_name`）：双签核 + 名称合规 + 来源可追溯到 `ParsedChunk`
+> 才参与识别；不合格 fail-closed；原文与元数据冲突时以原文为准并写 `BATCH_METADATA_CONFLICT`。
+> 本批 5 类用例全部通过，B22 的 BLOCKED 已解除。
+>
+> 构造要点：`chunk.original_file_key` / `chunk.original_locator` 必须与
+> `temporal_notes["资料批次_来源"]` 里的两个字段**逐字一致**，否则视为不可追溯。
 
 ## 5. 与真实资料的关系
 

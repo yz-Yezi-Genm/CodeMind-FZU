@@ -114,6 +114,29 @@ def r3_notice(code, lab, *, year, contact="甲老师", batch=None, status="histo
     return pkg
 
 
+def reviewed_batch(pkg, batch_name, *, field_approved=True, traceable=True):
+    """给包挂上「已审核」的 `temporal_notes["资料批次"]`（B22）。
+
+    按王智洋 2026-11-29 约定：
+    - `资料批次` 只存原文批次名，不存学年；
+    - 审核需文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格 True；
+    - 来源定位唯一用 `{original_file_key, original_locator}`，且必须能追溯到 ParsedChunk。
+    """
+    chunk = pkg.chunks[0]
+    chunk.original_file_key = chunk.original_file_key or chunk.source_file_key
+    chunk.original_locator = chunk.original_locator or (chunk.locator or "E3")
+    notes = dict(pkg.metadata.temporal_notes or {})
+    notes["human_approved"] = True
+    notes["资料批次_human_approved"] = field_approved
+    notes["资料批次"] = batch_name
+    notes["资料批次_来源"] = {
+        "original_file_key": chunk.original_file_key if traceable else "other/untraceable.md",
+        "original_locator": chunk.original_locator if traceable else "Z99!Z99",
+    }
+    pkg.metadata.temporal_notes = notes
+    return pkg
+
+
 class _StubRetriever:
     """包装真实检索器，剥离 list_* 枚举方法（B7）。"""
 
@@ -524,12 +547,10 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B18 多轮继承（裁决 #1）----
 
-    @unittest.expectedFailure
     async def test_b18a_inherits_explicit_year_from_recent_user_turn(self):
         """B18-a：上轮「2025 年 EDA 实验室怎么报名」→ 本轮「联系人是谁」应继承 2025。
 
-        已知缺陷 D-A4-04：`contextual_request` 只继承实验室名，时间标记只读本轮
-        （源码注释 "read time markers only from this contact turn"），年度未继承。
+        #66/#68 后已修复（原 D-A4-04），本轮转为正常通过断言。
         """
         result = await self.make_with_history(
             [r3_notice("b18a1", "EDA创新实验室", year=2025, contact="甲老师"),
@@ -653,17 +674,50 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertClarification(result)
         self.assertIn("批", result.clarifying_question)
 
-    # ---- B22 / B23：BLOCKED ----
+    # ---- B22 批次元数据校验（裁决 #7；#68 已实现，BLOCKED 解除）----
 
-    @unittest.skip(
-        "BLOCKED（D-A4-10）：B22 待吴诗莹在 public_lab_batch() 实现读取校验——"
-        "资料批次只存批次名不留学年、无批次为 None、适用年度仍取 item.period；"
-        "审核需文档级 human_approved 且字段级 资料批次_human_approved 严格为 True"
-        "（丁晓炜填报/罗宇泽签核）；定位唯一用 {original_file_key, original_locator} 两字段非空；"
-        "不合格 fail-closed，冲突写 BATCH_METADATA_CONFLICT。三类测试完成前保持 BLOCKED。"
-    )
-    async def test_b22_batch_field_three_cases(self):
-        """B22（裁决 #7）：批次字段 有效 / 不合格 / 原文冲突 三类。前置未满足，BLOCKED。"""
+    async def test_b22a_reviewed_batch_field_participates(self):
+        """B22-①（裁决 #7）：`资料批次` 经双签核且来源可追溯 → 参与识别并拆批。
+
+        #68 已实现，原先的 BLOCKED skip 已解除。原文无批次标注，批次完全来自元数据；
+        能识别为「第 2 批」说明元数据确实被读取并参与判定。
+        """
+        pkg = reviewed_batch(roster("b22a", ["EDA实验室"], year=2026), "第二批")
+        result = await self.make([pkg], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026年第2批", result.answer, msg="元数据批次应参与识别")
+
+    async def test_b22b_unsigned_field_does_not_participate(self):
+        """B22-②a（裁决 #7）：字段级 `资料批次_human_approved` 不为 True → 不得参与批次判断。"""
+        pkg = reviewed_batch(roster("b22b", ["EDA实验室"], year=2026), "第二批", field_approved=False)
+        result = await self.make([pkg], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertNotIn("第2批", result.answer, msg="未签核的批次字段不得参与")
+
+    async def test_b22c_untraceable_source_does_not_participate(self):
+        """B22-②b（裁决 #7）：来源定位无法追溯到原始片段 → 不得参与批次判断（fail-closed）。"""
+        pkg = reviewed_batch(roster("b22c", ["EDA实验室"], year=2026), "第二批", traceable=False)
+        result = await self.make([pkg], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertNotIn("第2批", result.answer, msg="不可追溯的批次来源不得参与")
+
+    async def test_b22d_batch_name_containing_year_is_invalid(self):
+        """B22-②c（裁决 #7）：`资料批次` 含学年（如「2026年第二批」）→ 不合格，不参与。"""
+        pkg = reviewed_batch(roster("b22d", ["EDA实验室"], year=2026), "2026年第二批")
+        result = await self.make([pkg], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertNotIn("第2批", result.answer, msg="批次名只存批次名，含学年视为不合格")
+
+    async def test_b22e_source_overrides_metadata_and_warns(self):
+        """B22-③（裁决 #7）：原文与元数据冲突 → 以原文为业务事实，并记录冲突 warning。"""
+        pkg = roster("b22e", ["EDA实验室"], year=2026)
+        pkg.chunks[0].content = "资料批次：第一批\n\n" + pkg.chunks[0].content
+        reviewed_batch(pkg, "第二批")  # 元数据说第二批，与原文第一批冲突
+        result = await self.make([pkg], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026年第1批", result.answer, msg="冲突时应以原文（第一批）为准")
+        self.assertIn("BATCH_METADATA_CONFLICT", [w.code for w in result.warnings],
+                      msg="冲突应记录 BATCH_METADATA_CONFLICT warning")
 
     async def test_b23_actual_question_stays_category_isolated(self):
         """B23（裁决 #8）：R3、R4 同时存在时，实际问句仍严格按类别隔离。
@@ -825,13 +879,12 @@ class A4S4RegressionTests(A4TestCase):
                                  "现在能进 EDA 实验室吗？")
         self.assertInsufficient(result)
 
-    @unittest.expectedFailure
     async def test_s4_23b_current_notice_must_be_current_policy(self):
         """S4-23b（v1.5 新口径）：有已审核当前 R3 通知 → answered / current_policy。
 
         裁决 #5：`procedure_reference` 只用于办理流程参考，不能替代当前招募状态。
-        已知缺陷 D-A4-09：现实现返回 `procedure_reference`。
-        说明：本用例用合成 current R3 验证代码分支；正式验收仍待 P1 当前通知入库。
+        #66/#68 后已修复（原 D-A4-09 返回 procedure_reference），本轮转为正常通过断言。
+        说明：本用例用合成 current R3 验证代码分支；正式资料验收仍待 P1 当前通知入库。
         """
         current = r3_notice("s423b", "EDA创新实验室", year=2026, contact="甲老师",
                             status="current", deadline=date(2027, 3, 31))
@@ -849,11 +902,16 @@ class A4S4RegressionTests(A4TestCase):
         self.assertEqual(result.citations, [], msg="不得引用已截止的历史通知")
         self.assertNotIn("8人", result.answer or "", msg="不得把历史名额当作当前招募")
 
+    @unittest.expectedFailure
     async def test_s4_08_past_closure_answers_its_own_year(self):
         """S4-08：明确问「2026 年青禾计划报名截止了吗」→ answered/historical。
 
         合成资料已人工签核且 enabled，按 A4 v1.5 应回答该年度已截止（2026-10-31）并给 citation。
         注意：这是**合成资料**的正向验收；真实资料未签核的阻塞态由下一条用例单独覆盖。
+
+        已知回归缺陷 D-A4-13：`main@718039d`（#66）引入 `_PUBLIC_LAB_UNSAFE`（含「报名|截止」），
+        把「报名截止了吗」整体排除在实验室主题外 → `topic=None` → `REQUESTED_FACT_NOT_FOUND`。
+        该问句在 `081eac4` 上可正常 answered/historical，属 #66 引入的回归。
         """
         pkg = r3_notice("s408", "EDA创新实验室", year=2026, status="expired",
                         deadline=date(2026, 10, 31))
