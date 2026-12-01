@@ -32,27 +32,38 @@ def _enumerate_public_lab_index(
     category: str,
 ) -> Iterator[RetrievedChunk]:
     versions = list_metadata(business_direction_code="COLLEGE_RESOURCES", category_name=category)
+    if not isinstance(versions, list):
+        raise ValueError("Batch enumeration must return a list of document metadata")
     for metadata in versions:
-        chunks = list_chunks(record_code=metadata.record_code, version_no=metadata.version_no)
-        if not chunks:
-            raise ValueError("The enumerated version is no longer available")
-        for parsed in chunks:
-            document_id, version_id, file_id, chunk_id = local_index_chunk_ids(metadata, parsed)
-            # The optional enumeration returns DTOs without UUIDs. Confirm the
-            # local IDs against point lookups before using them in citations.
-            if retriever.get_document_metadata(version_id) != metadata or retriever.get_parsed_chunk(chunk_id) != parsed:
-                raise ValueError("The enumerated index is inconsistent with its point lookups")
-            yield RetrievedChunk(
-                chunk_id=chunk_id, document_id=document_id, version_id=version_id,
-                file_id=file_id, content=parsed.content, title=metadata.title,
-                publisher=metadata.publisher, source_url=metadata.source_url,
-                published_on=metadata.published_on, effective_on=metadata.effective_on,
-                locator=parsed.locator, original_locator=parsed.original_locator,
-                score=0.0, retrieval_method="bm25",
-                source_verification_status=metadata.source_verification_status,
-                timeliness_verification_status=metadata.timeliness_verification_status,
-                retrieval_status=metadata.retrieval_status,
-            )
+        yield from indexed_version_chunks(retriever, list_chunks, metadata)
+
+
+def indexed_version_chunks(
+    retriever: Retriever,
+    list_chunks: Callable[..., list[ParsedChunk]],
+    metadata: DocumentMetadata,
+) -> Iterator[RetrievedChunk]:
+    """Rebuild local hits from the version's own metadata and indexed chunks."""
+    chunks = list_chunks(record_code=metadata.record_code, version_no=metadata.version_no)
+    if not isinstance(chunks, list) or not chunks:
+        raise ValueError("The enumerated version is no longer available")
+    for parsed in chunks:
+        document_id, version_id, file_id, chunk_id = local_index_chunk_ids(metadata, parsed)
+        # The optional enumeration returns DTOs without UUIDs. Confirm their
+        # local identities against point lookups before applying evidence gates.
+        if retriever.get_document_metadata(version_id) != metadata or retriever.get_parsed_chunk(chunk_id) != parsed:
+            raise ValueError("The enumerated index is inconsistent with its point lookups")
+        yield RetrievedChunk(
+            chunk_id=chunk_id, document_id=document_id, version_id=version_id,
+            file_id=file_id, content=parsed.content, title=metadata.title,
+            publisher=metadata.publisher, source_url=metadata.source_url,
+            published_on=metadata.published_on, effective_on=metadata.effective_on,
+            locator=parsed.locator, original_locator=parsed.original_locator,
+            score=0.0, retrieval_method="bm25",
+            source_verification_status=metadata.source_verification_status,
+            timeliness_verification_status=metadata.timeliness_verification_status,
+            retrieval_status=metadata.retrieval_status,
+        )
 
 
 @dataclass(frozen=True)
