@@ -1971,6 +1971,10 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 result = response.json()
                 self.assertEqual((result["status"], result["answer_mode"]), ("answered", "current_policy"))
                 self.assertEqual([item["excerpt"] for item in result["citations"]], [self.package.chunks[0].content])
+                # Current policy states the recorded conditions and judges nobody.
+                self._assert_conditions_without_verdict(result["answer"])
+                self.assertNotIn("建议你", result["answer"])
+                self.assertNotIn("你符合", result["answer"])
 
     async def test_beta_s4_public_history_prefers_relevant_current_information(self):
         archive = self.public_lab_package("archive", "EDA实验室", year=2024)
@@ -2188,8 +2192,10 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         metadata.deadline_on = date(2026, 12, 1)
         self.package.chunks[0].content = "EDA实验室面向大二本科生，报名须提交报名表，报名截止2026-12-01。"
         workflow = await self.workflow()
+        # A personal registration question is an admission question (S4-23), so an
+        # approved current notice answers it as current policy, not a procedure.
         result = await workflow.run(self.request("我大二能报名EDA实验室吗？"))
-        self.assertEqual(result.answer_mode, "procedure_reference")
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
         self.assertIn("大二本科生", result.answer)
         result = await workflow.run(self.request("我大一能报名EDA实验室吗？"))
         self.assertEqual(result.status, "insufficient_evidence")
@@ -2530,6 +2536,31 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual([item.excerpt for item in result.citations], [eda_excerpt])
                 self.assertNotIn(graph_excerpt, [item.excerpt for item in result.citations])
 
+    async def test_beta_s4_23_personal_registration_question_cites_only_the_named_lab(self):
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "EDA 实验室")
+        self.package.metadata.record_code = "SYNTH-EDA-REG-CURRENT"
+        workflow = await self.workflow()
+        eda_excerpt = self.package.chunks[0].content
+        self.lab_recruitment_fixture(date(2026, 12, 2), TimelinessVerificationStatus.CURRENT, "图机器学习课题组")
+        self.package.metadata.record_code = "SYNTH-GRAPH-REG-CURRENT"
+        self.package.metadata.source_url = "https://ccds.fzu.edu.cn/test/graph-reg.htm"
+        # The other lab is the better BM25 hit for "我能报名…/我可以申请…".
+        self.package.chunks[0].content = (
+            "图机器学习课题组实验室现在能报名吗？我能报名，我可以申请，我能申请，"
+            "我能报名实验室吗？我可以申请实验室吗？现在能报名，报名报名报名。"
+            "截止日期为2026-12-02。"
+        )
+        graph_excerpt = self.package.chunks[0].content
+        await workflow.retriever.index_document(self.package)
+        for query in ("我能报名EDA实验室吗？", "我可以申请EDA实验室吗？"):
+            with self.subTest(query=query):
+                hits = await workflow.retriever.retrieve(RetrievalRequest(query=query))
+                self.assertEqual(hits[0].source_url, self.package.metadata.source_url)
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+                self.assertEqual([item.excerpt for item in result.citations], [eda_excerpt])
+                self.assertNotIn(graph_excerpt, [item.excerpt for item in result.citations])
+
     async def test_beta_s4_similar_lab_names_never_borrow_each_others_notice(self):
         # "机器学习课题组" is a substring of "图机器学习课题组"; the shorter name
         # must not pass the identity filter just because it is contained.
@@ -2574,11 +2605,15 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
             for document_name in ("EDA 实验室", "EDA实验室", "EDA创新实验室"):
                 with self.subTest(query=query_name, document=document_name):
                     self.assertTrue(identity_matches(query_name, document_name))
-        # Prefix sharing does not make two labs the same.
+        # Only the verified EDA aliases collapse; every other name compares
+        # literally, so sharing a prefix, a suffix or a modifier is not enough.
         for query_name, document_name in (("图机器学习课题组", "机器学习课题组"),
                                           ("机器学习课题组", "图机器学习课题组"),
                                           ("EDA 实验室", "EDA 数据实验室"),
-                                          ("EDA 实验室", "数据智能实验室")):
+                                          ("EDA 实验室", "数据智能实验室"),
+                                          ("EDA 实验室", "EDA 课题组"),
+                                          ("数据智能实验室", "数据智能创新实验室"),
+                                          ("机器学习课题组", "机器学习实验室")):
             with self.subTest(query=query_name, document=document_name):
                 self.assertFalse(identity_matches(query_name, document_name))
 

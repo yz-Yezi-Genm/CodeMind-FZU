@@ -142,9 +142,9 @@ _LAB_RECRUITMENT_PROCESS = re.compile(
 # Admission/eligibility questions ask for the current receiving conditions, not a
 # procedure reference (S4-23).  How-to questions keep procedure_reference.
 _LAB_ADMISSION_INTENT = re.compile(
-    r"(?:能不能|能否|可不可以|是否可以|是否|能|可以)(?:够)?(?:进|进入|加入)"
+    r"(?:能不能|能否|可不可以|是否可以|是否|能|可以)(?:够)?(?:进|进入|加入|报名|申请)"
     r"|(?:接收|招募|招新|申请|报名|入组|加入)(?:对象|要求|条件|资格)|接收哪些|接收什么"
-    r"|我[^？?，,。]{0,20}(?:能|可|是否)[^？?，,。]{0,8}(?:进|加入)"
+    r"|我[^？?，,。]{0,20}(?:能|可|是否)[^？?，,。]{0,8}(?:进|进入|加入|报名|申请)"
 )
 # Status questions ("现在还招吗", "现在还能报名吗") ask whether the recruitment
 # window is open right now, so an approved current notice answers them as
@@ -587,46 +587,31 @@ def _lab_names(metadata: DocumentMetadata, content: str) -> set[str]:
     return {_lab_key(label) for label in labels} - _GENERIC_LAB_NAMES
 
 
-# A lab identity is its kind plus its base name.  Both sides are normalised the
-# same way, so "EDA", "EDA实验室", "EDA 实验室" and "EDA创新实验室" collapse onto
-# one identity while "图机器学习课题组" and "机器学习课题组" stay distinct.
-_LAB_KIND_SUFFIXES = (
-    ("创新实验室", "lab"), ("重点实验室", "lab"), ("联合实验室", "lab"),
-    ("实验室", "lab"), ("课题组", "group"), ("科研团队", "group"),
-    ("研究中心", "center"), ("研究所", "center"), ("研究院", "center"),
-)
-_LAB_KIND_QUALIFIERS = ("创新", "重点", "联合")
+# Only verified aliases collapse onto one identity.  Right now the acceptance
+# matrix freezes exactly one group: EDA / EDA 实验室 / EDA创新实验室.  All other
+# names compare literally, so "图机器学习课题组" and "机器学习课题组" stay apart
+# and no unverified lab or group is merged by a suffix rule.
+_LAB_ALIASES = {
+    "eda": "eda",
+    "eda实验室": "eda",
+    "eda创新实验室": "eda",
+}
 
 
-def _lab_identity(name: str) -> tuple[str, str]:
+def _lab_identity(name: str) -> str:
     key = _lab_key(name)
-    for suffix, kind in _LAB_KIND_SUFFIXES:
-        if key.endswith(suffix) and len(key) > len(suffix):
-            base = key[:-len(suffix)]
-            for qualifier in _LAB_KIND_QUALIFIERS:
-                if base.endswith(qualifier) and len(base) > len(qualifier):
-                    base = base[:-len(qualifier)]
-                    break
-            return kind, base
-    return "", key
+    return _LAB_ALIASES.get(key, key)
 
 
 def _matches_lab(subject: str, names: set[str]) -> bool:
-    """Match a lab by canonical identity, never by substring.
+    """Match a lab by verified identity, never by substring or suffix rules.
 
-    ``EDA``, ``EDA 实验室`` and ``EDA创新实验室`` are one identity in both
-    directions; a bare acronym keeps working against the suffixed forms because
-    it carries no kind.  Names that only share a prefix or suffix (for example
-    ``图机器学习课题组`` versus ``机器学习课题组``) do not match.
+    ``EDA``, ``EDA 实验室`` and ``EDA创新实验室`` map to one identity in both
+    directions (spacing and width are normalised by ``_lab_key``).  Any other
+    name must match literally: ``图机器学习课题组`` is not ``机器学习课题组``.
     """
-    kind, base = _lab_identity(subject)
-    if not base:
-        return False
-    for name in names:
-        other_kind, other_base = _lab_identity(name)
-        if other_base == base and (not kind or not other_kind or kind == other_kind):
-            return True
-    return False
+    identity = _lab_identity(subject)
+    return bool(identity) and any(_lab_identity(name) == identity for name in names)
 
 
 @dataclass(frozen=True)
