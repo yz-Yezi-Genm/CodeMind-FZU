@@ -23,7 +23,7 @@ from backend.contracts.models import (
 )
 from backend.retrieval.alpha_corpus import load_approved_alpha_retriever
 from backend.retrieval.local import LocalBM25Retriever
-from backend.services import alpha_business_rules
+from backend.services import agent_policy_context, alpha_business_rules
 from backend.services.agent_policy_context import PolicyScope
 from backend.services.agent_workflow import AgentWorkflow, create_alpha_workflow
 from backend.services.alpha_runtime import ConversationAgentService, InMemoryConversationStore
@@ -2529,6 +2529,73 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
                 self.assertEqual([item.excerpt for item in result.citations], [eda_excerpt])
                 self.assertNotIn(graph_excerpt, [item.excerpt for item in result.citations])
+
+    async def test_beta_s4_similar_lab_names_never_borrow_each_others_notice(self):
+        # "机器学习课题组" is a substring of "图机器学习课题组"; the shorter name
+        # must not pass the identity filter just because it is contained.
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "图机器学习课题组")
+        self.package.metadata.record_code = "SYNTH-GRAPH-ML-CURRENT"
+        self.package.metadata.title = "合成测试：2026年 图机器学习课题组报名通知"
+        self.package.metadata.source_url = "https://ccds.fzu.edu.cn/test/graph-ml.htm"
+        graph_excerpt = self.package.chunks[0].content
+        workflow = await self.workflow()
+        self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, "机器学习课题组")
+        self.package.metadata.record_code = "SYNTH-ML-CURRENT"
+        self.package.metadata.title = "合成测试：2026年 机器学习课题组报名通知"
+        self.package.metadata.source_url = "https://ccds.fzu.edu.cn/test/ml.htm"
+        self.package.chunks[0].content = (
+            "机器学习课题组现在还能报名吗？机器学习课题组还能报名，现在还能报名，"
+            "报名报名报名，招 8 人。截止日期为2026-12-01。"
+        )
+        ml_excerpt = self.package.chunks[0].content
+        await workflow.retriever.index_document(self.package)
+        # The shorter name ranks first, so a substring match would leak it in.
+        hits = await workflow.retriever.retrieve(RetrievalRequest(query="图机器学习课题组现在还能报名吗？"))
+        self.assertEqual(hits[0].source_url, self.package.metadata.source_url)
+        graph_result = await workflow.run(self.request("图机器学习课题组现在还能报名吗？"))
+        self.assertEqual((graph_result.status, graph_result.answer_mode), ("answered", "current_policy"))
+        self.assertEqual([item.excerpt for item in graph_result.citations], [graph_excerpt])
+        self.assertNotIn(ml_excerpt, [item.excerpt for item in graph_result.citations])
+        ml_result = await workflow.run(self.request("机器学习课题组现在还能报名吗？"))
+        self.assertEqual((ml_result.status, ml_result.answer_mode), ("answered", "current_policy"))
+        self.assertEqual([item.excerpt for item in ml_result.citations], [ml_excerpt])
+        self.assertNotIn(graph_excerpt, [item.excerpt for item in ml_result.citations])
+
+    def test_beta_s4_lab_alias_identity_is_symmetric(self):
+        def identity_matches(query_name, document_name):
+            return agent_policy_context._matches_lab(
+                agent_policy_context._lab_key(query_name),
+                {agent_policy_context._lab_key(document_name)},
+            )
+
+        # EDA, EDA 实验室 and EDA创新实验室 are one identity in both directions,
+        # including the glued and spaced spellings.
+        for query_name in ("EDA", "EDA 实验室", "EDA实验室", "EDA创新实验室"):
+            for document_name in ("EDA 实验室", "EDA实验室", "EDA创新实验室"):
+                with self.subTest(query=query_name, document=document_name):
+                    self.assertTrue(identity_matches(query_name, document_name))
+        # Prefix sharing does not make two labs the same.
+        for query_name, document_name in (("图机器学习课题组", "机器学习课题组"),
+                                          ("机器学习课题组", "图机器学习课题组"),
+                                          ("EDA 实验室", "EDA 数据实验室"),
+                                          ("EDA 实验室", "数据智能实验室")):
+            with self.subTest(query=query_name, document=document_name):
+                self.assertFalse(identity_matches(query_name, document_name))
+
+    async def test_beta_s4_alias_forms_answer_each_other(self):
+        # End-to-end: a question using a longer alias must pick the shorter form
+        # hosted in the library, and the reverse.
+        for query, document_name in (("EDA创新实验室现在能报名吗？", "EDA 实验室"),
+                                     ("EDA 实验室现在能报名吗？", "EDA创新实验室"),
+                                     ("EDA实验室现在能报名吗？", "EDA创新实验室")):
+            with self.subTest(query=query, document=document_name):
+                self.lab_recruitment_fixture(date(2026, 12, 1), TimelinessVerificationStatus.CURRENT, document_name)
+                self.package.metadata.record_code = f"SYNTH-EDA-{abs(hash(document_name)) % 1000}"
+                workflow = await self.workflow()
+                result = await workflow.run(self.request(query))
+                self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+                self.assertEqual([item.excerpt for item in result.citations],
+                                 [self.package.chunks[0].content])
 
     async def test_beta_s4_b10_recruitment_and_research_stay_in_their_own_category(self):
         self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED)

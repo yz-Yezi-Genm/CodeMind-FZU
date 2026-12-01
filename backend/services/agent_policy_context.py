@@ -220,6 +220,28 @@ def _named_labs(text: str) -> set[str]:
     return {_lab_key(match["name"]) for match in _LAB_SUBJECT.finditer(text)}
 
 
+# The subject regex can swallow a leading verb ("能进EDA实验室"), because the
+# lookbehind only guards the first character.  Peel those tokens off before the
+# name takes part in identity matching.
+_LAB_LEADING_TOKENS = tuple(sorted((
+    "请问", "老师好", "现在", "目前", "当前", "还", "仍", "再", "我", "想", "要",
+    "能", "可以", "可", "进", "进入", "加入", "报名", "申请",
+), key=len, reverse=True))
+
+
+def _strip_lab_prefix(name: str) -> str:
+    text = name.strip()
+    stripped = True
+    while stripped and text:
+        stripped = False
+        for token in _LAB_LEADING_TOKENS:
+            if text.startswith(token) and len(text) > len(token):
+                text = text[len(token):]
+                stripped = True
+                break
+    return text
+
+
 # A natural question can glue the verb straight to the name ("我能加入EDA实验室吗").
 # The lookbehind of _LAB_SUBJECT then blocks the match, so read the name that
 # follows the verb as well; otherwise a status/eligibility question would carry
@@ -228,7 +250,8 @@ _LAB_AFTER_ACTION = re.compile(rf"(?:进(?:入)?|加入|报名|申请)(?P<name>{
 
 
 def _question_lab_names(text: str) -> set[str]:
-    return _named_labs(text) | {_lab_key(match["name"]) for match in _LAB_AFTER_ACTION.finditer(text)}
+    return ({_lab_key(_strip_lab_prefix(match["name"])) for match in _LAB_SUBJECT.finditer(text)}
+            | {_lab_key(match["name"]) for match in _LAB_AFTER_ACTION.finditer(text)})
 
 
 def _slot_matches(text: str) -> dict[re.Pattern[str], list[re.Match[str]]]:
@@ -564,26 +587,45 @@ def _lab_names(metadata: DocumentMetadata, content: str) -> set[str]:
     return {_lab_key(label) for label in labels} - _GENERIC_LAB_NAMES
 
 
-def _matches_lab(subject: str, names: set[str]) -> bool:
-    """Match a lab name and its common short forms without expanding aliases silently.
+# A lab identity is its kind plus its base name.  Both sides are normalised the
+# same way, so "EDA", "EDA实验室", "EDA 实验室" and "EDA创新实验室" collapse onto
+# one identity while "图机器学习课题组" and "机器学习课题组" stay distinct.
+_LAB_KIND_SUFFIXES = (
+    ("创新实验室", "lab"), ("重点实验室", "lab"), ("联合实验室", "lab"),
+    ("实验室", "lab"), ("课题组", "group"), ("科研团队", "group"),
+    ("研究中心", "center"), ("研究所", "center"), ("研究院", "center"),
+)
+_LAB_KIND_QUALIFIERS = ("创新", "重点", "联合")
 
-    The business layer owns the alias table: a bare acronym such as ``EDA`` is
-    the same resource as ``EDA 实验室`` and ``EDA创新实验室``.  Do not let a
-    short name select an unrelated lab merely because it shares a prefix.
+
+def _lab_identity(name: str) -> tuple[str, str]:
+    key = _lab_key(name)
+    for suffix, kind in _LAB_KIND_SUFFIXES:
+        if key.endswith(suffix) and len(key) > len(suffix):
+            base = key[:-len(suffix)]
+            for qualifier in _LAB_KIND_QUALIFIERS:
+                if base.endswith(qualifier) and len(base) > len(qualifier):
+                    base = base[:-len(qualifier)]
+                    break
+            return kind, base
+    return "", key
+
+
+def _matches_lab(subject: str, names: set[str]) -> bool:
+    """Match a lab by canonical identity, never by substring.
+
+    ``EDA``, ``EDA 实验室`` and ``EDA创新实验室`` are one identity in both
+    directions; a bare acronym keeps working against the suffixed forms because
+    it carries no kind.  Names that only share a prefix or suffix (for example
+    ``图机器学习课题组`` versus ``机器学习课题组``) do not match.
     """
-    if subject in names:
-        return True
-    acronym = re.fullmatch(r"([a-z][a-z0-9_-]*)实验室", subject)
-    if acronym:
-        base = acronym[1]
-        if names & {base, f"{base}实验室", f"{base}创新实验室"}:
+    kind, base = _lab_identity(subject)
+    if not base:
+        return False
+    for name in names:
+        other_kind, other_base = _lab_identity(name)
+        if other_base == base and (not kind or not other_kind or kind == other_kind):
             return True
-    # A bare acronym is an explicit alias in the S4 acceptance matrix.  Only
-    # expand it with the two suffixes the matrix names, never by substring.
-    if re.fullmatch(r"[a-z][a-z0-9_-]*", subject) and names & {
-        f"{subject}实验室", f"{subject}创新实验室"
-    }:
-        return True
     return False
 
 
@@ -836,11 +878,7 @@ class PolicyScope:
                 if not _is_college_resource(metadata, _R3_CATEGORY):
                     return False
                 names = _lab_names(metadata, content)
-                key = _lab_key(question)
-                # The captured subject may swallow a leading verb ("能进EDA实验室"),
-                # so accept a plain containment hit on the document's own name.
-                return (any(_matches_lab(name, names) for name in labs)
-                        or any(name and name in key for name in names))
+                return any(_matches_lab(name, names) for name in labs)
         return True
 
     def closed_recruitment_period(self, metadata: DocumentMetadata, content: str) -> str | None:
