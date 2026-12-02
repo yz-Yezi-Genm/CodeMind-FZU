@@ -305,7 +305,6 @@ class A4BatchJudgmentTests(A4TestCase):
         for year in ("2025", "2026"):
             self.assertIn(year, result.answer)
 
-    @unittest.expectedFailure
     async def test_b5a1_punctuation_diff_still_merges(self):
         """B5-①(p)（v1.5 新口径）：同 record 多版本仅**标点**差异 → 归并。
 
@@ -322,7 +321,6 @@ class A4BatchJudgmentTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertIsNone(result.clarifying_question, msg="仅标点差异时不应追问批次")
 
-    @unittest.expectedFailure
     async def test_b5a2_typo_diff_still_merges(self):
         """B5-①(t)（v1.5 新口径）：同 record 多版本仅**错别字**差异 → 归并（同 D-A4-02）。"""
         p1 = roster("b5a2", ["EDA实验室"], year=2026, version="t1")
@@ -336,7 +334,6 @@ class A4BatchJudgmentTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertIsNone(result.clarifying_question, msg="仅错别字差异时不应追问批次")
 
-    @unittest.expectedFailure
     async def test_b5a3_layout_diff_still_merges(self):
         """B5-①(l)（v1.5 新口径）：同 record 多版本仅**排版**差异 → 归并（同 D-A4-02）。
 
@@ -604,7 +601,6 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertEqual(len(result.citations), 1, msg="同一实验室只应出一条名录记录")
 
-    @unittest.expectedFailure
     async def test_b19d_original_locator_diff_alone_is_not_a_conflict(self):
         """B19-④（v1.5 新增）：仅 `original_locator` 不同、业务事实一致 → 不构成冲突。
 
