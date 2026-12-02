@@ -2,7 +2,64 @@
   "packages": 2,
   "chunks": 48,
   "enabled_packages": 0,
-  "human_approved_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
   "raw_labs": 24,
   "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
   "index_checks": [

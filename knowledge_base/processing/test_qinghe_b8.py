@@ -1,4 +1,4 @@
-"""B8 true-source split, metadata/routing and unapproved evidence regression."""
+"""B8 source split, scoped signoff, email provenance and blocked evidence."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -28,7 +28,7 @@ class QingheB8Tests(unittest.TestCase):
     def test_two_packages_24_chunks_each_real_index_and_blocked_gates(self):
         result = b8.check()
         self.assertEqual((result["packages"], result["chunks"]), (2, 48))
-        self.assertEqual((result["enabled_packages"], result["human_approved_packages"]), (0, 0))
+        self.assertEqual((result["enabled_packages"], result["human_approved_packages"]), (0, 2))
         self.assertTrue(all(r["indexed_chunks"] == 24 and r["chunk_lookups_hidden"] == 24 for r in result["index_checks"]))
 
     def test_distinct_record_identities_exact_categories_and_only_s4(self):
@@ -39,7 +39,8 @@ class QingheB8Tests(unittest.TestCase):
             self.assertEqual(metadata["category_name"], b8.CATEGORIES[category])
             self.assertEqual(metadata["business_direction_codes"], ["COLLEGE_RESOURCES"])
             self.assertEqual(metadata["temporal_notes"]["beta_domains"], ["S4"])
-            self.assertFalse(metadata["temporal_notes"]["human_approved"])
+            self.assertIs(metadata["temporal_notes"]["human_approved"], True)
+            self.assertEqual(metadata["temporal_notes"]["scope_limitations"], b8.scoped_approval(category)["scope_limitations"])
         self.assertEqual(len(identities), 2)
 
     def test_r3_deadline_five_keys_and_r4_historical_intro_limits(self):
@@ -76,7 +77,7 @@ class QingheB8Tests(unittest.TestCase):
                 for cell in unit["cells"]:
                     if not cell["missing"]:
                         self.assertIn(cell["raw_value"], unit["content"], cell["cell"])
-                        for url in cell["hyperlinks"]:
+                        for url in cell.get("rendered_hyperlinks", cell["hyperlinks"]):
                             self.assertIn(url, unit["content"])
                 if category == "R3":
                     self.assertIn("10月31日前", unit["content"])
@@ -105,13 +106,67 @@ class QingheB8Tests(unittest.TestCase):
                 self.check_tamper(b8.OUTPUT / "qinghe-r3.json",
                     lambda data: data["metadata"].__setitem__(field, value), "differs from raw-derived")
 
-    def test_premature_human_approval_or_manifest_release_is_rejected(self):
-        for value in [True, 0, "false"]:
+    def test_approval_mismatch_or_manifest_release_is_rejected(self):
+        for value in [False, 1, "true"]:
             with self.subTest(value=value):
                 self.check_tamper(b8.OUTPUT / "qinghe-r3.json",
                     lambda data: data["metadata"]["temporal_notes"].__setitem__("human_approved", value), "must remain blocked")
         self.check_tamper(b8.OUTPUT / "manifest.json",
-            lambda data: data["packages"][0].__setitem__("human_approved", True), "manifest mismatch")
+            lambda data: data["packages"][0].__setitem__("human_approved", False), "manifest mismatch")
+
+    def test_only_four_reviewed_email_hrefs_are_normalized_with_raw_evidence(self):
+        audit = b8.read(b8.LINK_AUDIT)
+        self.assertEqual({r["cell"] for r in audit["repairs"]}, set(b8.EMAIL_REPAIRS))
+        self.assertEqual(len(audit["repairs"]), 4)
+        self.assertEqual(audit["counts"]["R4"]["repaired"], 0)
+        mapping = b8.read(b8.MAPPING)
+        for cell, email in b8.EMAIL_REPAIRS.items():
+            row = next(r for r in mapping if r["category"] == "R3" and any(f["cell"] == cell for f in r["fields"]))
+            field = next(f for f in row["fields"] if f["cell"] == cell)
+            self.assertEqual(field["raw_value"], email)
+            self.assertEqual(field["hyperlinks"], ["http://" + email])
+            self.assertEqual(field["rendered_hyperlinks"], ["mailto:" + email])
+            chunk = b8.read(b8.OUTPUT / "qinghe-r3.json")["chunks"][row["lab_no"]-1]
+            self.assertIn(f"[{email}](mailto:{email})", chunk["content"])
+            self.assertNotIn("http://" + email, chunk["content"])
+            self.assertEqual(field["link_repairs"][0]["original_locator"], "Sheet1!" + cell)
+
+    def test_other_links_and_r4_body_are_not_rewritten(self):
+        self.assertEqual(sha256(self.prepared["R4"]["text"].encode()).hexdigest(),
+                         "e7ec791d3b1696a8cd9048bef4e0f853506598d1dd93e2562b1342c6a8fb0a4b")
+        for category, data in self.prepared.items():
+            for unit in data["units"]:
+                for field in unit["cells"]:
+                    if field["cell"] not in b8.EMAIL_REPAIRS:
+                        self.assertNotIn("link_repairs", field)
+                        self.assertTrue(all(href in unit["content"] for href in field["hyperlinks"]))
+        # A normal HTTP homepage must not become HTTPS or mailto.
+        href = "http://adcfj.cn/sirc/door/team/TeacherList/Detail?personId=1273"
+        self.assertIn(href, self.prepared["R4"]["text"])
+        self.assertEqual(b8.repair_links("I20", "homepage", [href]), ([href], []))
+
+    def test_email_source_mismatch_and_fabricated_batch_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "email text differs"):
+            b8.repair_links("F11", "another@fzu.edu.cn", ["http://lzc@fzu.edu.cn"])
+        self.check_tamper(b8.OUTPUT / "qinghe-r3.json",
+            lambda data: data["metadata"]["temporal_notes"].__setitem__("资料批次", "第一批"), "differs from raw-derived")
+
+    def test_repair_provenance_or_scope_tampering_is_rejected(self):
+        self.check_tamper(b8.LINK_AUDIT,
+            lambda data: data["repairs"][0].__setitem__("original_href", "https://wrong.example"), "repair audit mismatch")
+        self.check_tamper(b8.OUTPUT / "qinghe-r4.json",
+            lambda data: data["metadata"]["temporal_notes"].__setitem__("scope_limitations", "current recruitment"), "differs from raw-derived")
+
+    def test_changed_signed_ledger_fails_before_any_build_write(self):
+        original = Path.read_text
+        def changed(path, *args, **kwargs):
+            text = original(path, *args, **kwargs)
+            return text.replace("四个错误href须在正式释放前技术修正", "取消限制") if path == b8.ROOT / b8.APPROVAL_LEDGER else text
+        before = {p: sha256(p.read_bytes()).hexdigest() for p in (b8.ROOT / b8.OUTPUT).rglob("*") if p.is_file()}
+        with patch.object(Path, "read_text", changed):
+            with self.assertRaisesRegex(ValueError, "approval ledger changed"):
+                b8.build()
+        self.assertEqual(before, {p: sha256(p.read_bytes()).hexdigest() for p in before})
 
     def test_row_mapping_or_dropped_lab_is_rejected(self):
         self.check_tamper(b8.MAPPING, lambda rows: rows[0].__setitem__("original_locator", "Sheet1!A4:I4"), "mapping mismatch")

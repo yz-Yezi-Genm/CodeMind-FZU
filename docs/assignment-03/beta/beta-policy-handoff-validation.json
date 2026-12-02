@@ -8,7 +8,7 @@
     "S4": 48
   },
   "enabled_packages": 0,
-  "human_approved_packages": 0,
+  "human_approved_packages": 9,
   "approved_packages": 0,
   "formal_hits": {
     "COMPETITION_RESEARCH": 0,
@@ -43,9 +43,9 @@
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
       "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
       "chunks": 224,
-      "timeliness": "uncertain",
+      "timeliness": "current",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 224
     },
@@ -55,9 +55,9 @@
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
       "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
       "chunks": 86,
-      "timeliness": "uncertain",
+      "timeliness": "current",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 86
     },
@@ -67,9 +67,9 @@
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
       "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
       "chunks": 59,
-      "timeliness": "uncertain",
+      "timeliness": "current",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 59
     },
@@ -79,9 +79,9 @@
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
       "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
       "chunks": 33,
-      "timeliness": "uncertain",
+      "timeliness": "expired",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 33
     },
@@ -93,7 +93,7 @@
       "chunks": 35,
       "timeliness": "expired",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 35
     },
@@ -105,7 +105,7 @@
       "chunks": 20,
       "timeliness": "expired",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 20
     },
@@ -117,7 +117,7 @@
       "chunks": 9,
       "timeliness": "expired",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 9
     },
@@ -129,7 +129,7 @@
       "chunks": 24,
       "timeliness": "expired",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 24
     },
@@ -141,7 +141,7 @@
       "chunks": 24,
       "timeliness": "historical",
       "retrieval_status": "blocked",
-      "human_approved": false,
+      "human_approved": true,
       "metadata_lookup": null,
       "hidden_chunk_lookups": 24
     }

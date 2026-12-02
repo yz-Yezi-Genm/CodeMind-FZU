@@ -87,6 +87,10 @@ class RawReextractionTests(unittest.TestCase):
             preview = Path("docs/assignment-02/database-design/knowledge-base/入库预览_44条.json")
             (root / preview).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(build.ROOT / preview, root / preview)
+            # main now validates the signed approval registry before sources.
+            # This temp build needs the real registry too; no gate is mocked.
+            (root / build.APPROVAL_REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(build.ROOT / build.APPROVAL_REGISTRY, root / build.APPROVAL_REGISTRY)
             sources = deepcopy(self.sources)
             sources["documents"]["qinghe"][11]["content"] += "\nFORGED EXTRA ADMISSION CONDITION"
             (root / build.REVIEW / "source-units.json").write_text(json.dumps(sources, ensure_ascii=False), encoding="utf-8")
@@ -126,12 +130,15 @@ class RawReextractionTests(unittest.TestCase):
                         self.assertEqual(snapshot(), before)
 
     def test_failed_preflight_does_not_create_output_directory(self):
+        registry = build.read(build.APPROVAL_REGISTRY)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(build.ROOT / build.REVIEW, root / build.REVIEW)
             sources = deepcopy(self.sources)
             sources["documents"]["qinghe"][0]["content"] += "FORGED SOURCE UNIT"
             def read_candidate(path):
+                if path == build.APPROVAL_REGISTRY:
+                    return deepcopy(registry)  # allowed initial approval preflight
                 if path == build.REVIEW / "source-units.json":
                     return deepcopy(sources)
                 raise AssertionError("Build read configuration after a failed source preflight")

@@ -1,4 +1,4 @@
-"""Build/check B8: two unapproved S4 packages, 24 original rows each.
+"""Build/check blocked B8 packages, mirroring existing scoped human signoff.
 
 python -m knowledge_base.processing.build_qinghe_b8 [--check]
 Uses existing contracts/parser; never writes approved/ or changes the 8-package
@@ -27,6 +27,51 @@ MAX_CHARS = 16384  # one lab per section; fail rather than silently split a row
 CATEGORIES = {"R3": "实验室与科研团队", "R4": "研究方向与公开介绍"}
 COLUMNS = {"R3": "ABDEFGH", "R4": "ABCI"}
 FIVE_KEYS = ("适用年级", "适用专业", "适用对象", "学院", "适用届别")
+APPROVAL_LEDGER = Path("docs/assignment-03/beta/beta-human-review-ledger.md")
+LINK_AUDIT = baseline.REVIEW / "qinghe-b8-link-repairs.json"
+EMAIL_REPAIRS = {"F11": "lzc@fzu.edu.cn", "F12": "rcheng@fzu.edu.cn",
+                 "F23": "qinqinzhou@fzu.edu.cn", "F26": "309568144@qq.com"}
+APPROVAL_SECTIONS = {
+    "R3": ("08", "5da08293c47754946943b0d09d1841dcf3e6d89837e5e73eb9a54f47f3f33147", "- 组长确认的签核范围："),
+    "R4": ("09", "d4abaf59d13fc569381792c7a90fef68ba8a47b5d649fab396205eb51eb969b7", "- 组长限定范围历史签核结论："),
+}
+
+
+def scoped_approval(category):
+    """Mirror the signed ledger snapshot; never infer a new approval."""
+    number, expected_sha, prefix = APPROVAL_SECTIONS[category]
+    ledger = (ROOT / APPROVAL_LEDGER).read_text(encoding="utf-8-sig")
+    marker = f"## {number} 青禾{category}："
+    if ledger.count(marker) != 1:
+        raise ValueError("Qinghe scoped approval section missing/ambiguous")
+    section = ledger.split(marker, 1)[1].split("\n## ", 1)[0].strip()
+    if sha256(section.encode()).hexdigest() != expected_sha:
+        raise ValueError("Qinghe scoped approval ledger changed; review before rebuilding")
+    scope = next(line[len(prefix):] for line in section.splitlines() if line.startswith(prefix))
+    caveats = [line[2:] for line in section.splitlines() if line.startswith((
+        "- 需特别保留的语义边界", "- 时效变化提示", "- 分类边界", "- 其他回答边界"))]
+    return {"human_approved": True, "reviewer": "组长", "reviewed_on": "2026-11-25",
+            "decision": "approved_scoped", "scope_limitations": scope, "scope_caveats": caveats,
+            "source_ledger": APPROVAL_LEDGER.as_posix(), "source_section": marker,
+            "source_section_sha256": expected_sha,
+            "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"}
+
+
+def repair_links(coordinate, value, links):
+    """Normalize only four reviewed email hrefs; preserve all other links."""
+    repairs, rendered = [], []
+    for href in links:
+        target = href
+        if coordinate in EMAIL_REPAIRS and href == "http://" + EMAIL_REPAIRS[coordinate]:
+            if value != EMAIL_REPAIRS[coordinate]:
+                raise ValueError("Qinghe email text differs from reviewed repair")
+            target = "mailto:" + value
+            repairs.append({"original_href": href, "corrected_href": target,
+                "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+                "original_file_key": (baseline.REVIEW / "qinghe-labs.xlsx").as_posix(),
+                "original_locator": "Sheet1!" + coordinate})
+        rendered.append(target)
+    return rendered, repairs
 
 
 def read(path):
@@ -52,6 +97,7 @@ def prepare():
     notice, _ = html_units(ROOT / baseline.REVIEW / "qinghe.html")
     cells = {c["cell"]: c for c in audit["cells"]}
     headers = {letter: cells[f"{letter}2"]["value"].replace("\n", " ") for letter in "ABCDEFGHI"}
+    approvals = {category: scoped_approval(category) for category in CATEGORIES}
     result = {}
     for category in CATEGORIES:
         meta = parent.metadata.model_dump(mode="json")
@@ -64,11 +110,11 @@ def prepare():
                     applicability_raw={"适用年级": "全体本科生；具体实验室另有接收条件",
                         "适用专业": None, "适用对象": "计算机与大数据学院（软件学院）本科生；具体实验室按原行条件",
                         "学院": "福州大学计算机与大数据学院（软件学院）", "适用届别": None},
-                    policy_status="2026—2027学年当期报名已截止；待人工审核" if category == "R3" else "2026-10发布的历史公开介绍；不证明当前方向或招募状态",
-                    verification_note="B8按原序号拆分；本包仅" + CATEGORIES[category] + "。原文‘无’按缺失处理；未提供专业/届别不推断。待组长最终人工核验。",
+                    policy_status="2026—2027学年报名已截止；限定历史范围签核已登记，技术修复待复核" if category == "R3" else "2026-10历史公开介绍；限定范围签核已登记，不证明当前方向或招募状态",
+                    verification_note="B8按原序号拆分；本包仅" + CATEGORIES[category] + "。原文‘无’按缺失处理；未提供专业/届别不推断。仅镜像2026-11-25组长限定范围签核，修复后待复核；保持blocked。",
                     retrieval_status="blocked")
         meta["temporal_notes"] = {
-            "human_approved": False, "checked_on": "2026-11-23", "beta_domains": ["S4"],
+            "checked_on": "2026-12-02", "beta_domains": ["S4"], **approvals[category],
             "resource_category": category, "source_academic_year": "2026—2027学年",
             "source_record_code": parent.metadata.record_code, "source_version_no": parent.metadata.version_no,
             "source_package": (baseline.OUTPUT / "qinghe.json").as_posix(),
@@ -96,10 +142,15 @@ def prepare():
                 if absent:
                     missing.append(coordinate)
                 links = list(dict.fromkeys(([cell["hyperlink"]] if cell and cell["hyperlink"] else []) + audit["wps_rich_text_links"].get(coordinate, [])))
+                rendered, repairs = repair_links(coordinate, value, links)
                 if not absent:
-                    fields.extend(f"原单元格链接（{coordinate}；未访问或验证）：{url}" for url in links)
+                    for original, url in zip(links, rendered):
+                        fields.append(f"邮箱超链接（{coordinate}；mailto修复，未验证可达）：[{value}]({url})"
+                                      if original != url else f"原单元格链接（{coordinate}；未访问或验证）：{url}")
                 references.append({"cell": coordinate, "raw_value": value, "missing": absent,
                                    "hyperlinks": links, "raw_value_sha256": sha256((value or "").encode()).hexdigest()})
+                if repairs:
+                    references[-1].update(rendered_hyperlinks=rendered, link_repairs=repairs)
             if category == "R3":
                 # Keep the verified notice verbatim, including the deadline and
                 # initial screening/interview steps; the row never invents them.
@@ -116,6 +167,22 @@ def prepare():
         result[category] = {"metadata": metadata, "units": units, "text": text, "intervals": intervals,
                             "originals": [f.model_copy(deep=True) for f in parent.files if f.storage_key != parent.chunks[0].source_file_key]}
     return result
+
+
+def link_audit_for(prepared):
+    repairs, counts = [], {}
+    for category, data in prepared.items():
+        fields = [field for unit in data["units"] for field in unit["cells"]]
+        links = [(field, link) for field in fields for link in field["hyperlinks"]]
+        changes = [dict(category=category, cell=field["cell"], **repair)
+                   for field in fields for repair in field.get("link_repairs", [])]
+        repairs.extend(changes)
+        counts[category] = {"original_link_occurrences": len(links), "repaired": len(changes),
+                            "unchanged": len(links) - len(changes)}
+    if {row["cell"] for row in repairs} != set(EMAIL_REPAIRS) or len(repairs) != 4:
+        raise ValueError("Qinghe repair inventory must match the four reviewed cells")
+    return {"checked_on": "2026-12-02", "original_sha256": file_digest(baseline.REVIEW / "qinghe-labs.xlsx"),
+            "original_modified": False, "links_visited": False, "counts": counts, "repairs": repairs}
 
 
 def package_for(category, data):
@@ -144,18 +211,19 @@ def package_for(category, data):
 
 
 def manifest_for(packages):
-    return {"stage": "pending-review", "package_format": "backend.contracts.DocumentPackage", "checked_on": "2026-11-23",
-        "human_approved_packages": 0, "enabled_packages": 0, "total_chunks": 48,
+    return {"stage": "pending-review", "package_format": "backend.contracts.DocumentPackage", "checked_on": "2026-12-02",
+        "human_approved_packages": 2, "enabled_packages": 0, "total_chunks": 48,
         "supersedes_for_s4": (baseline.OUTPUT / "qinghe.json").as_posix(),
-        "notice": "旧35片段混合包仅核验基线；A4交接使用本R3/R4两包。未获人工签核，不得进入approved。",
+        "notice": "旧35片段混合包仅核验基线；R3/R4镜像限定范围签核，技术修复待复核，仍blocked，不进入approved。",
         "packages": [{"package": (OUTPUT / f"qinghe-{c.lower()}.json").as_posix(),
             "record_code": p.metadata.record_code, "category_name": p.metadata.category_name,
             "business_direction_codes": ["COLLEGE_RESOURCES"], "chunk_count": 24,
-            "retrieval_status": "blocked", "human_approved": False} for c, p in packages.items()]}
+            "retrieval_status": "blocked", "human_approved": p.metadata.temporal_notes["human_approved"]} for c, p in packages.items()]}
 
 
 def build():
     prepared = prepare()  # all raw/metadata/source preflight happens before writes
+    audit = link_audit_for(prepared)
     packages, mapping = {}, []
     for category, data in prepared.items():
         path = ROOT / OUTPUT / "texts" / f"qinghe-{category.lower()}.md"
@@ -166,6 +234,7 @@ def build():
         mapping.extend(rows)
         dump(OUTPUT / f"qinghe-{category.lower()}.json", package.model_dump(mode="json"))
     dump(MAPPING, mapping)
+    dump(LINK_AUDIT, audit)
     dump(OUTPUT / "manifest.json", manifest_for(packages))
 
 
@@ -176,8 +245,8 @@ def check():
         expected, rows = package_for(category, data)
         path = OUTPUT / f"qinghe-{category.lower()}.json"
         actual = DocumentPackage.model_validate(read(path))
-        if actual.metadata.retrieval_status.value != "blocked" or (actual.metadata.temporal_notes or {}).get("human_approved") is not False:
-            raise ValueError("B8 candidates must remain blocked with human_approved=false")
+        if actual.metadata.retrieval_status.value != "blocked" or (actual.metadata.temporal_notes or {}).get("human_approved") is not True:
+            raise ValueError("B8 must remain blocked and mirror scoped approval with strict boolean true")
         if actual.model_dump(mode="json") != expected.model_dump(mode="json"):
             raise ValueError(f"B8 {category} package differs from raw-derived candidate")
         for file in actual.files:
@@ -187,6 +256,9 @@ def check():
         mapping.extend(rows)
     if read(MAPPING) != mapping:
         raise ValueError("B8 raw row/cell mapping mismatch")
+    audit = link_audit_for(prepared)
+    if read(LINK_AUDIT) != audit:
+        raise ValueError("B8 email repair audit mismatch")
     manifest = read(OUTPUT / "manifest.json")
     if (json.dumps(manifest, sort_keys=True) != json.dumps(manifest_for(packages), sort_keys=True)):
         raise ValueError("B8 pending-review manifest mismatch")
@@ -205,7 +277,8 @@ def check():
             raise ValueError("B8 candidates leaked into formal retrieval")
         return counts
     counts = asyncio.run(isolation())
-    return {"packages": 2, "chunks": 48, "enabled_packages": 0, "human_approved_packages": 0,
+    return {"packages": 2, "chunks": 48, "enabled_packages": 0, "human_approved_packages": 2,
+            "approval_basis": APPROVAL_LEDGER.as_posix(), "email_link_audit": audit,
             "raw_labs": 24, "original_sha256": file_digest(baseline.REVIEW / "qinghe-labs.xlsx"), "index_checks": counts}
 
 
