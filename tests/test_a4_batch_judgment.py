@@ -1,10 +1,15 @@
-"""A4 学院资源导航 · 批次判断专项验收测试（B1—B17）与 S4 场景回归。
+"""A4 学院资源导航 · 批次判断专项验收测试（B1—B25）与 S4 场景回归。
 
-本文件是 **A4 独立黑盒验收**，与 #59 同 PR 的集成测试
+本文件是 **A4 独立验收**，与实现同 PR 的集成测试
 （`tests/test_agent_workflow_qwen.py`）相互独立：
 
 - 自建合成 fixture（不入库、不写 `approved/`），显式加载；
-- 只通过公开接口 `AgentWorkflow.run()` 断言 status / answer_mode / citations；
+- **主体为黑盒**：经 `AgentWorkflow.run()` 断言公开响应字段
+  （`status` / `answer_mode` / `citations` / `answer` / `clarifying_question` / `warnings`）；
+- **另含两处函数级 / 调用级只读检查**（不改变业务行为，不与主体混算）：
+  - **B5②** 直接调用 `public_lab_batch()` 比较 `PublicLabBatch`，验证 R3/R4 批次身份归一化；
+  - **B23** 用 `unittest.mock.patch` 包裹 `list_document_metadata`，校验 `category_name`
+    实参范围（问名录只传 R4、问联系人只传 R3），验证实际问句的类别隔离；
 - 不复制 #59 的 fixture 构造器与断言，用于在实现侧回归时提供第二证据。
 
 数据来源：`docs/assignment-03/beta/a4-test-fixtures.md`。
