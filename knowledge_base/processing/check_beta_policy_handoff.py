@@ -1,4 +1,4 @@
-"""Read-only check of the nine-package technical handoff (not approval).
+"""Read-only check of the nine-package blocked handoff, not retrieval release.
 
 python -m knowledge_base.processing.check_beta_policy_handoff
 The legacy Qinghe mixed package remains a source baseline, not a handoff item.
@@ -30,9 +30,11 @@ def selected_packages():
         package = DocumentPackage.model_validate_json((baseline.ROOT / path).read_bytes())
         if len(package.chunks) != count:
             raise ValueError(f"Unexpected handoff chunk count: {key}")
+        expected = (b8.scoped_approval("R3" if key == "qinghe-r3" else "R4")["human_approved"]
+                    if domain == "S4" else baseline.load_human_approval_registry()["packages"][key]["decision"] == "approved_scoped")
         if (package.metadata.retrieval_status.value != "blocked"
-            or (package.metadata.temporal_notes or {}).get("human_approved") is not False):
-            raise ValueError(f"Handoff must remain unapproved and blocked: {key}")
+            or (package.metadata.temporal_notes or {}).get("human_approved") is not expected):
+            raise ValueError(f"Handoff must stay blocked and match recorded scoped signoff: {key}")
         yield domain, key, path, package
 
 
@@ -61,7 +63,7 @@ async def check():
         rows.append({"key": key, "domain": domain, "package": path.as_posix(),
                      "version_id": str(result.version_id), "chunks": len(ids),
                      "timeliness": package.metadata.timeliness_verification_status.value,
-                     "retrieval_status": "blocked", "human_approved": False,
+                     "retrieval_status": "blocked", "human_approved": package.metadata.temporal_notes["human_approved"],
                      "metadata_lookup": None, "hidden_chunk_lookups": len(ids)})
     if totals != {"S1": 310, "S2": 127, "S3": 29, "S4": 48} or len(rows) != 9:
         raise ValueError("Handoff must be 9 packages / 514 chunks, excluding old Qinghe")
@@ -82,7 +84,7 @@ async def check():
     if [p for p in approved.rglob("*.json") if p.name not in {"manifest.json", "summary.json"}]:
         raise ValueError("Expected zero formal approved package files")
     return {"packages": 9, "chunks": 514, "domain_chunks": totals, "enabled_packages": 0,
-            "human_approved_packages": 0, "approved_packages": 0,
+            "human_approved_packages": sum(row["human_approved"] is True for row in rows), "approved_packages": 0,
             "formal_hits": hits, "loader_checks": loader_checks, "index_results": rows,
             "compatibility": {"pr45_category_map": "matched", "pr51_lookup_signatures": "matched"}}
 

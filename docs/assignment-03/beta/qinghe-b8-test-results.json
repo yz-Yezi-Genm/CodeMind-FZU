@@ -1,33 +1,65 @@
 {
   "python": "3.10.11",
-  "main_baseline": "a3ffdd046c10fb7af647651c8358eee8d8dde948",
+  "main_baseline": "fd7abc2b8540cd78a61582ed1f02ebaf24d7a787",
+  "packages": {
+    "pydantic": "2.14.4",
+    "openpyxl": "3.1.5",
+    "lxml": "6.1.1",
+    "pypdf": "6.21.4",
+    "pdfplumber": "0.11.9"
+  },
   "runs": [
-    {
-      "command": "python -m knowledge_base.processing.build_qinghe_b8",
-      "exit_code": 0,
-      "tested_at_utc": "2026-11-24T03:26:45.352312+00:00"
-    },
     {
       "command": "python -m knowledge_base.processing.build_qinghe_b8 --check",
       "exit_code": 0,
-      "tested_at_utc": "2026-11-24T03:26:48.390859+00:00"
+      "tested_at_utc": "2026-12-02T14:52:49.746184+00:00"
     },
     {
       "command": "python -m unittest knowledge_base.processing.test_qinghe_b8 -v",
       "exit_code": 0,
-      "tested_at_utc": "2026-11-24T03:26:59.471804+00:00",
-      "tests_run": 12,
-      "passed": 12
+      "tested_at_utc": "2026-12-02T14:53:01.373303+00:00",
+      "tests_run": 17,
+      "passed": 17
+    },
+    {
+      "command": "python -m knowledge_base.processing.check_beta_policy_handoff",
+      "exit_code": 0,
+      "tested_at_utc": "2026-12-02T14:53:05.857028+00:00"
+    },
+    {
+      "command": "python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v",
+      "exit_code": 0,
+      "tested_at_utc": "2026-12-02T14:59:36.917800+00:00",
+      "tests_run": 67,
+      "passed": 67
     }
   ],
-  "summary": {
-    "passed": 12,
-    "failed": 0,
-    "skipped": 0,
-    "packages": 2,
-    "chunks": 48,
-    "enabled_packages": 0,
-    "human_approved_packages": 0
+  "initial_regression": {
+    "results": [
+      {
+        "command": "python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v",
+        "exit_code": 1,
+        "tested_at_utc": "2026-12-02T14:54:01.450703+00:00",
+        "tests_run": 67,
+        "passed": null
+      }
+    ],
+    "errors": 1,
+    "failures": 1,
+    "reason": "Two existing temporary-root tests did not copy/read the approval registry newly required on main; fixed fixtures only, no production gate relaxation.",
+    "log": "qinghe-final-regression-before-fixture-fix.txt"
   },
-  "scope": "B8 source-derived packages only; broader regression recorded in beta-policy-review-test-results.json; no formal A4 acceptance."
+  "summary": {
+    "b8_passed": 17,
+    "policy_regression_passed": 67,
+    "final_failed": 0,
+    "final_skipped": 0,
+    "r3_chunks": 24,
+    "r4_chunks": 24,
+    "scoped_human_approved_packages": 2,
+    "enabled_packages": 0,
+    "approved_packages": 0,
+    "formal_hits": 0
+  },
+  "scope": "Only specified checks and upstream policy regression; no backend full pytest, live Qwen, final human technical recheck or formal A4 acceptance."
 }

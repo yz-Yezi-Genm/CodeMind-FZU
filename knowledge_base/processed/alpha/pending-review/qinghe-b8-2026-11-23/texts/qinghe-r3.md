@@ -307,7 +307,7 @@ wzh@fzu.edu.cn
 联系电话或邮箱（F11）：
 lzc@fzu.edu.cn
 
-原单元格链接（F11；未访问或验证）：http://lzc@fzu.edu.cn
+邮箱超链接（F11；mailto修复，未验证可达）：[lzc@fzu.edu.cn](mailto:lzc@fzu.edu.cn)
 
 计划接收人数 接收条件（G11）：
 2-5人，绩点排名前30% 或 具有突出竞赛成果，有保研或留学意向优先。
@@ -343,7 +343,7 @@ lzc@fzu.edu.cn
 联系电话或邮箱（F12）：
 rcheng@fzu.edu.cn
 
-原单元格链接（F12；未访问或验证）：http://rcheng@fzu.edu.cn
+邮箱超链接（F12；mailto修复，未验证可达）：[rcheng@fzu.edu.cn](mailto:rcheng@fzu.edu.cn)
 
 计划接收人数 接收条件（G12）：
 3人，可稳定投入科研时间，能够定期参加组会。
@@ -748,7 +748,7 @@ jlyin@fzu.edu.cn
 联系电话或邮箱（F23）：
 qinqinzhou@fzu.edu.cn
 
-原单元格链接（F23；未访问或验证）：http://qinqinzhou@fzu.edu.cn
+邮箱超链接（F23；mailto修复，未验证可达）：[qinqinzhou@fzu.edu.cn](mailto:qinqinzhou@fzu.edu.cn)
 
 计划接收人数 接收条件（G23）：
 3-5人左右，可提供工位，要求：有一定的目标，有稳定的时间能投入到科研中，具备良好的沟通表达能力以及编程和英语读写能力。
@@ -854,7 +854,7 @@ EDA
 联系电话或邮箱（F26）：
 309568144@qq.com
 
-原单元格链接（F26；未访问或验证）：http://309568144@qq.com
+邮箱超链接（F26；mailto修复，未验证可达）：[309568144@qq.com](mailto:309568144@qq.com)
 
 计划接收人数 接收条件（G26）：
 2
