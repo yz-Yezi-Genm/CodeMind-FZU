@@ -1,0 +1,12 @@
+Re-optimizing dependencies because vite config has changed
+INFO:     Started server process [31812]
+INFO:     Waiting for application startup.
+Approved corpus rejected loaded=0 skipped=0 detail=
+Alpha runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILABLE
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8018 (Press CTRL+C to quit)
+INFO:     127.0.0.1:4789 - "GET /api/v1/health HTTP/1.1" 200 OK
+Edge: 158.0.4370.45 viewport 1280x720 mode: formal
+INFO:     127.0.0.1:51188 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51202 - "POST /api/v1/ask HTTP/1.1" 503 Service Unavailable
+Formal approved directory: HTTP 503 KNOWLEDGE_BASE_UNAVAILABLE, UI retained draft.

@@ -1,0 +1,18 @@
+INFO:     Started server process [10124]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8017 (Press CTRL+C to quit)
+INFO:     127.0.0.1:14560 - "GET /api/v1/health HTTP/1.1" 200 OK
+Edge: 158.0.4370.45 viewport 1280x720 mode: live
+INFO:     127.0.0.1:7327 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:7328 - "POST /api/v1/ask HTTP/1.1" 200 OK
+needs_clarification e47b869b-855b-4da0-9d35-e328e600dce5 citations: 0
+INFO:     127.0.0.1:7329 - "POST /api/v1/ask HTTP/1.1" 200 OK
+answered 6caf4da2-c536-405b-8a47-316eacc79372 citations: 1
+INFO:     127.0.0.1:7360 - "POST /api/v1/ask HTTP/1.1" 200 OK
+answered 8a01b687-7dc8-4b7e-a560-52e69486da27 citations: 1
+INFO:     127.0.0.1:7364 - "POST /api/v1/ask HTTP/1.1" 200 OK
+insufficient_evidence f29bff65-012b-4764-87ea-7ef55ee711fd citations: 0
+INFO:     127.0.0.1:7368 - "POST /api/v1/ask HTTP/1.1" 200 OK
+needs_clarification a9990c41-e65c-49e5-be9e-fd49e88984a6 citations: 0
+Browser flow passed: live
