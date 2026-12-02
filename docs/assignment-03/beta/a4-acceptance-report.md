@@ -245,7 +245,9 @@ A4 仍**不能宣布通过**，需实现侧修复 D-A4-02/05/06/13 等 P1 缺陷
 
 ## 7. 与 #59 同 PR 测试的关系
 
-本报告全部结论来自 `tests/test_a4_batch_judgment.py`（独立文件、自建 fixture、只断言公开接口），
+本报告全部结论来自 `tests/test_a4_batch_judgment.py`
+（独立文件、自建 fixture；以 `AgentWorkflow.run()` 公开响应断言为主体，
+另含 B5② 函数级与 B23 调用级只读检查），
 **不计入** #59 的 `test_agent_workflow_qwen.py` 结果。旧口径测试（含 `439 passed`）
 不构成本次 A4 通过依据。
 
