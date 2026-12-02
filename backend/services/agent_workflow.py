@@ -75,6 +75,15 @@ def default_clarification_rule(request: AgentRequest) -> str | None:
     return None
 
 
+
+_STRUCTURED_NOTICE_FIELDS = ("实验室名称", "联系人", "计划接收人数")
+
+
+def _structured_recruitment_notice(content: str) -> bool:
+    """A structured R3 notice excerpt, not an arbitrary prose snippet."""
+    return sum(field in content for field in _STRUCTURED_NOTICE_FIELDS) >= 2
+
+
 def _insufficient(code: str, message: str) -> AgentResult:
     return AgentResult(
         status=AnswerStatus.INSUFFICIENT_EVIDENCE,
@@ -667,6 +676,11 @@ class AgentWorkflow:
                 dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
                 if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
                     raise ValueError("Recruitment deadline disagrees with the indexed source")
+                if not dates and recorded is not None and _structured_recruitment_notice(item.chunk.content):
+                    # The excerpt is the signed structured R3 notice but carries no
+                    # literal date; its reviewed deadline_on is the recorded fact.
+                    # Prose excerpts still require the date in the cited text.
+                    dates = {recorded}
                 if dates:
                     source_notices.append((item, next(iter(dates))))
         except ValueError:

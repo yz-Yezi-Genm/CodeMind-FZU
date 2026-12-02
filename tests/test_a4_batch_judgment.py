@@ -1042,7 +1042,6 @@ class A4S4RegressionTests(A4TestCase):
         self.assertEqual(result.citations, [], msg="不得引用已截止的历史通知")
         self.assertNotIn("8人", result.answer or "", msg="不得把历史名额当作当前招募")
 
-    @unittest.expectedFailure
     async def test_s4_08_past_closure_answers_its_own_year(self):
         """S4-08：明确问「2026 年青禾计划报名截止了吗」→ answered/historical。
 
