@@ -1,10 +1,10 @@
-<mxfile host="app.diagrams.net" modified="2026-11-29T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-02T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
   <diagram name="Agent问答流程图" id="beta-flow-ask">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="940" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="1" />
-        <mxCell id="title" value="CodeMind-FZU AgentWorkflow 处理流程图（main 965dd85 实读）" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="title" value="CodeMind-FZU AgentWorkflow 处理流程图（main fd7abc2 实读）" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="10" width="1000" height="30" as="geometry" />
         </mxCell>
         <mxCell id="n0" value="学生提交问题（浏览器）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=13;fontStyle=1;arcSize=10;" vertex="1" parent="1">
@@ -16,7 +16,7 @@
         <mxCell id="n2" value="会话存储按 conversation_id 读取历史&#10;后端构造 AgentRequest（含 history）交给 AgentWorkflow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="188" width="480" height="52" as="geometry" />
         </mxCell>
-        <mxCell id="n3" value="政策上下文解析：场景 · 周期 · 历史/现行意图 · 槽位" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=12;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n3" value="政策上下文解析：场景 · 周期 · 历史意图 · 年度/批次/实验室独立继承" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=12;fontStyle=1;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="260" width="480" height="46" as="geometry" />
         </mxCell>
         <mxCell id="n4" value="必要信息是否充分？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontSize=12;" vertex="1" parent="1">
@@ -25,7 +25,7 @@
         <mxCell id="n5" value="Retriever：加权 BM25 片段检索 + 批次/名录枚举&#10;方向不确定时不传 business_direction_code，全库检索" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="426" width="480" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="n6" value="证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离&#10;适用性回调核验；证据预算 24000 字符 / top_k 5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n6" value="证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离&#10;具名实验室证据过滤；批次元数据双签核 fail-closed；预算 24000 / top_k 5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="494" width="480" height="62" as="geometry" />
         </mxCell>
         <mxCell id="n7" value="受约束生成：分配 namespace 内 evidence_id 并映射真实片段&#10;组装模型请求交 Qwen；未过门禁资料不进入模型上下文" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
@@ -133,7 +133,7 @@
             <mxPoint x="1040" y="873" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note" value="编制：林世颖 | 日期：2026-11-29 | 检索/枚举/模型生成/证据裁决为独立步骤；追问阶段不调用检索与模型" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-02 | 检索/枚举/模型生成/证据裁决为独立步骤；追问阶段不调用检索与模型" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="910" width="1000" height="25" as="geometry" />
         </mxCell>
       </root>

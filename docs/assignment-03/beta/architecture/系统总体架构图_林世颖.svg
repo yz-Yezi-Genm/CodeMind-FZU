@@ -50,11 +50,11 @@
 <rect x="120" y="468" width="430" height="84" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
 <text x="335.0" y="496.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentWorkflow（已实现）</text>
 <text x="335.0" y="514.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">场景识别 · 追问 · 检索编排 · 证据门禁 · 生成后复核 · Agent 构造 Citation</text>
-<text x="335.0" y="532.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">历史政策放行 · evidence_id 受约束生成与校验已落地 main</text>
+<text x="335.0" y="532.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">历史政策放行 · evidence_id 受约束生成与校验 · 证据引用加固（#64）</text>
 <rect x="585" y="468" width="430" height="84" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
 <text x="800.0" y="496.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">政策上下文 + 业务规则（已实现）</text>
-<text x="800.0" y="514.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">槽位/周期/历史意图解析 · S1—S4 追问与适用性 · R1—R6 类别与官方来源核验</text>
-<text x="800.0" y="532.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">历史资料按年度与时间意图进入判断；规则缺失按配置错误处理</text>
+<text x="800.0" y="514.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">年度/批次/实验室独立继承 · 状态/流程问句区分 · S1—S4 追问与适用性</text>
+<text x="800.0" y="532.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">R1—R6 类别与官方来源核验；批次元数据双签核追溯（#68）；规则缺失按配置错误</text>
 <rect x="1050" y="468" width="430" height="84" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
 <text x="1265.0" y="496.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">Retriever / LocalBM25Retriever（已实现）</text>
 <text x="1265.0" y="514.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">中文二元分词 BM25 · title+content 加权 · 内存索引</text>
@@ -70,7 +70,7 @@
 <rect x="1050" y="572" width="430" height="76" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
 <text x="1265.0" y="596.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">公开实验室枚举（已实现）</text>
 <text x="1265.0" y="614.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">批次归并 · 名录归并 · 联系人提取与冲突校验 · R3/R4 类别隔离</text>
-<text x="1265.0" y="632.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">服务 AgentWorkflow 的 S4 资源导航分支</text>
+<text x="1265.0" y="632.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">B23 实测：问名录只枚举 R4、问联系人只枚举 R3</text>
 <rect x="100" y="668" width="1400" height="96" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
 <text x="800.0" y="690" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="bold" fill="#0d47a1">知识库资料阶段门禁</text>
 <rect x="130" y="708" width="430" height="44" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
@@ -103,6 +103,6 @@
 <text x="1255.0" y="912.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">个人成长档案与长期规划 · ESP32 终端</text>
 <text x="1255.0" y="930.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">后续迭代与可选拓展，不纳入 Beta</text>
 <rect x="100" y="1024" width="1400" height="30" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
-<text x="800.0" y="1043.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">tests/ 覆盖运行时、契约、Agent 工作流、业务规则、本地检索、已审核资料加载、Qwen 适配、文档解析、响应形状校验、verify_answer 黑盒与 E2E</text>
-<text x="800.0" y="1066" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-11-29 | 基线：main 965dd85；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求</text>
+<text x="800.0" y="1043.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">tests/ 覆盖运行时·契约·工作流·规则·检索·Qwen·解析·响应校验与 E2E；A4 42 passed / 11 xfail 未全部通过；#72 为合成资料真实 Qwen 联调</text>
+<text x="800.0" y="1066" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-02 | 基线：main fd7abc2；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求</text>
 </svg>

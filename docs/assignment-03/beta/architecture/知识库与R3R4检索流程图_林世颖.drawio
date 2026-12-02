@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" modified="2026-11-29T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-02T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
   <diagram name="知识库与R3R4检索流程图" id="beta-kb-r3r4">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
       <root>
@@ -34,10 +34,10 @@
         <mxCell id="n8" value="路径 B：批次/名录枚举（实现类扩展）&#10;list_document_metadata 版本元数据；list_parsed_chunks 片段；按 published_on 降序" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="900" y="476" width="520" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="n9" value="R3 实验室与科研团队（resource_lab）&#10;招募通知 · 团队联系人 · 名额问题&#10;只使用 R3 证据；名录名单不得当作招新通知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n9" value="R3 实验室与科研团队（resource_lab）&#10;招募通知 · 团队联系人 · 名额问题&#10;只使用 R3 证据；B23 实测问联系人只枚举 R3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="120" y="580" width="640" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="n10" value="R4 研究方向与公开介绍（resource_intro）&#10;研究方向 · 实验室名录 · 公开介绍&#10;只使用 R4 证据；与 R3 严格隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n10" value="R4 研究方向与公开介绍（resource_intro）&#10;研究方向 · 实验室名录 · 公开介绍&#10;只使用 R4 证据；B23 实测问名录只枚举 R4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="840" y="580" width="640" height="86" as="geometry" />
         </mxCell>
         <mxCell id="n11" value="证据门禁 _eligible：ENABLED · VERIFIED · 日期不晚于当天 · human_approved · 身份版本一致 · 业务适用性回调通过" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
@@ -139,7 +139,7 @@
             <mxPoint x="800" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note" value="编制：林世颖 | 日期：2026-11-29 | 检索命中不等于资料可用；BM25 结果仍须经过证据门禁与业务规则核验" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-02 | 检索命中不等于资料可用；BM25 结果仍须经过证据门禁与业务规则核验" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="970" width="1000" height="25" as="geometry" />
         </mxCell>
       </root>

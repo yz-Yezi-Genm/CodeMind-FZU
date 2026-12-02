@@ -54,5 +54,5 @@
 <text x="1040.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">AgentWorkflow</text>
 <rect x="1200" y="60" width="260" height="44" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
 <text x="1330.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">Retriever / 枚举 / Qwen</text>
-<text x="800.0" y="902" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-11-29 | 前端只传 query 与会话标识；历史由后端注入；证据不足走 HTTP 200 insufficient_evidence</text>
+<text x="800.0" y="902" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-02 | 前端只传 query 与会话标识；历史由后端注入；证据不足走 HTTP 200 insufficient_evidence</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940">
 <rect width="1600" height="940" fill="#ffffff"/>
-<text x="800.0" y="35" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" font-weight="bold" fill="#333333">CodeMind-FZU AgentWorkflow 处理流程图（main 965dd85 实读）</text>
+<text x="800.0" y="35" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" font-weight="bold" fill="#333333">CodeMind-FZU AgentWorkflow 处理流程图（main fd7abc2 实读）</text>
 <line x1="800" y1="102" x2="800" y2="122" stroke="#34a853" stroke-width="2"/>
 <line x1="800" y1="168" x2="800" y2="188" stroke="#34a853" stroke-width="2"/>
 <line x1="800" y1="240" x2="800" y2="260" stroke="#9c27b0" stroke-width="2"/>
@@ -28,7 +28,7 @@
 <text x="800.0" y="209.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">会话存储按 conversation_id 读取历史</text>
 <text x="800.0" y="227.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">后端构造 AgentRequest（含 history）交给 AgentWorkflow</text>
 <rect x="560" y="260" width="480" height="46" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
-<text x="800.0" y="287.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="12" font-weight="bold" fill="#333333">政策上下文解析：场景 · 周期 · 历史/现行意图 · 槽位</text>
+<text x="800.0" y="287.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="12" font-weight="bold" fill="#333333">政策上下文解析：场景 · 周期 · 历史意图 · 年度/批次/实验室独立继承</text>
 <polygon points="800.0,326 980,358.0 800.0,390 620,358.0" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
 <text x="800.0" y="362.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#333333">必要信息是否充分？</text>
 <rect x="560" y="426" width="480" height="50" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
@@ -36,7 +36,7 @@
 <text x="800.0" y="464.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">方向不确定时不传 business_direction_code，全库检索</text>
 <rect x="560" y="494" width="480" height="62" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
 <text x="800.0" y="520.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离</text>
-<text x="800.0" y="538.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">适用性回调核验；证据预算 24000 字符 / top_k 5</text>
+<text x="800.0" y="538.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">具名实验室证据过滤；批次元数据双签核 fail-closed；预算 24000 / top_k 5</text>
 <rect x="560" y="574" width="480" height="50" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
 <text x="800.0" y="594.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">受约束生成：分配 namespace 内 evidence_id 并映射真实片段</text>
 <text x="800.0" y="612.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">组装模型请求交 Qwen；未过门禁资料不进入模型上下文</text>
@@ -61,5 +61,5 @@
 <text x="1315.0" y="649.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">未知或跨请求 ID / 事实未覆盖</text>
 <text x="1315.0" y="667.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">answer_mode=insufficient_data，citations 为空</text>
 <text x="1315.0" y="685.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">不伪造政策答案与引用</text>
-<text x="800.0" y="922" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-11-29 | 检索/枚举/模型生成/证据裁决为独立步骤；追问阶段不调用检索与模型</text>
+<text x="800.0" y="922" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-02 | 检索/枚举/模型生成/证据裁决为独立步骤；追问阶段不调用检索与模型</text>
 </svg>
