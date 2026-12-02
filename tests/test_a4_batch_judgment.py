@@ -1048,9 +1048,8 @@ class A4S4RegressionTests(A4TestCase):
         合成资料已人工签核且 enabled，按 A4 v1.5 应回答该年度已截止（2026-10-31）并给 citation。
         注意：这是**合成资料**的正向验收；真实资料未签核的阻塞态由下一条用例单独覆盖。
 
-        已知回归缺陷 D-A4-13：`main@718039d`（#66）引入 `_PUBLIC_LAB_UNSAFE`（含「报名|截止」），
-        把「报名截止了吗」整体排除在实验室主题外 → `topic=None` → `REQUESTED_FACT_NOT_FOUND`。
-        该问句在 `081eac4` 上可正常 answered/historical，属 #66 引入的回归。
+        问句含「报名/截止」，但必须与「现在还招吗」等当前状态问句区分开：
+        前者回答历史事实，后者仍判证据不足。
         """
         pkg = r3_notice("s408", "EDA创新实验室", year=2026, status="expired",
                         deadline=date(2026, 10, 31))
@@ -1065,6 +1064,31 @@ class A4S4RegressionTests(A4TestCase):
         self.assertIn("2026年10月31日", result.answer, msg="应说明该年度的截止日期")
         self.assertIn("截止", result.answer)
         self.assertEqual(len(result.citations), 1, msg="应给出该年度通知的 citation")
+
+    async def test_s4_08_prose_keywords_are_not_a_structured_notice(self):
+        """S4-08 负向：普通叙述只提到字段名、没有字段标签和值 → 不得借用 deadline_on。"""
+        pkg = r3_notice("s408p", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "本通知介绍了实验室名称、联系人、联系电话或邮箱和计划接收人数等事项，具体信息另行通知。"
+        )
+        from backend.services.agent_workflow import _structured_recruitment_notice
+        self.assertFalse(_structured_recruitment_notice(pkg.chunks[0].content))
+        self.assertTrue(_structured_recruitment_notice(
+            r3_notice("s408ok", "EDA创新实验室", year=2026).chunks[0].content))
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+
+    async def test_s4_08_generic_college_notice_is_not_lab_recruitment(self):
+        """S4-08 负向：普通学院通知的报名截止问句不得被识别为实验室招募。"""
+        pkg = r3_notice("s408g", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年学院通知"
+        result = await self.make([pkg], "2026 年学院通知报名截止了吗？")
+        self.assertNotEqual(result.status, "answered",
+                            msg="普通学院通知不得被当作实验室招募问题回答")
+        self.assertEqual(result.citations, [])
 
     async def test_s4_08_blocked_when_source_not_released(self):
         """S4-08 阻塞态（P1）：资料未开放检索（retrieval_status=blocked）→ 证据不足。
