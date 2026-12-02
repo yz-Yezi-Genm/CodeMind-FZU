@@ -1,7 +1,6 @@
 """Read the local index exhaustively for Agent's public-lab batch check."""
 from __future__ import annotations
 
-import difflib
 import re
 import unicodedata
 from collections.abc import Callable, Iterator
@@ -136,30 +135,31 @@ class PublicLabVersionConflict(ValueError):
 
 _FACT_PUNCTUATION = re.compile(r"[\s，。！？、；：,.!?;:（）()“”\"'「」]+")
 _CONTACT_FACT_FIELDS = frozenset({"联系人", "电话", "邮箱"})
+_DIRECTION_FACT = re.compile(r"研究方向\s*(?:为|是|[:：])?\s*([^\n。；;]+)")
+# Only reviewed, meaning-preserving typo variants.  A general edit distance is
+# deliberately not used: 图像分类 / 图像分割 differ by one character but are
+# different research directions.
+_TYPO_VARIANTS = {frozenset("试式")}
 
 
 def _normalize_fact(text: str) -> str:
     return _FACT_PUNCTUATION.sub("", unicodedata.normalize("NFKC", text))
 
 
-def _same_fact(left: str, right: str) -> bool:
-    """Equal after punctuation/layout normalisation, or a single-character typo."""
-    if left == right:
-        return True
-    if abs(len(left) - len(right)) > 1:
+def _controlled_typo(left: str, right: str) -> bool:
+    if len(left) != len(right) or left == right:
         return False
-    matcher = difflib.SequenceMatcher(None, left, right)
-    edits = sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal")
-    return edits <= 1
+    differences = [(a, b) for a, b in zip(left, right) if a != b]
+    return len(differences) == 1 and frozenset(differences[0]) in _TYPO_VARIANTS
 
 
-def _same_fact_sets(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
+def _same_direction_sets(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
     if len(left) != len(right):
         return False
     remaining = list(right)
     for value in left:
         for index, candidate in enumerate(remaining):
-            if _same_fact(value, candidate):
+            if value == candidate or _controlled_typo(value, candidate):
                 remaining.pop(index)
                 break
         else:
@@ -167,15 +167,24 @@ def _same_fact_sets(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
     return True
 
 
-def _business_facts(items: list[Evidence]) -> tuple[tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]:
-    """Lab names, contacts and the normalised body — never the locator."""
+def _business_facts(
+    items: list[Evidence],
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]:
+    """Lab names, research directions, contacts and the remaining body.
+
+    ``original_locator`` is never part of the facts.
+    """
     names: set[str] = set()
+    directions: set[str] = set()
     contacts: set[tuple[str, str]] = set()
+    bodies: set[str] = set()
     for item in items:
-        names.update(_lab_names(item.metadata, item.chunk.content))
-        contacts.update(lab_contact_values(item.chunk.content, _CONTACT_FACT_FIELDS))
-    bodies = tuple(sorted(_normalize_fact(item.chunk.content) for item in items))
-    return tuple(sorted(names)), tuple(sorted(contacts)), bodies
+        content = item.chunk.content
+        names.update(_lab_names(item.metadata, content))
+        directions.update(_normalize_fact(value) for value in _DIRECTION_FACT.findall(content))
+        contacts.update(lab_contact_values(content, _CONTACT_FACT_FIELDS))
+        bodies.add(_normalize_fact(_DIRECTION_FACT.sub("", content)))
+    return tuple(sorted(names)), tuple(sorted(directions)), tuple(sorted(contacts)), tuple(sorted(bodies))
 
 
 def coalesce_public_lab_versions(
@@ -204,10 +213,16 @@ def coalesce_public_lab_versions(
             or first.metadata.applicability_raw != version[0].metadata.applicability_raw
         ):
             raise PublicLabVersionConflict("Eligible versions of the same lab record disagree")
-        names, contacts, bodies = _business_facts(version)
-        # Names and contacts must match exactly; only the body may differ by
-        # punctuation, layout or a single-character typo.
-        if names != expected[0] or contacts != expected[1] or not _same_fact_sets(bodies, expected[2]):
+        names, directions, contacts, bodies = _business_facts(version)
+        # Names and contacts must match exactly. Directions tolerate only the
+        # reviewed typo variants; everything outside the direction field must
+        # match after punctuation/layout normalisation.
+        if (
+            names != expected[0]
+            or not _same_direction_sets(directions, expected[1])
+            or contacts != expected[2]
+            or bodies != expected[3]
+        ):
             raise PublicLabVersionConflict("Eligible versions disagree on the requested lab facts")
         for item in version:
             if not (item.chunk.original_locator or item.chunk.locator):

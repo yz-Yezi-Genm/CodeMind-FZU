@@ -309,7 +309,6 @@ class A4BatchJudgmentTests(A4TestCase):
         """B5-①(p)（v1.5 新口径）：同 record 多版本仅**标点**差异 → 归并。
 
         裁决 #2：只比较相关业务事实（名称/研究方向/联系人），不比较完整正文。
-        已知缺陷 D-A4-02：现实现按 (content, original_locator) 全文严格比较。
         """
         p1 = roster("b5a", ["EDA实验室"], year=2026, version="p1")
         p2 = roster("b5a", ["EDA实验室"], year=2026, version="p2")
@@ -608,8 +607,6 @@ class A4RulingSupplementTests(A4TestCase):
         **允许引用并保留各自定位**。本用例据此要求 citations 中同时出现两个真实定位，
         而不是只保留其中一个（合并丢失定位不算满足）。
 
-        已知缺陷 D-A4-12：`coalesce_public_lab_versions` 把 `original_locator`
-        纳入 signature 严格比较，定位不同即报 `POLICY_VERSION_CONFLICT`。
         """
         p1 = roster("b19d", ["EDA实验室"], year=2026, version="v1")
         p2 = roster("b19d", ["EDA实验室"], year=2026, version="v2")
@@ -630,6 +627,16 @@ class A4RulingSupplementTests(A4TestCase):
             {"Sheet1!A2:C2", "Sheet2!A99:C99"},
             msg="两个来源的真实定位都应保留（不得合并丢失、不得伪造）",
         )
+
+    async def test_b19e_single_character_direction_difference_is_conflict(self):
+        """B19-⑤：研究方向只差一个字符但含义不同 → 仍须 POLICY_VERSION_CONFLICT。"""
+        p1 = roster("b19e", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19e", ["EDA实验室"], year=2026, version="v2")
+        p1.chunks[0].content = p1.chunks[0].content.replace("合成测试内容", "图像分类")
+        p2.chunks[0].content = p2.chunks[0].content.replace("合成测试内容", "图像分割")
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertInsufficient(result)
+        self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
 
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
