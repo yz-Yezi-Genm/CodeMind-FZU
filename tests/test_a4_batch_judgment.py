@@ -637,7 +637,6 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
-    @unittest.expectedFailure
     async def test_b20a_same_batch_conflicting_contacts_must_not_merge(self):
         """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。
 
@@ -663,7 +662,6 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B21 current 两批（裁决 #4）----
 
-    @unittest.expectedFailure
     async def test_b21a_current_two_batches_ask_which_batch_first(self):
         """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。
 
@@ -678,6 +676,21 @@ class A4RulingSupplementTests(A4TestCase):
         ], "EDA实验室联系人是谁？")
         self.assertClarification(result)
         self.assertIn("批", result.clarifying_question)
+
+    async def test_b21b_explicit_second_batch_uses_only_that_batch(self):
+        """B21-b：明确选择第二批后，只引用第二批资料，不得混入第一批联系人。"""
+        fut = date(2027, 3, 31)
+        first = r3_notice("b21b1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=fut)
+        second = r3_notice("b21b2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批",
+                           status="current", deadline=fut)
+        result = await self.make([first, second], "第二批EDA创新实验室的联系人是谁？")
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+        self.assertTrue(result.citations)
+        self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
+                        msg="citation 只能来自第二批")
 
     # ---- B22 批次元数据校验（裁决 #7；#68 已实现，BLOCKED 解除）----
 
