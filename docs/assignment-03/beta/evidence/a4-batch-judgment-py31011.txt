@@ -1,28 +1,30 @@
-# A4 批次判断专项验收 + S4 回归（v1.5 口径 · main@718039d 复验）
+# A4 批次判断专项验收 + S4 回归（v1.5 口径 · main@fd7abc2 复验）
 # 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 # 命令：python -m pytest tests/test_a4_batch_judgment.py -v
-# 基线：main 718039d（#64 加固证据校验 / #66 R3 报名批次与状态问句 / #67 v1.5 文档 / #68 批次元数据）
+# 基线：main fd7abc2（#65 已合并 —— 本测试套件即来自该 PR；另含 #72）
+# 口径：A4 矩阵 v1.5（#67 b187d3e，由组长维护，本报告不改口径）
+# 日期：2026-12-02
 # 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
 #
-# 结果：42 passed, 11 xfailed（共 53 个测试方法，0 skipped / 0 failed）
-# 11 项 xfailed = 已实测且行为确定但不符口径，归并为 8 个缺陷编号：
-#   D-A4-02  B5①(p/t/l)/B19① 版本按 (content, original_locator) 全文比较
-#   D-A4-12  B19④ 仅 original_locator 不同即判冲突，未保留两个来源定位
-#   D-A4-05  B20-a 合并冲突联系人「乙、甲」
-#   D-A4-06  B21-a current 两批未追问
-#   D-A4-07  B24-a 2027届未换算
-#   D-A4-08  B25-a/B25-b 统计句应为「共 N 条…本次展示 K 条」
-#   D-A4-01  B8 全角未归一化
-#   D-A4-13  S4-08「2026年青禾计划报名截止了吗」回归（#66 _PUBLIC_LAB_UNSAFE 含「报名|截止」）
+# 结果：42 passed, 11 xfailed（共 53 个测试方法，0 pytest skip / 0 failed）
+# 与合并前（718039d）完全一致，未引入新回归。
 #
-# 本轮已修复（原 xfail → 现通过）：
-#   D-A4-04  B18-a 继承上轮年度（#66/#68）
-#   D-A4-09  S4-23b current R3 → current_policy（#66/#68）
-#   D-A4-10  B22 批次元数据校验五类全部通过（#68），BLOCKED 解除
+# 11 项 xfailed = 8 项未解决缺陷，均待修复后逐项复验：
+#   D-A4-01  test_b8_fullwidth_lab_name_is_normalized          全角 NFKC 归一化
+#   D-A4-02  test_b5a1/b5a2/b5a3、B19①                         仅标点/错别字/排版差异不应判版本冲突
+#   D-A4-05  test_b20a_same_batch_conflicting_contacts_...     同批次联系人冲突不能直接合并
+#   D-A4-06  test_b21a_current_two_batches_ask_which_batch_... 两个 current 批次不同联系人应先追问
+#   D-A4-07  test_b24a_cohort_2027_maps_to_batch_year_2026     2027届 ↔ 2026 学年批次换算
+#   D-A4-08  test_b25a/b25b                                    名录统计文案 N/K 定义
+#   D-A4-12  test_b19d_original_locator_diff_alone_...         仅 original_locator 不同不应判冲突且需保留双定位
+#   D-A4-13  test_s4_08_past_closure_answers_its_own_year      S4-08 报名截止问句回归
+#
+# 已修复（勿回退）：D-A4-04（B18-a）、D-A4-09（S4-23b）、D-A4-10（B22 五类）
+# 业务 BLOCKED（非缺陷）：S4-17 —— P3（R1 通知目录未入库）未满足
 #
 # 全量：1 failed + 794 passed + 3 skipped + 11 xfailed + 455 subtests
-#   main 基线（不含本 PR 测试）：1 failed + 752 passed + 3 skipped + 455 subtests
-#   该 failed 为 main 既有 #63 测试维护问题，已在干净 718039d 单独复现，与本 PR 无关。
+#   该 failed 为 main 既有 #63 测试维护问题（human_approved 断言未同步），
+#   已在干净 fd7abc2 上单独复现，与 A4 无关。
 # ---------------------------------------------------------------------------
 ============================= test session starts =============================
 platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
@@ -85,4 +87,4 @@ tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23b_current_notice_must_be_current_policy PASSED [ 98%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-======================= 42 passed, 11 xfailed in 11.36s =======================
+======================= 42 passed, 11 xfailed in 8.25s ========================
