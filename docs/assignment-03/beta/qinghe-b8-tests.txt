@@ -1,5 +1,5 @@
-Qinghe R3/R4 technical repair | Python 3.10.11 | main fd7abc2b8540cd78a61582ed1f02ebaf24d7a787
-Four mailto repairs; mirror existing 2026-11-25 scoped signoff; retrieval remains blocked.
+Qinghe R3/R4 technical repair | Python 3.10.11 | main fa7128ac65544e59014e7309849e4536037d6dcd
+PR #76 first-review closeout: nine scoped signoffs; all retrieval remains blocked.
 
 $ python -m knowledge_base.processing.build_qinghe_b8 --check
 {
@@ -102,7 +102,7 @@ test_row_mapping_or_dropped_lab_is_rejected (knowledge_base.processing.test_qing
 test_two_packages_24_chunks_each_real_index_and_blocked_gates (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 10.626s
+Ran 17 tests in 4.274s
 
 OK
 
@@ -261,7 +261,6 @@ $ python -m knowledge_base.processing.check_beta_policy_handoff
   }
 }
 
-
 $ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v
 test_all_parsed_file_metadata_fields_are_checked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
 test_attachment_parent_and_final_url_must_remain_official (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
@@ -332,6 +331,6 @@ test_report_never_contains_sensitive_cell_or_property_values (knowledge_base.pro
 test_unused_strings_comments_properties_and_binaries_are_not_ignored (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 81.636s
+Ran 67 tests in 74.906s
 
 OK
