@@ -638,11 +638,7 @@ class A4RulingSupplementTests(A4TestCase):
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
     async def test_b20a_same_batch_conflicting_contacts_must_not_merge(self):
-        """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。
-
-        已知缺陷 D-A4-05：现实现把两份 R3 的联系人合并成
-        「联系人：乙老师、甲老师。」，违反裁决 #3。
-        """
+        """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。"""
         result = await self.make([
             r3_notice("b20a1", "EDA创新实验室", year=2026, contact="甲老师"),
             r3_notice("b20a2", "EDA创新实验室", year=2026, contact="乙老师"),
@@ -663,10 +659,7 @@ class A4RulingSupplementTests(A4TestCase):
     # ---- B21 current 两批（裁决 #4）----
 
     async def test_b21a_current_two_batches_ask_which_batch_first(self):
-        """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。
-
-        已知缺陷 D-A4-06：现实现直接返回 `LAB_CONTACT_CONFLICT` 证据不足，未先追问。
-        """
+        """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。"""
         fut = date(2027, 3, 31)
         result = await self.make([
             r3_notice("b21a1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
@@ -691,6 +684,16 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertTrue(result.citations)
         self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
                         msg="citation 只能来自第二批")
+
+    async def test_b21c_same_batch_name_across_years_asks_the_year(self):
+        """B21-c：2026 第一批与 2027 第一批都 current、联系人不同 → 追问年度而非只问批次。"""
+        first = r3_notice("b21c1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=date(2027, 3, 31))
+        second = r3_notice("b21c2", "EDA创新实验室", year=2027, contact="乙老师", batch="第一批",
+                           status="current", deadline=date(2028, 3, 31))
+        result = await self.make([first, second], "EDA创新实验室联系人是谁？")
+        self.assertClarification(result)
+        self.assertIn("年", result.clarifying_question, msg="批次名相同时必须按年度区分")
 
     # ---- B22 批次元数据校验（裁决 #7；#68 已实现，BLOCKED 解除）----
 

@@ -494,9 +494,11 @@ class AgentWorkflow:
         if any(values != contacts[0] for values in contacts[1:]):
             if evidence[0].mode == AnswerMode.HISTORICAL:
                 return _lab_batch_question(scope, batches)
-            if len(batches) > 1 and len({batch.name for batch in batches}) > 1:
+            if len(batches) > 1:
                 # Several current batches are genuinely different sources: ask
                 # which one the user means before comparing their contacts.
+                # The same batch name may recur across years, so count batches,
+                # not distinct names; the helper then asks for the year.
                 return _lab_batch_question(scope, batches)
             return _insufficient("LAB_CONTACT_CONFLICT", "可用的现行招募通知所载联系方式不一致。")
         if len(selected) > self.top_k or sum(len(item.chunk.content) for item in selected) > self.max_evidence_chars:
