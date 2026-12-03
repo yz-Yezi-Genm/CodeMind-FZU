@@ -1083,8 +1083,8 @@ class A4S4RegressionTests(A4TestCase):
                         deadline=date(2026, 10, 31))
         pkg.metadata.title = "2026年学院通知"
         result = await self.make([pkg], "2026 年学院通知报名截止了吗？")
-        self.assertNotEqual(result.status, "answered",
-                            msg="普通学院通知不得被当作实验室招募问题回答")
+        self.assertEqual((result.status, result.answer_mode),
+                         ("needs_clarification", None))
         self.assertEqual(result.citations, [])
 
     async def test_s4_08_structured_notice_without_date_is_insufficient(self):
@@ -1095,6 +1095,36 @@ class A4S4RegressionTests(A4TestCase):
         result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
         self.assertInsufficient(result)
         self.assertEqual(result.citations, [])
+
+    async def test_s4_08_month_day_with_year_only_in_question_is_insufficient(self):
+        """S4-08 严格 D4：原文无年份时，用户问句中的 2026 也不得补全年份。"""
+        pkg = r3_notice("s408qy", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+        self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
+
+    async def test_s4_08_month_day_with_unique_year_in_title_answers(self):
+        """S4-08 正向：原文标题载明唯一 2026 年、正文只写月日 → 可补全年份。"""
+        pkg = r3_notice("s408ty", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026年10月31日", result.answer)
+        self.assertEqual(len(result.citations), 1)
 
     async def test_s4_08_month_day_without_year_context_is_insufficient(self):
         """S4-08 负向：原文只有月日、问句是跨两个自然年的学年 → 不得用 deadline_on 补年份。"""
