@@ -349,6 +349,16 @@ class A4BatchJudgmentTests(A4TestCase):
         self.assertAnsweredHistorical(result)
         self.assertIsNone(result.clarifying_question, msg="仅排版差异时不应追问批次")
 
+    async def test_b5a4_extra_punctuation_is_normalised(self):
+        """B5-①(x)：破折号、方括号等未列入旧集合的标点差异也应归一化后归并。"""
+        p1 = roster("b5a4", ["EDA实验室"], year=2026, version="x1")
+        p2 = roster("b5a4", ["EDA实验室"], year=2026, version="x2")
+        p2.chunks[0].content = p2.chunks[0].content.replace(
+            "研究方向为合成测试内容。", "研究方向为合成测试—内容【】。")
+        self.assertNotEqual(p1.chunks[0].content, p2.chunks[0].content)
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+
     async def test_b5b_cross_category_batch_identity_is_normalized(self):
         """B5-②（v1.5 新口径）：同年度 R3/R4 不同 record_code → 业务批次身份归一化。
 
@@ -634,6 +644,41 @@ class A4RulingSupplementTests(A4TestCase):
         p2 = roster("b19e", ["EDA实验室"], year=2026, version="v2")
         p1.chunks[0].content = p1.chunks[0].content.replace("合成测试内容", "图像分类")
         p2.chunks[0].content = p2.chunks[0].content.replace("合成测试内容", "图像分割")
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertInsufficient(result)
+        self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
+
+    async def test_b19f_different_verified_source_urls_still_merge(self):
+        """B19-⑥：来源 URL 不同但业务事实一致、来源均可核验 → 归并并保留两个来源。"""
+        p1 = roster("b19f", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19f", ["EDA实验室"], year=2026, version="v2")
+        p2.metadata.source_url = "https://ccds.fzu.edu.cn/test/b19f-v2.htm"
+        p1.chunks[0].original_locator = "Sheet1!A2"
+        p2.chunks[0].original_locator = "Sheet2!A2"
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertEqual(
+            {c.source_url for c in result.citations},
+            {p1.metadata.source_url, p2.metadata.source_url},
+        )
+        self.assertEqual(
+            {c.original_locator for c in result.citations},
+            {"Sheet1!A2", "Sheet2!A2"},
+        )
+
+    async def test_b19g_different_contacts_are_version_conflict(self):
+        """B19-⑦：同一 record 多版本联系人不同 → POLICY_VERSION_CONFLICT。"""
+        p1 = r3_notice("b19g", "EDA创新实验室", year=2026, contact="甲老师", version="v1")
+        p2 = r3_notice("b19g", "EDA创新实验室", year=2026, contact="乙老师", version="v2")
+        result = await self.make([p1, p2], "2026年EDA实验室联系人是谁？")
+        self.assertInsufficient(result)
+        self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
+
+    async def test_b19h_other_substantive_body_change_is_version_conflict(self):
+        """B19-⑧：研究方向之外的正文有实质新增 → POLICY_VERSION_CONFLICT。"""
+        p1 = roster("b19h", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19h", ["EDA实验室"], year=2026, version="v2")
+        p2.chunks[0].content += "\n\n备注：本实验室与某企业联合培养。"
         result = await self.make([p1, p2], "2026年学院有哪些实验室？")
         self.assertInsufficient(result)
         self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])

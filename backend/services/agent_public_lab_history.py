@@ -133,7 +133,9 @@ class PublicLabVersionConflict(ValueError):
     """Eligible versions of one record disagree on the requested public information."""
 
 
-_FACT_PUNCTUATION = re.compile(r"[\s，。！？、；：,.!?;:（）()“”\"'「」]+")
+_FACT_PUNCTUATION = re.compile(
+    r"[\s，。！？、；：,.!?;:（）()\[\]【】《》〈〉「」『』“”‘’\"'—–‑‒―\-·…～〜]+"
+)
 _CONTACT_FACT_FIELDS = frozenset({"联系人", "电话", "邮箱"})
 _DIRECTION_FACT = re.compile(r"研究方向\s*(?:为|是|[:：])?\s*([^\n。；;]+)")
 # Only reviewed, meaning-preserving typo variants.  A general edit distance is
@@ -209,7 +211,6 @@ def coalesce_public_lab_versions(
             batch_by_version[first.metadata.version_no] != batch_by_version[version[0].metadata.version_no]
             or first.period != version[0].period
             or first.mode != version[0].mode
-            or first.metadata.source_url != version[0].metadata.source_url
             or first.metadata.applicability_raw != version[0].metadata.applicability_raw
         ):
             raise PublicLabVersionConflict("Eligible versions of the same lab record disagree")
