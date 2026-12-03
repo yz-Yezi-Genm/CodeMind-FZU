@@ -666,6 +666,20 @@ class A4RulingSupplementTests(A4TestCase):
             {"Sheet1!A2", "Sheet2!A2"},
         )
 
+    async def test_b19j_same_body_and_locator_but_different_urls_keep_both(self):
+        """B19-⑩：正文与 original_locator 相同、来源 URL 不同 → 两个来源都要保留。"""
+        p1 = roster("b19j", ["EDA实验室"], year=2026, version="v1")
+        p2 = roster("b19j", ["EDA实验室"], year=2026, version="v2")
+        p2.metadata.source_url = "https://ccds.fzu.edu.cn/test/b19j-v2.htm"
+        self.assertEqual(p1.chunks[0].content, p2.chunks[0].content)
+        self.assertEqual(p1.chunks[0].original_locator, p2.chunks[0].original_locator)
+        result = await self.make([p1, p2], "2026年学院有哪些实验室？")
+        self.assertAnsweredHistorical(result)
+        self.assertEqual(
+            {c.source_url for c in result.citations},
+            {p1.metadata.source_url, p2.metadata.source_url},
+        )
+
     async def test_b19g_different_contacts_are_version_conflict(self):
         """B19-⑦：同一 record 多版本联系人不同 → POLICY_VERSION_CONFLICT。"""
         p1 = r3_notice("b19g", "EDA创新实验室", year=2026, contact="甲老师", version="v1")

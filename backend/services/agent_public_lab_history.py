@@ -228,7 +228,11 @@ def coalesce_public_lab_versions(
         for item in version:
             if not (item.chunk.original_locator or item.chunk.locator):
                 raise PublicLabVersionConflict("An eligible version has no traceable locator")
-            key = (item.chunk.content, item.chunk.original_locator or item.chunk.locator)
+            key = (
+                item.metadata.source_url or item.chunk.source_url,
+                item.chunk.content,
+                item.chunk.original_locator or item.chunk.locator,
+            )
             if key not in seen:
                 seen.add(key)
                 merged.append(item)
