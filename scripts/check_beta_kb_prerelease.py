@@ -164,10 +164,26 @@ def _check_manifest_and_legacy_exclusion() -> dict[str, object]:
     ):
         raise RuntimeError("legacy 35-chunk Qinghe baseline status invalid")
 
-    by_path = {
-        row["package"]: row
-        for row in (*beta_manifest["packages"], *qinghe_manifest["packages"])
-    }
+    by_path: dict[str, dict[str, object]] = {}
+    for label, rows in (
+        ("beta-2026-11-23/manifest.json", beta_manifest["packages"]),
+        ("qinghe-b8-2026-11-23/manifest.json", qinghe_manifest["packages"]),
+    ):
+        seen_local: set[str] = set()
+        for row in rows:
+            pkg_key = row["package"]
+            if pkg_key in seen_local or pkg_key in by_path:
+                raise RuntimeError(f"Duplicate package entry across manifests ({label}): {pkg_key}")
+            seen_local.add(pkg_key)
+            by_path[pkg_key] = row
+
+    selected_paths = {row[2] for row in SELECTION}
+    if LEGACY_QINGHE_PATH.as_posix() in selected_paths:
+        raise RuntimeError("Legacy 35-chunk Qinghe package must never appear in 9-package selection")
+    expected_manifest_paths = selected_paths | {LEGACY_QINGHE_PATH.as_posix()}
+    if set(by_path) != expected_manifest_paths:
+        raise RuntimeError("Manifest package set does not match expected 9 candidates + legacy baseline")
+
     return {
         "beta_manifest_packages": len(beta_manifest["packages"]),
         "beta_manifest_human_approved": beta_manifest["human_approved_packages"],
@@ -179,7 +195,7 @@ def _check_manifest_and_legacy_exclusion() -> dict[str, object]:
         "legacy_qinghe_chunks": len(legacy_pkg.chunks),
         "legacy_qinghe_human_approved": False,
         "legacy_qinghe_retrieval_status": legacy_pkg.metadata.retrieval_status.value,
-        "legacy_qinghe_in_selection": LEGACY_QINGHE_PATH.as_posix() in {row[2] for row in SELECTION},
+        "legacy_qinghe_in_selection": False,
         "manifest_by_path": by_path,
     }
 
@@ -264,7 +280,12 @@ async def run_prerelease_audit() -> dict[str, object]:
             if chunk.source_file_key not in md_cache:
                 md_cache[chunk.source_file_key] = (PROJECT_ROOT / chunk.source_file_key).read_text(encoding="utf-8")
             md_text = md_cache[chunk.source_file_key]
-            if not (isinstance(start, int) and isinstance(end, int) and md_text[start:end] == chunk.content):
+            if not (
+                type(start) is int
+                and type(end) is int
+                and 0 <= start < end <= len(md_text)
+                and md_text[start:end] == chunk.content
+            ):
                 raise RuntimeError(f"Chunk char span mismatch: {key}#{chunk.chunk_no}")
 
             bad_email_hrefs += len(_BAD_EMAIL_HTTP_HREF.findall(chunk.content))
@@ -287,6 +308,14 @@ async def run_prerelease_audit() -> dict[str, object]:
         seen_version_ids.add(vid_str)
         if blocked_store.get_document_metadata(blocked_res.version_id) is not None:
             raise RuntimeError(f"Blocked metadata leaked for {key}")
+        stored_chunk_ids = [
+            cid for cid, (vid, _) in blocked_store._chunk_index.items()
+            if vid == blocked_res.version_id
+        ]
+        if len(stored_chunk_ids) != expected_chunks:
+            raise RuntimeError(f"Blocked stored chunk count mismatch for {key}")
+        if any(blocked_store.get_parsed_chunk(cid) is not None for cid in stored_chunk_ids):
+            raise RuntimeError(f"Blocked chunk lookup leaked for {key}")
 
         # 5. In-memory enabled dry-run validation & indexing (ZERO disk writes)
         dry_meta = meta.model_copy(update={"retrieval_status": RetrievalStatus.ENABLED})
@@ -348,18 +377,17 @@ async def run_prerelease_audit() -> dict[str, object]:
     if any(blocked_hits.values()) or blocked_store.list_document_metadata():
         raise RuntimeError("Blocked store leaked hits or enumerated metadata")
 
-    # Verify formal approved/ directory still loads 0 packages
-    approved_files = [
+    # Verify formal approved/ directory still has 0 packages and no manifest.json
+    approved_json_files = [
         p.name for p in (PROJECT_ROOT / APPROVED_DIR).rglob("*.json")
-        if p.name not in {"manifest.json", "summary.json"}
     ]
     _, approved_report = await load_approved_alpha_retriever(
         corpus_dir=PROJECT_ROOT / APPROVED_DIR,
         file_root=PROJECT_ROOT,
         allow_missing=False,
     )
-    if approved_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
-        raise RuntimeError("approved/ directory is unexpectedly non-empty")
+    if approved_json_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
+        raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
 
     # Verify dry-run store batch enumeration & BM25 retrieval + Citation construction for all 9 packages
     enum_metas = dry_run_store.list_document_metadata()
@@ -420,7 +448,17 @@ async def run_prerelease_audit() -> dict[str, object]:
         )
         parsed = dry_run_store.get_parsed_chunk(matched_hit.chunk_id)
         meta_lookup = dry_run_store.get_document_metadata(matched_hit.version_id)
-        if parsed is None or meta_lookup is None or not citation.locator or not citation.original_locator:
+        if (
+            parsed is None
+            or meta_lookup is None
+            or not citation.locator
+            or not citation.original_locator
+            or citation.title != meta_lookup.title
+            or citation.source_url != meta_lookup.source_url
+            or citation.locator != parsed.locator
+            or citation.original_locator != parsed.original_locator
+            or citation.excerpt != parsed.content[:200]
+        ):
             raise RuntimeError(f"Dry-run Citation/lookup check failed for {key}")
 
         rank = next(idx for idx, h in enumerate(hits, 1) if str(h.version_id) == expected_vid)
@@ -444,7 +482,7 @@ async def run_prerelease_audit() -> dict[str, object]:
         "packages_selected": len(package_reports),
         "total_chunks": sum(domain_chunks.values()),
         "domain_chunks": domain_chunks,
-        "approved_dir_packages_on_disk": len(approved_files),
+        "approved_dir_packages_on_disk": len(approved_json_files),
         "enabled_packages_on_disk": 0,
         "human_approved_packages_on_disk": sum(1 for r in package_reports if r["human_approved"] is True),
         "blocked_formal_hits": blocked_hits,

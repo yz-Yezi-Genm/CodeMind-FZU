@@ -148,7 +148,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
-      "package_sha256": "bf9d36fd50c6b7c442116c4db0622c46d27c97a9349e334f1794ec30e1a29f2f",
+      "package_sha256": "b47bf2f33d8b33bf487debc8b0089b7c9a702dffe3b85fe8f97b74686db4d2c0",
       "category_name": "竞赛认定与创新学分",
       "business_direction_codes": [
         "COMPETITION_RESEARCH"
@@ -182,7 +182,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
-      "package_sha256": "213edcd02c4583b418f7b258e95bd0ba8739184a9b11560ae91847042bed1709",
+      "package_sha256": "20c52806596ebfa5e1cba66049924b2935bbedf2d3859db603e026b6e3bb6fbd",
       "category_name": "竞赛认定与创新学分",
       "business_direction_codes": [
         "POLICY_AFFAIRS",
@@ -217,7 +217,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
-      "package_sha256": "a81d2e4129622a79f2683f50369c45b4db2915ca13fb91bfbcb1aef322f566eb",
+      "package_sha256": "7fa1c580f06cd7551672e446e53ce4acd027035bf034d50fa7c8761b04ee5bc5",
       "category_name": "综评与奖学金",
       "business_direction_codes": [
         "POLICY_AFFAIRS"
@@ -251,7 +251,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
-      "package_sha256": "90f20a32b2aeab2c62a407ad5c37f28452fbd1f3cafc490e49cb6957951fcbbe",
+      "package_sha256": "7ac23e1bd72618d8d05f347a5e06de09be25bd9675f76e8ab2f3abe3afcf8389",
       "category_name": "综评与奖学金",
       "business_direction_codes": [
         "POLICY_AFFAIRS"
@@ -285,7 +285,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
-      "package_sha256": "4d8e32ad30bd8637549aba380a4acdd7de8dcab608894da3086387d14eb4ea93",
+      "package_sha256": "034eb06b7c4f61b4008ac7ceaf556cc86ace3180bfcdeb007a7d28cdbc3a9c12",
       "category_name": "综评与奖学金",
       "business_direction_codes": [
         "POLICY_AFFAIRS"
@@ -353,7 +353,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
-      "package_sha256": "685fcc7dee25a1b1f36ce0b91755f2f7edf72dffd612c6d22e47f6616f25b1b3",
+      "package_sha256": "a76d3624bc1993cde5298534f3dba28b471f381f9c0dd2e40e43555e8cc0c371",
       "category_name": "推免与升学",
       "business_direction_codes": [
         "EDUCATION_CAREER"

@@ -60,26 +60,26 @@
 
 ## 四、可复现验收命令与实测结果
 
-在仓库根目录使用 Python 3.10.16（`.venv`）执行：
+在仓库根目录使用 Python 3.10.16（`.venv`）执行（建议加 `-B` 避免生成 `__pycache__`；其中前两条 CLI 命令在 `--check` 模式下仍会刷新各自的验证报告文件，若需严格零写盘复验可直接调用只读 `check()` 函数）：
 
 ```powershell
-# 1. 原 8 包（501 片段）构建校验与原件重提取核验
-python -X utf8 -m knowledge_base.processing.build_beta_policy_review --check
+# 1. 原 8 包（501 片段）构建校验与原件重提取核验（CLI 会刷新 beta-policy-validation-report.json）
+python -B -X utf8 -m knowledge_base.processing.build_beta_policy_review --check
 
-# 2. 青禾 R3/R4（48 片段）构建与链接修复校验
-python -X utf8 -m knowledge_base.processing.build_qinghe_b8 --check
+# 2. 青禾 R3/R4（48 片段）构建与链接修复校验（CLI 会刷新 qinghe-b8-validation-report.json）
+python -B -X utf8 -m knowledge_base.processing.build_qinghe_b8 --check
 
-# 3. 9 包 514 片段官方交接与隔离检查
-python -X utf8 -m knowledge_base.processing.check_beta_policy_handoff
+# 3. 9 包 514 片段官方交接与隔离检查（只读）
+python -B -X utf8 -m knowledge_base.processing.check_beta_policy_handoff
 
-# 4. 9 包 514 片段独立只读隔离检查
-python -X utf8 -m scripts.check_beta_blocked_isolation
+# 4. 9 包 514 片段独立只读隔离检查（只读）
+python -B -X utf8 -m scripts.check_beta_blocked_isolation
 
-# 5. 本轮 6 项放行前完整技术验收（含内存 dry-run BM25 与 Citation 校验）
-python -X utf8 -m scripts.check_beta_kb_prerelease
+# 5. 本轮 6 项放行前完整技术验收（只读，含内存 dry-run BM25 与 Citation 校验；package_sha256 按仓库提交字节计算）
+python -B -X utf8 -m scripts.check_beta_kb_prerelease
 
 # 6. 资料处理与检索核心自动化测试
-python -m pytest knowledge_base/processing/test_beta_policy_review.py knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_beta_reextraction.py tests/test_local_retrieval.py tests/test_alpha_corpus.py tests/test_beta_retrieval_scenarios.py -q
+python -B -m pytest knowledge_base/processing/test_beta_policy_review.py knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_beta_reextraction.py tests/test_local_retrieval.py tests/test_alpha_corpus.py tests/test_beta_retrieval_scenarios.py -q
 ```
 
 **实测结果汇总**：
