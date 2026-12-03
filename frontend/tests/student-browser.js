@@ -152,6 +152,8 @@ async (page) => {
     ['RATE_LIMITED', 429, '频繁'],
     ['INTERNAL_ERROR', 500, '服务暂时'],
     ['MODEL_UNAVAILABLE', 503, '模型暂时不可用'],
+    ['KNOWLEDGE_BASE_UNAVAILABLE', 503, '资料服务暂时不可用'],
+    ['SERVICE_NOT_CONFIGURED', 503, '问答服务还未就绪'],
     ['MODEL_TIMEOUT', 504, '超时'],
   ]) {
     respond = route => route.fulfill({

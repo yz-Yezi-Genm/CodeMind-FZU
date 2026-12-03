@@ -6,6 +6,8 @@ Windows，本次基线 `fd7abc2`（包含 `383e0c1`）；Edge 158.0.4370.45 运�
 
 Chrome 158.0.8127.37 独立执行 `student-browser.js`，使用请求拦截模拟响应，脚本通过；覆盖三状态、引用、多轮、新建、刷新、错误恢复和 390px 滚动。[Chrome 实际运行日志](browser-retest-20261202-chrome.txt)。11 月 30 日离线截图保留于 [第二阶段证据目录](../browser-regression-20261130/)，不冒充本次截图。
 
+2026-12-03 在同一 `fd7abc2` 基线上使用 Chrome 158.0.8127.37 重新执行补充后的 `student-browser.js`，模拟响应回归通过。七种错误码均已覆盖：400 INVALID_REQUEST、429 RATE_LIMITED、500 INTERNAL_ERROR、503 MODEL_UNAVAILABLE、KNOWLEDGE_BASE_UNAVAILABLE、SERVICE_NOT_CONFIGURED 和 504 MODEL_TIMEOUT；断言对应页面提示、失败后输入保留及可重试。[本次 Chrome 运行日志](browser-retest-20261203-chrome.txt)。该测试使用浏览器请求拦截，不代表真实后端触发这些错误。
+
 仍待测：空输入、超长输入、请求中切换或刷新、长文本视觉检查、来源链接实际打开。正式审核资料与真实 Qwen 的四领域验收另行执行，不将本次模拟结果计入正式验收。
 
 2026-12-01，洪添军。前后端均使用 `main@8561ba1` 的提交副本，已包含 #61、#67、#64。环境为 Windows NT 10.0.26200.0、Edge 158.0.4370.45、Node.js 24.15.0、npm 11.12.1、Python 3.13.3、TypeScript 5.9.3、Vite 5.4.21。Edge 桌面视口为 1280×720，另外在 390×720 检查长对话滚动。
