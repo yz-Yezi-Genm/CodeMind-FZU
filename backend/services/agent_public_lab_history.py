@@ -12,7 +12,8 @@ from backend.contracts.protocols import Retriever
 from backend.retrieval.local import local_index_chunk_ids
 from backend.services.agent_generation import Evidence
 from backend.services.agent_policy_context import (
-    _LAB_NAME_FIELD, _LAB_SUBJECT, _LIST_HEADING, _PUBLIC_BATCH, _R4_CATEGORY, _batch_name, _explicit_periods, _lab_key,
+    _LAB_NAME_FIELD, _LAB_SUBJECT, _LIST_HEADING, _PUBLIC_BATCH, _R4_CATEGORY, _batch_name, _explicit_periods,
+    _lab_key, _lab_names,
 )
 
 
@@ -132,32 +133,110 @@ class PublicLabVersionConflict(ValueError):
     """Eligible versions of one record disagree on the requested public information."""
 
 
+_FACT_PUNCTUATION = re.compile(
+    r"[\s，。！？、；：,.!?;:（）()\[\]【】《》〈〉「」『』“”‘’\"'—–‑‒―\-·…～〜]+"
+)
+_CONTACT_FACT_FIELDS = frozenset({"联系人", "电话", "邮箱"})
+_DIRECTION_FACT = re.compile(r"研究方向\s*(?:为|是|[:：])?\s*([^\n。；;]+)")
+# Only reviewed, meaning-preserving typo variants.  A general edit distance is
+# deliberately not used: 图像分类 / 图像分割 differ by one character but are
+# different research directions.
+_TYPO_VARIANTS = {frozenset("试式")}
+
+
+def _normalize_fact(text: str) -> str:
+    return _FACT_PUNCTUATION.sub("", unicodedata.normalize("NFKC", text))
+
+
+def _controlled_typo(left: str, right: str) -> bool:
+    if len(left) != len(right) or left == right:
+        return False
+    differences = [(a, b) for a, b in zip(left, right) if a != b]
+    return len(differences) == 1 and frozenset(differences[0]) in _TYPO_VARIANTS
+
+
+def _same_direction_sets(left: tuple[str, ...], right: tuple[str, ...]) -> bool:
+    if len(left) != len(right):
+        return False
+    remaining = list(right)
+    for value in left:
+        for index, candidate in enumerate(remaining):
+            if value == candidate or _controlled_typo(value, candidate):
+                remaining.pop(index)
+                break
+        else:
+            return False
+    return True
+
+
+def _business_facts(
+    items: list[Evidence],
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[tuple[str, str], ...], tuple[str, ...]]:
+    """Lab names, research directions, contacts and the remaining body.
+
+    ``original_locator`` is never part of the facts.
+    """
+    names: set[str] = set()
+    directions: set[str] = set()
+    contacts: set[tuple[str, str]] = set()
+    bodies: set[str] = set()
+    for item in items:
+        content = item.chunk.content
+        names.update(_lab_names(item.metadata, content))
+        directions.update(_normalize_fact(value) for value in _DIRECTION_FACT.findall(content))
+        contacts.update(lab_contact_values(content, _CONTACT_FACT_FIELDS))
+        bodies.add(_normalize_fact(_DIRECTION_FACT.sub("", content)))
+    return tuple(sorted(names)), tuple(sorted(directions)), tuple(sorted(contacts)), tuple(sorted(bodies))
+
+
 def coalesce_public_lab_versions(
     versions: list[list[Evidence]], batch_by_version: dict[str, PublicLabBatch],
 ) -> list[Evidence]:
-    """Keep one version only after checking the relevant evidence agrees."""
+    """Merge versions that agree on the relevant business facts.
+
+    Punctuation, typos and layout may differ; a lab name, research direction,
+    contact or contact detail that differs is still a conflict.  ``original_locator``
+    alone never conflicts, and every citable source keeps its own locator.
+    """
     reference = versions[0]
     if any(not version for version in versions):
         raise PublicLabVersionConflict("The requested lab is missing from another eligible version")
-    if len(versions) == 1:
-        return reference
-
-    def signature(items: list[Evidence]) -> set[tuple[str, str | None]]:
-        return {(item.chunk.content, item.chunk.original_locator) for item in items}
 
     first = reference[0]
-    expected = signature(reference)
-    for version in versions[1:]:
+    expected = _business_facts(reference)
+    merged: list[Evidence] = []
+    seen: set[tuple[str, str | None]] = set()
+    for version in versions:
         if (
             batch_by_version[first.metadata.version_no] != batch_by_version[version[0].metadata.version_no]
             or first.period != version[0].period
             or first.mode != version[0].mode
-            or first.metadata.source_url != version[0].metadata.source_url
             or first.metadata.applicability_raw != version[0].metadata.applicability_raw
-            or signature(version) != expected
         ):
             raise PublicLabVersionConflict("Eligible versions of the same lab record disagree")
-    return reference
+        names, directions, contacts, bodies = _business_facts(version)
+        # Names and contacts must match exactly. Directions tolerate only the
+        # reviewed typo variants; everything outside the direction field must
+        # match after punctuation/layout normalisation.
+        if (
+            names != expected[0]
+            or not _same_direction_sets(directions, expected[1])
+            or contacts != expected[2]
+            or bodies != expected[3]
+        ):
+            raise PublicLabVersionConflict("Eligible versions disagree on the requested lab facts")
+        for item in version:
+            if not (item.chunk.original_locator or item.chunk.locator):
+                raise PublicLabVersionConflict("An eligible version has no traceable locator")
+            key = (
+                item.metadata.source_url or item.chunk.source_url,
+                item.chunk.content,
+                item.chunk.original_locator or item.chunk.locator,
+            )
+            if key not in seen:
+                seen.add(key)
+                merged.append(item)
+    return merged or reference
 
 
 _ROSTER_SEQUENCE = re.compile(
@@ -213,10 +292,14 @@ class PublicLabDirectoryConflict(ValueError):
     """The original row identity does not agree across directory excerpts."""
 
 
-def public_lab_directory(evidence: list[Evidence]) -> list[tuple[int | None, str, Evidence]]:
-    """Keep one public name per original row. Never return the rest of the chunk."""
-    rows = {}
-    unnumbered = {}
+def public_lab_directory(evidence: list[Evidence]) -> list[tuple[int | None, str, list[Evidence]]]:
+    """Keep one public name per original row, with every agreeing source kept.
+
+    Versions that agree on the row (only punctuation/locator differ) still each
+    carry a real locator, so all of them stay citable.
+    """
+    rows: dict[int, tuple[str, list[Evidence]]] = {}
+    unnumbered: dict[str, tuple[str, list[Evidence]]] = {}
     for item in evidence:
         content = item.chunk.content
         labels = _LAB_NAME_FIELD.findall(content)
@@ -231,18 +314,22 @@ def public_lab_directory(evidence: list[Evidence]) -> list[tuple[int | None, str
             raise PublicLabDirectoryConflict("An excerpt has conflicting original row numbers")
         if sequences:
             sequence = next(iter(sequences))
-            previous_name, _ = rows.setdefault(sequence, (name, item))
+            previous_name, items = rows.setdefault(sequence, (name, [item]))
             if _lab_key(previous_name) != _lab_key(name):
                 raise PublicLabDirectoryConflict("The same original row has different lab names")
+            if item not in items:
+                items.append(item)
         else:
-            unnumbered.setdefault(_lab_key(name), (name, item))
+            previous_name, items = unnumbered.setdefault(_lab_key(name), (name, [item]))
+            if item not in items:
+                items.append(item)
     numbered_names = {_lab_key(name) for name, _ in rows.values()}
     entries = [
-        (number, name, item) for number, (name, item) in sorted(rows.items())
+        (number, name, items) for number, (name, items) in sorted(rows.items())
     ] + [
-        (None, name, item) for key, (name, item) in unnumbered.items() if key not in numbered_names
+        (None, name, items) for key, (name, items) in unnumbered.items() if key not in numbered_names
     ]
     return [
-        (number, name, item) for number, name, item in entries
+        (number, name, items) for number, name, items in entries
         if _ROSTER_NAME.fullmatch(name) and not re.search(r"电话|邮箱|报名|招募|接收|名额|截止|\d{7,}", name)
     ]

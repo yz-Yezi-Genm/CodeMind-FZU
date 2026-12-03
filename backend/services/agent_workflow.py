@@ -447,9 +447,12 @@ class AgentWorkflow:
         if not directory:
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "暂无可核验的实验室名称。")
         names, citations = [], []
-        for number, name, item in directory[:self.top_k]:
+        for number, name, items in directory[:self.top_k]:
             names.append(f"- {name}" + (f"（原表序号 {number}）" if number else ""))
-            citations.append(item.citation().model_copy(update={"excerpt": name}))
+            for item in items:
+                citation = item.citation().model_copy(update={"excerpt": name})
+                if citation not in citations:
+                    citations.append(citation)
         message = f"已核验 {len(directory)} 条实验室记录，以下列出 {len(names)} 条，完整资料见来源。"
         warnings = []
         if evidence[0].mode == AnswerMode.HISTORICAL:
