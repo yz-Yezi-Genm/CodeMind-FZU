@@ -653,6 +653,24 @@ class AgentWorkflow:
         except Exception:
             return False
 
+    @staticmethod
+    def _deadline_year_context(content: str, scope: PolicyScope) -> int | None:
+        """A year may fill a month-day deadline only when the text makes it unambiguous.
+
+        The year comes from the excerpt itself or from an explicit year in the
+        question.  A single-year query is enough; conflicting query periods or
+        several different years in the excerpt are not.  Index metadata is
+        deliberately excluded: ``deadline_on`` is only used to cross-check.
+        """
+        years = {int(match) for match in re.findall(r"(?<!\d)(20\d{2})\s*年", content)}
+        if len(years) > 1:
+            return None
+        asked = {period.start for period in scope.periods
+                 if period.end is None or period.end == period.start}
+        if len(asked) > 1 or (years and asked and years != asked):
+            return None
+        return next(iter(years or asked), None)
+
     def _answer_closed_recruitment(
         self, request: AgentRequest, scope: PolicyScope, notices: list[Evidence],
     ) -> AgentResult:
@@ -664,7 +682,7 @@ class AgentWorkflow:
                 if not item.period:
                     continue
                 recorded = item.metadata.deadline_on
-                default_year = recorded.year if recorded else (None if item.period.endswith("学年") else int(item.period[:4]))
+                default_year = self._deadline_year_context(item.chunk.content, scope)
                 dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
                 if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
                     raise ValueError("Recruitment deadline disagrees with the indexed source")

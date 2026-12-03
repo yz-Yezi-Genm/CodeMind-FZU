@@ -177,6 +177,7 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
 | S4-08 | 2026-12-03 | answered | historical | 1 | 原文载明 2026-10-31 已截止；deadline_on 仅核对 | 通过（#75） | `test_s4_08_...` |
 | S4-08 无正文日期 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 结构化 R3 有 deadline_on 但原文无日期→不补日期 | 通过（#75） | `test_s4_08_structured_notice_without_date_...` |
+| S4-08 仅月日、年度不明 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 原文仅「10月31日」、问句为跨年学年→不得用 deadline_on 补年份 | 通过（#75） | `test_s4_08_month_day_without_year_context_...` |
 | S4-08 普通叙述 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 只提字段名、无字段值→不借用 deadline_on | 通过（#75） | `test_s4_08_prose_keywords_...` |
 | S4-08 普通学院通知 | 2026-12-03 | needs_clarification | null | 0 | 不误识别为实验室招募 | 通过（#75） | `test_s4_08_generic_college_...` |
 | S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |

@@ -1096,6 +1096,21 @@ class A4S4RegressionTests(A4TestCase):
         self.assertInsufficient(result)
         self.assertEqual(result.citations, [])
 
+    async def test_s4_08_month_day_without_year_context_is_insufficient(self):
+        """S4-08 负向：原文只有月日、问句是跨两个自然年的学年 → 不得用 deadline_on 补年份。"""
+        pkg = r3_notice("s408my", "EDA创新实验室", year=2025, status="expired",
+                        deadline=date(2025, 10, 31))
+        pkg.metadata.title = "EDA创新实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2025—2026学年EDA创新实验室报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+        self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
+
     async def test_s4_08_blocked_when_source_not_released(self):
         """S4-08 阻塞态（P1）：资料未开放检索（retrieval_status=blocked）→ 证据不足。
 
