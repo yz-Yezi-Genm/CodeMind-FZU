@@ -348,7 +348,13 @@ def _year_reply(text: str) -> str | None:
 
 
 def _previous_lab_topic(turns: list[ConversationTurn]) -> str | None:
-    """Find the latest user topic, passing only short contact and time replies."""
+    """Find the latest user lab topic, passing only short contact and time replies.
+
+    Consecutive lab turns that name different labs are ambiguous: the caller
+    must not pick one of them for the current contact follow-up.
+    """
+    labs: set[str] = set()
+    latest: str | None = None
     for turn in reversed(turns):
         if turn.role != LLMRole.USER:
             continue
@@ -356,8 +362,19 @@ def _previous_lab_topic(turns: list[ConversationTurn]) -> str | None:
         if (_CONTACT_FOLLOW_UP.fullmatch(text) or _year_reply(text)
                 or _PUBLIC_BATCH.fullmatch(text.rstrip("呢。.!？?").strip())):
             continue
-        return text if _topics(text) == {3} else None
-    return None
+        if _topics(text) != {3}:
+            break
+        named = {
+            _lab_key(name) for match in _LAB_SUBJECT.finditer(text)
+            if (name := _clean_lab_label(match["name"])) and _lab_key(name) not in _GENERIC_LAB_NAMES
+        }
+        if not named:
+            break
+        labs.update(named)
+        if len(labs) > 1:
+            return None
+        latest = latest or text
+    return latest
 
 
 def _bare_lab_acronym(text: str) -> str | None:
@@ -421,12 +438,16 @@ def _resolve_lab_contact(follow_up: re.Match[str], topic: str, query: str) -> st
 def contextual_request(request: AgentRequest) -> AgentRequest:
     """Keep one recent user topic and the latest values of recognized slots."""
     query = request.query.strip()
-    if (contact := _CONTACT_FOLLOW_UP.fullmatch(query)) and (topic := _previous_lab_topic(request.history)):
-        # Carry the lab name plus the year and batch named in the previous topic;
-        # time markers written in this contact turn win.  If the previous topic
-        # does not name a unique lab, leave the subject open.
-        return request.model_copy(update={"query": _resolve_lab_contact(contact, topic, query) or query,
-                                         "history": []})
+    if contact := _CONTACT_FOLLOW_UP.fullmatch(query):
+        topic = _previous_lab_topic(request.history)
+        if topic:
+            # Carry the lab name plus the year and batch named in the previous
+            # topic; time markers written in this contact turn win.
+            return request.model_copy(update={"query": _resolve_lab_contact(contact, topic, query) or query,
+                                             "history": []})
+        # No unique lab in the recent lab turns: do not let a later generic
+        # history trim pick one of several labs for this follow-up.
+        return request.model_copy(update={"history": []})
 
     batch_reply = _PUBLIC_BATCH.fullmatch(query.rstrip("呢。.!？?").strip())
     turns = request.history
@@ -782,6 +803,20 @@ class PolicyScope:
         text = request.query
         fact_question = text
         reply = text.strip().rstrip("呢。.!？?")
+        inherited_lab = None
+        if request.history and _LAB_CONTACT.search(fact_question) and not _named_labs(fact_question):
+            # Only the lab slot is inherited, and only when the history names one
+            # single lab.  Year and batch stay independent: an explicit value in
+            # this turn always wins over the previous turn.
+            labs = {
+                _lab_key(name): name
+                for turn in request.history
+                for match in _LAB_SUBJECT.finditer(turn.content)
+                if (name := _clean_lab_label(match["name"])) and _lab_key(name) not in _GENERIC_LAB_NAMES
+            }
+            if len(labs) == 1:
+                inherited_lab = next(iter(labs.values()))
+                fact_question = inherited_lab + "\n" + fact_question
         if request.history and (_BARE_PERIOD.fullmatch(reply) or _PERIOD.fullmatch(reply)
                                 or _RELATIVE_PERIOD.fullmatch(reply)):
             fact_question = "\n".join(turn.content for turn in request.history)
@@ -805,8 +840,14 @@ class PolicyScope:
         public_lab = PublicLabQuestion.parse(fact_question)
         lab_contact = LabContactQuestion.parse(fact_question)
         lab_recruitment = LabRecruitmentQuestion.parse(fact_question)
-        batch_name = (public_lab_batch_name(fact_question)
-                      if public_lab or lab_contact or lab_recruitment else None)
+        batch_name = None
+        if public_lab or lab_contact or lab_recruitment:
+            batch_name = public_lab_batch_name(fact_question)
+            if batch_name is None:
+                for turn in reversed(request.history):
+                    batch_name = public_lab_batch_name(turn.content)
+                    if batch_name is not None:
+                        break
         if public_lab or lab_contact or lab_recruitment:
             current |= bool(re.search(r"现有|现阶段|如今|当下", request.query if lab_contact else text))
         return cls(

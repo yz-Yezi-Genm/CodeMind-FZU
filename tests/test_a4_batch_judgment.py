@@ -709,13 +709,8 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B20 同批次联系人冲突（裁决 #3）----
 
-    @unittest.expectedFailure
     async def test_b20a_same_batch_conflicting_contacts_must_not_merge(self):
-        """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。
-
-        已知缺陷 D-A4-05：现实现把两份 R3 的联系人合并成
-        「联系人：乙老师、甲老师。」，违反裁决 #3。
-        """
+        """B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。"""
         result = await self.make([
             r3_notice("b20a1", "EDA创新实验室", year=2026, contact="甲老师"),
             r3_notice("b20a2", "EDA创新实验室", year=2026, contact="乙老师"),
@@ -735,12 +730,8 @@ class A4RulingSupplementTests(A4TestCase):
 
     # ---- B21 current 两批（裁决 #4）----
 
-    @unittest.expectedFailure
     async def test_b21a_current_two_batches_ask_which_batch_first(self):
-        """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。
-
-        已知缺陷 D-A4-06：现实现直接返回 `LAB_CONTACT_CONFLICT` 证据不足，未先追问。
-        """
+        """B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。"""
         fut = date(2027, 3, 31)
         result = await self.make([
             r3_notice("b21a1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
@@ -750,6 +741,78 @@ class A4RulingSupplementTests(A4TestCase):
         ], "EDA实验室联系人是谁？")
         self.assertClarification(result)
         self.assertIn("批", result.clarifying_question)
+
+    async def test_b21b_explicit_second_batch_uses_only_that_batch(self):
+        """B21-b：明确选择第二批后，只引用第二批资料，不得混入第一批联系人。"""
+        fut = date(2027, 3, 31)
+        first = r3_notice("b21b1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=fut)
+        second = r3_notice("b21b2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批",
+                           status="current", deadline=fut)
+        result = await self.make([first, second], "第二批EDA创新实验室的联系人是谁？")
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+        self.assertTrue(result.citations)
+        self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
+                        msg="citation 只能来自第二批")
+
+    async def test_b21d_year_choice_uses_only_that_years_batch(self):
+        """B21-d：先追问年度，再明确选「2027 年第一批」→ 只使用 2027 年第一批证据。"""
+        first = r3_notice("b21d1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=date(2027, 3, 31))
+        second = r3_notice("b21d2", "EDA创新实验室", year=2027, contact="乙老师", batch="第一批",
+                           status="current", deadline=date(2028, 3, 31))
+        asked = await self.make([first, second], "EDA创新实验室联系人是谁？")
+        self.assertClarification(asked)
+        self.assertIn("年", asked.clarifying_question)
+        result = await self.make_with_history(
+            [first, second], "2027 年第一批的联系人呢？", history=["EDA创新实验室联系人是谁？"],
+        )
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+        self.assertTrue(result.citations)
+        self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
+                        msg="citation 不得混入 2026 年第一批")
+
+    async def test_b21c_same_batch_name_across_years_asks_the_year(self):
+        """B21-c：2026 第一批与 2027 第一批都 current、联系人不同 → 追问年度而非只问批次。"""
+        first = r3_notice("b21c1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=date(2027, 3, 31))
+        second = r3_notice("b21c2", "EDA创新实验室", year=2027, contact="乙老师", batch="第一批",
+                           status="current", deadline=date(2028, 3, 31))
+        result = await self.make([first, second], "EDA创新实验室联系人是谁？")
+        self.assertClarification(result)
+        self.assertIn("年", result.clarifying_question, msg="批次名相同时必须按年度区分")
+
+    async def test_b21e_current_batch_wins_over_history_batch(self):
+        """B21-e：上一轮问第一批，本轮追问第二批 → 第二批必须覆盖历史批次。"""
+        first = r3_notice("b21e1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批")
+        second = r3_notice("b21e2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批")
+        result = await self.make_with_history(
+            [first, second], "第二批的联系人呢？",
+            history=["2026年第一批EDA创新实验室联系人是谁？"],
+        )
+        self.assertAnsweredHistorical(result)
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+
+    async def test_b21f_multiple_historical_labs_are_not_inherited(self):
+        """B21-f：历史出现多个实验室名称、本轮未点名 → 不得擅自继承其中一个。"""
+        packages = [
+            r3_notice("b21f1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批"),
+            r3_notice("b21f2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批"),
+            r3_notice("b21f3", "数据智能实验室", year=2026, contact="丙老师", batch="第一批"),
+            r3_notice("b21f4", "数据智能实验室", year=2026, contact="丁老师", batch="第二批"),
+        ]
+        result = await self.make_with_history(
+            packages, "第二批的联系人呢？",
+            history=["2026年第一批EDA创新实验室联系人是谁？",
+                     "2026年第一批数据智能实验室联系人是谁？"],
+        )
+        self.assertNotEqual(result.status, "answered", msg="多个历史实验室时不得猜测")
+        self.assertEqual(result.citations, [])
 
     # ---- B22 批次元数据校验（裁决 #7；#68 已实现，BLOCKED 解除）----
 
