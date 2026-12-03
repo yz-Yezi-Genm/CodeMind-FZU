@@ -1,0 +1,71 @@
+### Result
+[{"query":"我参加的竞赛可以认定创新学分吗？","sent_conversation_id":null,"conversation_id":"f41ec8de-3163-43f8-9d93-13692cee374a","request_id":"e42a4af1-5be1-4288-afaa-af3d1a47c832","status":"needs_clarification","mode":null,"citations":0},{"query":"我的作品名称是基于多源数据的城市交通流量预测。","sent_conversation_id":"f41ec8de-3163-43f8-9d93-13692cee374a","conversation_id":"f41ec8de-3163-43f8-9d93-13692cee374a","request_id":"edf5172c-33ef-4b05-a077-9d299605897e","status":"needs_clarification","mode":null,"citations":0},{"query":"2026年优秀学生综合奖学金申请需要提交什么材料？","sent_conversation_id":null,"conversation_id":"168a0530-9ca0-458f-8e80-9d851e256f07","request_id":"3240830d-76cd-4ea9-bfb5-72735ae10223","status":"answered","mode":"current_policy","citations":1},{"query":"2026年优秀学生综合奖学金金额是多少？","sent_conversation_id":"168a0530-9ca0-458f-8e80-9d851e256f07","conversation_id":"168a0530-9ca0-458f-8e80-9d851e256f07","request_id":"faedd15d-e853-4dab-9a6b-41432166021c","status":"insufficient_evidence","mode":"insufficient_data","citations":0},{"query":"申请推免需要满足哪些基本条件？","sent_conversation_id":null,"conversation_id":"285f102f-8465-42a0-8845-40b763e4a756","request_id":"c2d6c284-6ea8-4186-9e40-f007e4f66779","status":"insufficient_evidence","mode":"insufficient_data","citations":0},{"query":"学院有哪些可以参与科研实践的实验室？","sent_conversation_id":null,"conversation_id":"3626e78f-3ebc-464e-804a-8c521cea9396","request_id":"af627731-9dc8-4504-9ab1-ff9a306425b1","status":"insufficient_evidence","mode":"insufficient_data","citations":0}]
+### Ran Playwright code
+```js
+await (// Playwright CLI run-code. Use the local stage2_offline_app test server.
+async (page) => {
+  const records = [];
+  const input = page.locator('#ask-input');
+  function check(value, message) {
+    if (!value) throw new Error(message);
+  }
+  await page.getByLabel('用户名', { exact: true }).fill('demo');
+  await page.getByLabel('密码', { exact: true }).fill('123456');
+  await page.getByRole('button', { name: '登录', exact: true }).click();
+  await page.getByText('后端已连接', { exact: true }).waitFor();
+
+  async function submit(query, conversationId, expectedStatus) {
+    const turnIndex = await page.locator('.student-turn').count();
+    await input.fill(query);
+    const [reply] = await Promise.all([
+      page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/v1/ask'),
+      input.press('Enter'),
+    ]);
+    const sent = reply.request().postDataJSON();
+    const body = await reply.json();
+    check(sent.query === query && sent.conversation_id === conversationId, '请求问题或会话 ID 有误');
+    check(reply.status() === 200 && body.status === expectedStatus, '问答结果与离线样例不符');
+    check(body.request_id && body.request_id === reply.headers()['x-request-id'], '请求编号不匹配');
+    check(body.conversation_id && (!conversationId || conversationId === body.conversation_id), '响应会话 ID 有误');
+    const heading = { answered: '已回答', needs_clarification: '需要补充信息', insufficient_evidence: '证据不足' };
+    const turn = page.locator('.student-turn').nth(turnIndex);
+    await turn.getByRole('heading', { name: heading[expectedStatus], exact: true }).waitFor();
+    const content = body.clarifying_question || body.answer;
+    check((await turn.locator('.student-answer > p').allTextContents()).includes(content), '正文与响应不符');
+    if (expectedStatus === 'answered') {
+      check(body.citations.length > 0, '缺少检索引用');
+      for (const citation of body.citations) {
+        const details = turn.locator('details').filter({ has: page.getByText(citation.title, { exact: true }) });
+        await details.locator('summary').click();
+        await details.getByText(citation.excerpt, { exact: true }).waitFor();
+        check(!citation.locator || (await details.textContent()).includes(citation.locator), '定位未显示');
+        check(new URL(citation.source_url).hostname === 'example.invalid' && await details.getByRole('link').count() === 0,
+          '合成测试引用不应出现可点击链接');
+      }
+    } else {
+      check(body.citations.length === 0 && await turn.locator('details').count() === 0, '额外引用');
+    }
+    records.push({ query, sent_conversation_id: conversationId, conversation_id: body.conversation_id,
+      request_id: body.request_id, status: body.status, mode: body.answer_mode, citations: body.citations.length });
+    return body.conversation_id;
+  }
+  for (const [scene, title, expected, query] of [
+    ['s1', '竞赛认定', 'needs_clarification'],
+    ['s2', '奖学金申请', 'answered', '2026年优秀学生综合奖学金申请需要提交什么材料？'],
+    ['s3', '推免条件咨询', 'insufficient_evidence'],
+    ['s4', '学院资源导航', 'insufficient_evidence'],
+  ]) {
+    await page.locator('#new-chat').click();
+    await page.getByRole('button', { name: new RegExp(title) }).click();
+    const session = await submit(query || await input.inputValue(), null, expected);
+    await page.screenshot({ path: scene + '-offline.png', fullPage: true });
+    if (scene === 's1') await submit('我的作品名称是基于多源数据的城市交通流量预测。', session, 'needs_clarification');
+    if (scene === 's2') await submit('2026年优秀学生综合奖学金金额是多少？', session, 'insufficient_evidence');
+  }
+  return records;
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5183/
+- Page Title: CodeMind-FZU · 学生端
