@@ -1,0 +1,17 @@
+### Result
+{"url":"https://www.fzu.edu.cn/","httpStatus":200,"title":"福州大学"}
+### Ran Playwright code
+```js
+await (// Inspect the browser navigation to the cited school URL independently of Mock data.
+async (page) => {
+  const response = await page.goto('https://www.fzu.edu.cn/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  return { url: page.url(), httpStatus: response?.status(), title: await page.title() };
+}
+)(page);
+```
+### Page
+- Page URL: https://www.fzu.edu.cn/
+- Page Title: 福州大学
+- Console: 4 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli\console-2026-12-03T13-48-51-122Z.log#L1-L4
