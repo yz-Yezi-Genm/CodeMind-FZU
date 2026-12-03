@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" modified="2026-12-02T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-04T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
   <diagram name="知识库与R3R4检索流程图" id="beta-kb-r3r4">
     <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
       <root>
@@ -13,13 +13,13 @@
         <mxCell id="n1" value="processed/ 已技术处理 · 仍需审核&#10;不允许进入正式问答" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="600" y="56" width="400" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="n2" value="approved/ 核验 + 最终人工审核&#10;manifest 包 · human_approved · ENABLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n2" value="approved/ 核验 + 最终人工审核&#10;human_approved=true 且 ENABLED 才放行；9 包签核仍 blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="1080" y="56" width="400" height="50" as="geometry" />
         </mxCell>
         <mxCell id="n3" value="文档解析器：Markdown / TXT 解析切片&#10;解析包默认 blocked；不联网、不写库、不建索引" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="136" width="480" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="n4" value="资料加载门禁（alpha_corpus）&#10;拒绝符号链接/目录外引用/重复版本；校验审核标记与 ENABLED；输出加载报告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n4" value="资料加载门禁（alpha_corpus）&#10;拒绝符号链接/目录外引用/重复版本；签核≠ENABLED；输出加载报告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="212" width="480" height="58" as="geometry" />
         </mxCell>
         <mxCell id="n5" value="索引准入与完整性检查&#10;EXTRACTED/REVIEWED · 非 DISABLED · 有可检索词 · SHA-256；失败撤旧版本标 FAILED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
@@ -139,7 +139,7 @@
             <mxPoint x="800" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-02 | 检索命中不等于资料可用；BM25 结果仍须经过证据门禁与业务规则核验" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 检索命中不等于资料可用；签核不等于 ENABLED；BM25 结果仍须经过证据门禁与业务规则核验" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="970" width="1000" height="25" as="geometry" />
         </mxCell>
       </root>
