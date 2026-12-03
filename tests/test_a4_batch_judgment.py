@@ -674,6 +674,16 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertInsufficient(result)
         self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
 
+    async def test_b19i_different_contact_detail_is_version_conflict(self):
+        """B19-⑨：同一 record 多版本联系方式不同 → POLICY_VERSION_CONFLICT。"""
+        p1 = r3_notice("b19i", "EDA创新实验室", year=2026, version="v1")
+        p2 = r3_notice("b19i", "EDA创新实验室", year=2026, version="v2")
+        p2.chunks[0].content = p2.chunks[0].content.replace(
+            "contact@example.invalid", "other@example.invalid")
+        result = await self.make([p1, p2], "2026年EDA实验室联系人是谁？")
+        self.assertInsufficient(result)
+        self.assertEqual([w.code for w in result.warnings], ["POLICY_VERSION_CONFLICT"])
+
     async def test_b19h_other_substantive_body_change_is_version_conflict(self):
         """B19-⑧：研究方向之外的正文有实质新增 → POLICY_VERSION_CONFLICT。"""
         p1 = roster("b19h", ["EDA实验室"], year=2026, version="v1")
