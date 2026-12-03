@@ -13,12 +13,12 @@
 
 | 序号 | 检查项 | 验证结论 | 关键实测结果 |
 |---|---|---|---|
-| 1 | 九包 manifest、SHA-256 与原始资料定位 | **PASS** | 两份 manifest（`beta-2026-11-23/manifest.json` 7 个 `true` + `qinghe-b8-2026-11-23/manifest.json` 2 个 `true`）与 9 包元数据完全一致；9 包共 29 项 `ParsedFile` 磁盘存在且 SHA-256 100% 匹配；514/514 片段均具备非空 `locator`、`original_file_key`、`original_locator` 且 `locator_note` 字符区间与转换稿逐字一致 |
+| 1 | 九包 manifest、SHA-256 与原始资料定位 | **PASS** | 两个构建校验程序（`build_beta_policy_review --check`、`build_qinghe_b8 --check`）与放行前验收脚本联合验证 manifest、资料包元数据及关键状态一致性（`beta-2026-11-23/manifest.json` 7 个 `true` + `qinghe-b8-2026-11-23/manifest.json` 2 个 `true`）；9 包共 29 项 `ParsedFile` 磁盘存在且 SHA-256 100% 匹配；514/514 片段均具备非空 `locator`、`original_file_key`、`original_locator` 且 `locator_note` 字符区间与转换稿逐字一致 |
 | 2 | 总片段数量是否为 514 | **PASS** | 9 包总计 **514 片段**：S1 = 310（224 + 86）、S2 = 127（59 + 33 + 35）、S3 = 29（20 + 9）、S4 = 48（24 + 24）；`record_code` 与 `version_id` 均 9/9 唯一 |
 | 3 | 旧青禾 35 片段混合包未重复加载 | **PASS** | `beta-2026-11-23/qinghe.json`（35 片段，`计算机学院-2026-青禾计划`）保持 `human_approved=false`、`retrieval_status=blocked`；`qinghe-b8-2026-11-23/manifest.json` 显式声明 `supersedes_for_s4`；不在 9 包选择集内，内存放行演练枚举与检索均 0 加载 |
 | 4 | R3 / R4 独立登记且历史状态保留 | **PASS（待组长确认关闭修复复核标记）** | R3（`计算机学院-2026-青禾计划-R3`，`实验室与科研团队`，`expired`，24 片段）与 R4（`计算机学院-2026-青禾计划-R4`，`研究方向与公开介绍`，`historical`，24 片段）独立登记、独立 `version_id`；R3 片段中残留错误 `http://<email>` 链接为 **0**（22 处 `mailto:` 正常）；两包 `temporal_notes.technical_review_status` 仍为 `pending_group_lead_recheck_after_email_link_repair` |
 | 5 | BM25 加载、索引与 Citation 定位 | **PASS** | **磁盘现态（blocked）**：9 包 514 片段离线索引 0 告警，元数据和片段点查全 `None`，`list_document_metadata()` 为空，四方向正式检索命中全 0；**内存演练（dry-run `enabled`，零磁盘写入）**：9/9 包通过 `DocumentMetadata.validate_retrieval_gate()` 与 `LocalBM25Retriever` 索引（514/514，0 告警），9/9 包在代表性四领域查询中全部命中 **Rank #1** 且成功构造严格 `backend.contracts.Citation` DTO（含非空 `locator`、`original_locator`、来源与时效状态） |
-| 6 | 放行准备 PR 与检查报告 | **READY（Draft / 仅准备不放行）** | 本报告及只读验收脚本随放行准备 PR 提交；待组长确认全部阻塞项并授权后，再由正式放行提交落地 `approved/` |
+| 6 | 放行前技术验收 PR 与检查报告 | **READY（独立验收成果，不执行正式放行）** | 本报告及只读验收脚本作为独立放行前技术验收 PR 提交；不在此 PR 中执行正式放行，待组长明确发出正式放行指令后再另开独立 PR 按获准范围落地 `approved/` |
 
 ---
 
