@@ -1,6 +1,10 @@
 # Beta 正式资料人工签核台账（未放行）
 
-审核记录独立于 #41 候选包技术交付。本分支同步限定范围人工签核台账、8份候选包的审核元数据及manifest；不写入approved目录、不开放正式检索，也不更改生产检索状态或生产代码。签核不等于正式入库，正式放行仍需组长另行授权、独立技术验收与放行流程。
+**2026-12-03状态核对：本轮9个交接包、514片段均已完成限定范围人工签核，包级和manifest对应标记均为严格布尔true（9/9、514/514）。全部仍为blocked：enabled_packages=0、approved_packages=0、正式检索命中0。#76已合并，青禾四处mailto修复及包级签核同步已完成。**
+
+第01—09节保留各次签核的原始快照，尤其第08、09节正文和章节哈希不改。其中“包级human_approved仍false”“7/9、466/514”“待技术修复”等是当时状态，**不能作为当前状态**；当前逐包结果与manifest口径以[第10节](#10-2026-12-03状态核对与当前交接口径)及[最新交接报告](beta-policy-handoff-validation.json)为准。本次是状态核对，不产生新的签核日期或检索放行。
+
+审核记录独立于#41候选包技术交付。当前交接为原七包加青禾R3/R4两包；原8包/501片段批次及其签核登记仍保留旧青禾混合包作追溯基线，不能作为九包总数。签核不等于正式入库，正式放行仍需组长另行授权、独立技术验收与放行流程。
 
 | 审核顺序 | 资料 | 片段 | 人工结论 | 建议时效 | 正式检索 |
 | --- | --- | ---: | --- | --- | --- |
@@ -155,3 +159,27 @@
 
 
 进度：9/9个候选包均已获得组长限定范围人工签核结论；其中7/9个包（466/514片段）已同步包级人工签核标记。青禾R3/R4仍待技术修复或签核标记同步；0/9包正式放行，全部保持blocked。
+
+
+## 10 2026-12-03状态核对与当前交接口径
+
+核对基线：`main@ed22c7885a103cf1da5b3a57debb22447f374257`，包含已合并#76。当前限定范围签核及包内标记同步为9/9、514/514；正式检索放行为0/9。下表与审核清单、两个manifest及交接报告逐包对照，不将台账中的旧快照计数当作当前计数。
+
+| 场景 | 候选包 | 片段 | 原签核日期/审核人 | 包human_approved | manifest human_approved | 时效 | 检索 |
+|---|---|---:|---|---|---|---|---|
+| S1 | [competition](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json) | 224 | 2026-11-24 / 组长 | true | true | current | blocked |
+| S1 | [innovation](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json) | 86 | 2026-11-24 / 组长 | true | true | current | blocked |
+| S2 | [scholarship](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json) | 59 | 2026-11-24 / 组长 | true | true | current | blocked |
+| S2 | [college-scholarship](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json) | 33 | 2026-11-25 / 组长 | true | true | expired | blocked |
+| S2 | [xinghuo](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json) | 35 | 2026-11-25 / 组长 | true | true | expired | blocked |
+| S3 | [recommendation](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json) | 20 | 2026-11-29 / 组长 | true | true | expired | blocked |
+| S3 | [retest](../../../knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json) | 9 | 2026-11-25 / 组长 | true | true | expired | blocked |
+| S4 | [qinghe-r3](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json) | 24 | 2026-11-25 / 组长 | true | true | expired | blocked |
+| S4 | [qinghe-r4](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json) | 24 | 2026-11-25 / 组长 | true | true | historical | blocked |
+
+- 原七包的签核依据为[已有登记](beta-human-approval-registry.json)中对应approved_scoped记录；R3/R4依据本台账第08/09节，保留原2026-11-25审核人、日期、范围及特殊限制。状态核对日不替代原签核日。
+- 原批次manifest仍有8条、501片段，其中7条true/466片段，旧qinghe.json为false/35片段；B8 manifest有2条、48片段，2条均true。当前交接排除旧混合包，因此是7+2=9包、466+48=514片段。原八包登记中的human_approved_packages=7没有错误，不得为凑九包改成9或给旧包继承签核。
+- 第08节邮箱href问题已由#76修复为mailto，原始href/单元格/原件SHA完整保留；第09节R4原始正文及链接不改。技术修复完成不增加签核范围，也不构成正式A4通过。
+- R3仍expired，deadline_on=2026-10-31；R4仍historical。不得证明当前仍招募、当前接收资格、实时剩余名额、联系方式仍有效或当前研究方向未变化；R4不替代R3的接收条件及报名流程。同名记录、缺失值和第08、16/17、18、22、23条特殊说明继续保留。
+- 当前所有九包仍blocked，approved中正式包数0，四领域正式检索命中均0。未经组长另行授权不得enabled或移入approved；本轮不开展真实Qwen/正式业务验收。
+- 本轮核对入口与证据：[审核清单](beta-policy-approval-checklist.md)、[交接验证报告](beta-policy-handoff-validation.json)、[状态检查日志](beta-policy-status-checks.txt)、[结果记录](beta-policy-status-check-results.json)。
