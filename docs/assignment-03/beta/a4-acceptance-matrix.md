@@ -1,7 +1,12 @@
 # A4 学院资源导航 · 验收矩阵
 
-> 负责人：林彦翔、雷葭雨　｜　版本：v1.5（2026-11-29）　｜　依据：`resource-navigation-design.md` §3.7、§4.1、`business-rules.md` §7
-> 状态：**九项组长裁决已同步；A4 v1.5 已由 PR #65（`6a07a3b`，`main@081eac4`）独立执行：36 passed / 1 skipped / 12 xfailed，A4 未通过**。B22、S4-17 及 P1 前置场景按 BLOCKED 记录；S4-23b 正式资料 BLOCKED，合成正向回归失败 D-A4-09。不提前宣布验收通过。
+> 负责人：林彦翔、雷葭雨　｜　版本：**v1.6（2026-12-03，仅更新执行结果，裁决口径未变）**　｜　依据：`resource-navigation-design.md` §3.7、§4.1、`business-rules.md` §7
+> 状态（2026-12-03，`main@ed22c78`，含 #73/#74）：**A4 专项 60 passed / 5 xfailed（65 个测试方法，0 pytest skip / 0 failed）**。
+> 相较 #65 基线（42/11），#73 修复 D-A4-05/06、#74 修复 D-A4-02/12，共 6 项由 xfail 转通过。
+> **剩余 5 个 xfail 中，B8（D-A4-01）、B24-a（D-A4-07）、B25-a/b（D-A4-08）为已知范围外未修项**，
+> 按组长要求保留、不删除；**S4-08（D-A4-13）为 #66 引入的回归，仍未修复，另行跟踪**。
+> **S4-17 继续记业务 BLOCKED**（P3：R1 通知目录未入库），不因无 pytest skip 而视为解除。
+> A4 仍不宣布通过。
 
 ---
 
@@ -80,14 +85,14 @@ B1—B17 的合成数据由验收负责人按《A4测试数据设计》在本地
 
 | 编号 | 测试条件 | 预期结果 | 2026-11-29 实测（#65） | 对应裁决 |
 | --- | --- | --- | --- | --- |
-| B18 | 多轮联系人追问：先问「2025 年 EDA 实验室怎么报名」，再问「联系人是谁」；另测先问「2026 年第一批 EDA 实验室…」，再问「联系人是谁」；再测中途换主题 | 本轮缺少年度/批次时继承最近一条相关用户消息的明确值，只补缺失槽位；本轮明确值优先；换主题或歧义不继承 | B18-a 失败（D-A4-04）；B18-b/c 通过 | #1 |
+| B18 | 多轮联系人追问：先问「2025 年 EDA 实验室怎么报名」，再问「联系人是谁」；另测先问「2026 年第一批 EDA 实验室…」，再问「联系人是谁」；再测中途换主题 | 本轮缺少年度/批次时继承最近一条相关用户消息的明确值，只补缺失槽位；本轮明确值优先；换主题或歧义不继承 | B18-a/b/c 全部通过（D-A4-04 已由 #66/#68 修复） | #1 |
 | B19 | 同一 `record_code` 的 import-1/import-2：① 仅受控错别字（当前唯一「试/式」）/标点/排版差异；② 实验室名称、研究方向或联系人不同；③ 仅 `version_no` 不同、相关事实一致；④ 仅 `original_locator` 不同、业务事实一致；⑤ 研究方向只差一个字符但含义不同；⑥ 来源 URL 不同、事实一致且来源可核验；⑦ 联系人不同；⑧ 研究方向之外正文实质新增；⑨ 联系方式（电话/邮箱）不同；⑩ 正文与 locator 相同、来源 URL 不同 | ①③⑥⑩ 归并，不触发多批次追问，不得仅凭 `version_no` 选版本；⑥ 保留各来源真实 URL 与定位；②④⑤⑦⑧⑨ 事实不一致时 `POLICY_VERSION_CONFLICT`；④ 两个定位均可追溯时保留各自定位，无法追溯不得引用 | ①—⑩ 通过（#74） | #2 |
-| B20 | 同年度多个 R3 包、原文无批次标注、同一实验室联系人不同；另测同一原文明确列出多位共同联系人 | 前者 `insufficient_evidence` / `insufficient_data`，不合并冲突联系人、不追问第几批；后者不按冲突处理 | a 失败（D-A4-05）；b 通过 | #3 |
-| B21 | 同年度原文标第一批、第二批，两批都 current、联系人不同；先不指定批次，再指定第二批 | 第一步 `needs_clarification` 追问第一批还是第二批；第二步只用第二批 current 资料，`answered` / `current_policy` | a 失败（D-A4-06） | #4 |
-| B22 | 批次名只写在 `temporal_notes["资料批次"]`：① 经人工审核且原始来源可追溯；② 未审核或无法追溯；③ 原文与元数据冲突 | ① 可参与识别并拆批；② 不得参与批次判断；③ 以原文为业务事实并记录冲突，冲突资料不参与归并。技术约定（王智洋 2026-11-29）：`资料批次` 只存原文批次名（第一批/第二批/春季批/秋招批），不存学年；无批次留空或 `None`；适用年度仍由 `item.period` 提取。审核为文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格为 `True`，由丁晓炜填报、罗宇泽签核。来源定位唯一使用对象 `{"original_file_key": ..., "original_locator": ...}`，两字段非空且与 `ParsedChunk` 命名一致。不合格 fail-closed；冲突写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账。B22 实现由赵紫龙 #68（57e2c8d）承担；在 #68 合入并经 A4 验收前保持 **BLOCKED**。字段由丁晓炜填报、罗宇泽签核。 | BLOCKED（#68 待合入/验收；D-A4-10） | #7 |
+| B20 | 同年度多个 R3 包、原文无批次标注、同一实验室联系人不同；另测同一原文明确列出多位共同联系人 | 前者 `insufficient_evidence` / `insufficient_data`，不合并冲突联系人、不追问第几批；后者不按冲突处理 | a 通过（#73 修复 D-A4-05）；b 通过 | #3 |
+| B21 | 同年度原文标第一批、第二批，两批都 current、联系人不同；先不指定批次，再指定第二批 | 第一步 `needs_clarification` 追问第一批还是第二批；第二步只用第二批 current 资料，`answered` / `current_policy` | a 通过（#73 修复 D-A4-06）；另 B21b—f 五例通过 | #4 |
+| B22 | 批次名只写在 `temporal_notes["资料批次"]`：① 经人工审核且原始来源可追溯；② 未审核或无法追溯；③ 原文与元数据冲突 | ① 可参与识别并拆批；② 不得参与批次判断；③ 以原文为业务事实并记录冲突，冲突资料不参与归并。技术约定（王智洋 2026-11-29）：`资料批次` 只存原文批次名（第一批/第二批/春季批/秋招批），不存学年；无批次留空或 `None`；适用年度仍由 `item.period` 提取。审核为文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格为 `True`，由丁晓炜填报、罗宇泽签核。来源定位唯一使用对象 `{"original_file_key": ..., "original_locator": ...}`，两字段非空且与 `ParsedChunk` 命名一致。不合格 fail-closed；冲突写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账。B22 实现由赵紫龙 #68（57e2c8d）承担；在 #68 合入并经 A4 验收前保持 **BLOCKED**。字段由丁晓炜填报、罗宇泽签核。 | ①—⑤ 通过（#68 实现，BLOCKED 已解除；D-A4-10 关闭） | #7 |
 | B23 | 同年度 R3、R4 并存、无不同批次标注；只验证实际问句的类别隔离 | 问实验室名录只枚举 R4，问联系人只枚举 R3，不跨类别取证据；**B23 不重复验收业务层批次身份归一化**（B5②由颜俊宇 #65 直接调用 public_lab_batch() 验证 R3/R4 批次身份；B23 类别隔离由赵紫龙 #68 测试覆盖），**无独立吴诗莹待补测试** | 通过（仅类别隔离） | #8 |
-| B24 | `适用届别=2027届`，另测届别无法换算、年度字段冲突 | 归一化批次年为 2026；保留原文；无法换算按缺失；年度冲突拒绝参与批次归并 | a 失败（D-A4-07）；b 通过 | #9 |
-| B25 | 完整 R4 名录 24 条，`top_k=20`；另造不足 24 条或名称解析失败的资料 | 固定句「共 N 条实验室记录，本次展示 K 条，完整表见来源」；N 为完整枚举去重后的有效记录数（本 fixture 为 24），K 为实际展示数；枚举/解析失败不得编造 N，也不得把展示数当 N | a/b 失败（D-A4-08） | #6 |
+| B24 | `适用届别=2027届`，另测届别无法换算、年度字段冲突 | 归一化批次年为 2026；保留原文；无法换算按缺失；年度冲突拒绝参与批次归并 | a **仍失败**（D-A4-07，范围外保留 xfail）；b 通过 | #9 |
+| B25 | 完整 R4 名录 24 条，`top_k=20`；另造不足 24 条或名称解析失败的资料 | 固定句「共 N 条实验室记录，本次展示 K 条，完整表见来源」；N 为完整枚举去重后的有效记录数（本 fixture 为 24），K 为实际展示数；枚举/解析失败不得编造 N，也不得把展示数当 N | a/b **仍失败**（D-A4-08，范围外保留 xfail） | #6 |
 
 **执行边界（2026-11-30 收尾）**：B5②只验证同年度 R3/R4 的业务批次身份归一化，由颜俊宇 #65 直接调用 public_lab_batch() 覆盖，**不验证实际问句跨类别枚举**；B23 只验证实际问句的类别隔离（问名录只枚举 R4、问联系人只枚举 R3），由赵紫龙 #68 测试覆盖，**不重复宣称完成业务层批次身份归一化**；**无独立吴诗莹待补测试**。B22 实现见 #68，但在 #68 合入并验收前保持 BLOCKED，不得标记通过。
 
@@ -116,77 +121,99 @@ B1—B17 的合成数据由验收负责人按《A4测试数据设计》在本地
 
 ## 6. 执行顺序与记录
 
-> **测试基线**：PR #65 的 `36 passed / 1 skipped / 12 xfailed` 在 `main@081eac4` 上执行；当前 PR #67 基线已是 `main@30d26b9`。以下结果保留为历史记录，不覆盖；#67 合并后需在最新 main 上重跑专项与全量测试并另行记录，不能直接把旧基线结果当成新基线结果。
+> **测试基线演进**（历史保留，不覆盖）：
+> 1. `main@081eac4`（PR #65 首版）：36 passed / 1 skipped / 12 xfailed
+> 2. `main@718039d`（#64/#66/#67/#68）：42 passed / 11 xfailed
+> 3. `main@fd7abc2`（#65 合并）：42 passed / 11 xfailed（与上轮一致）
+> 4. **`main@ed22c78`（#73/#74 合并，2026-12-03 本轮）：60 passed / 5 xfailed**
+>
+> 旧基线结果不得直接充当最新结论；每轮需在当轮 main 上重跑后记录。
 
-1. **已执行（PR #65 / `6a07a3b`，`main@081eac4`）**：B1—B17、B18—B25、S4-23b，以及 S4-03/04/05/06/08/10/19/20/23/24。自动化结果 **36 passed / 1 skipped / 12 xfailed**；A4 不能宣布通过，旧 `439 passed` 是 v1.4 口径，不计入。
-2. **实测失败（按缺陷编号跟踪）**：B5①（D-A4-02）、B8（D-A4-01）、B18-a（D-A4-04）、B19-①（D-A4-02）、B19-④（D-A4-12）、B20-a（D-A4-05）、B21-a（D-A4-06）、B24-a（D-A4-07）、B25-a/b（D-A4-08）、S4-23b（D-A4-09）。
-3. **BLOCKED**：B22（实现见赵紫龙 #68 57e2c8d，在 #68 合入并验收前仍 BLOCKED；D-A4-10）、S4-17（U4 待确认，P3 未满足）；P1 前置的 S4-01/02/07/08/13/18/22 正式验收仍按 P1 记 BLOCKED。
-4. **后续**：缺陷由实现侧在独立 S4 PR 修复后复测；复测前本表保持“失败/BLOCKED”，不得提前改“通过”。
+### 6.1 本轮（2026-12-03，`main@ed22c78`）
 
-B9 已随 PR #66 实现并完成回归（含裸大写 `EDA` 别名、三种别名命中同一记录、同 lab 多 `record_code` 不合并 citation），不再列为待执行项；B10 的类别互斥断言由 #66 补到工作流层。
+| 项 | 数值 |
+| --- | --- |
+| A4 专项 | **60 passed / 5 xfailed**（65 个测试方法，0 pytest skip / 0 failed） |
+| 全量 | 2 failed / 811 passed / 3 skipped / 5 xfailed / 452 subtests |
+| 全量 2 failed | 均为 `test_agent_workflow_qwen.py` 中 `human_approved` 断言未同步（#63/#76 数据变更），与 A4 无关 |
 
-S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 + 无当前 R3」，断言 `insufficient_evidence` / `insufficient_data`、`citations` 为空、不引用历史通知。
+**本轮修复确认（#73/#74，共 6 项 xfail → 通过）**
+
+| 缺陷 | 用例 | 修复 PR |
+| --- | --- | --- |
+| D-A4-02 | B5①(p/t/l)、B5①补充、B19① | #74 |
+| D-A4-12 | B19④ | #74 |
+| D-A4-05 | B20-a | #73 |
+| D-A4-06 | B21-a | #73 |
+
+**本轮新增正向覆盖（实现侧补测，+12 方法）**
+
+- B5①补充：`test_b5a4_extra_punctuation_is_normalised`
+- B19 扩展至 ⑩：`b19e`（单字方向差异）、`b19f`（不同可核验 URL 仍归并）、`b19g`（联系人不同）、`b19h`（正文实质新增）、`b19i`（联系方式不同）、`b19j`（同正文同 locator 不同 URL 保留两个来源）
+- B21 扩展：`b21b`（显式第二批只用该批）、`b21c`（跨年同名批次追问年份）、`b21d`（选定年份只用该年）、`b21e`（current 批次优先于历史）、`b21f`（多个历史实验室不继承）
+
+> 校验：两个 PR 提交中**删除 assert 数 = 0，新增 assert 数 = 36**，未出现放宽断言的情况。
+
+**保留的 5 个 xfail**
+
+| 用例 | 缺陷 | 性质 |
+| --- | --- | --- |
+| B8 | D-A4-01 全角 NFKC | 已知范围外未修，保留 |
+| B24-a | D-A4-07 届别换算 | 已知范围外未修，保留 |
+| B25-a / B25-b | D-A4-08 统计句 N/K | 已知范围外未修，保留 |
+| **S4-08** | **D-A4-13 报名截止问句回归** | **#66 引入的回归，仍未修复，单独跟踪** |
+
+**业务 BLOCKED**：S4-17（P3：R1 通知目录未入库），不因无 pytest skip 而视为解除。
+
+### 6.2 执行表（2026-12-03，`main@ed22c78`）
 
 | 用例 | 时间 | status | answer_mode | citations | 文本要点 | 结论 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | 2026-11-29 | answered | historical | 1 | 声明 2024 | 通过 | `test_b1_...` |
-| B2 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
-| B3 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
-| B4 | 2026-11-29 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
+| B1 | 2026-12-03 | answered | historical | 1 | 声明 2024 | 通过 | `test_b1_...` |
+| B2 | 2026-12-03 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
+| B3 | 2026-12-03 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
+| B4 | 2026-12-03 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
 | B5①(p) | 2026-12-03 | answered | historical | 1 | 标点差异归并 | 通过（#74） | `test_b5a1_...` |
-| B5①(t) | 2026-12-03 | answered | historical | 1 | 「试/式」受控错别字归并 | 通过（#74） | `test_b5a2_...` |
+| B5①(t) | 2026-12-03 | answered | historical | 1 | 错别字差异归并 | 通过（#74） | `test_b5a2_...` |
 | B5①(l) | 2026-12-03 | answered | historical | 1 | 排版差异归并 | 通过（#74） | `test_b5a3_...` |
-| B5①(x) | 2026-12-03 | answered | historical | 1 | 破折号/方括号标点归一化 | 通过（#74） | `test_b5a4_...` |
-| B5② | 2026-11-29 | — | — | — | R3/R4 批次身份相同（`PublicLabBatch(2026)`） | 通过 | `test_b5b_...` |
-| B6 | 2026-11-29 | answered | historical | 1 | 仅 2025，review_only 被过滤 | 通过 | `test_b6_...` |
-| B7 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | 通过 | `test_b7_...` |
-| B8 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 全角未归一化 | **失败**（D-A4-01） | `test_b8_...` |
-| B9 | 2026-11-29 | answered | historical | 1 | 别名命中 | 通过 | `test_b9_...` |
-| B10① / ② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 类别隔离 | 通过 | `test_b10a/b_...` |
-| B11 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b11_...` |
-| B12 | 2026-11-29 | answered | historical | 1 | 只答第二批 | 通过 | `test_b12_...` |
-| B13 | 2026-11-29 | answered | historical | 1 | 多包多版本归并 | 通过 | `test_b13_...` |
-| B14 | 2026-11-29 | answered | historical | 1 | 无「第 N 批」序号 | 通过 | `test_b14_...` |
-| B15 | 2026-11-29 | needs_clarification | null | 0 | 追问第几批 | 通过 | `test_b15_...` |
-| B16 | 2026-11-29 | answered | historical | 1 | 只用第二批（乙） | 通过 | `test_b16_...` |
-| B17 | 2026-11-29 | answered | historical | 2 | 合并两批 | 通过 | `test_b17_...` |
-| B18-a | 2026-11-29 | needs_clarification | null | 0 | 年度未继承 | **失败**（D-A4-04） | `test_b18a_...` |
-| B18-b | 2026-11-29 | answered | historical | 1 | 继承第一批（甲） | 通过 | `test_b18b_...` |
-| B18-c | 2026-11-29 | needs_clarification | null | 0 | 换主题不继承 | 通过 | `test_b18c_...` |
-| B19-① | 2026-12-03 | answered | historical | 1 | 标点差异归并 | 通过（#74） | `test_b5a1_...` |
-| B19-② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
-| B19-③ | 2026-11-29 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
-| B19-④ | 2026-12-03 | answered | historical | 2 | 两个真实定位均保留 | 通过（#74） | `test_b19d_...` |
-| B19-⑤ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 单字符语义不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19e_...` |
-| B19-⑥ | 2026-12-03 | answered | historical | 2 | 来源 URL 不同但事实一致→归并 | 通过（#74） | `test_b19f_...` |
-| B19-⑦ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 联系人不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19g_...` |
-| B19-⑧ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 其余正文实质变化→冲突 | 通过（#74） | `test_b19h_...` |
-| B19-⑨ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 联系方式不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19i_...` |
-| B19-⑩ | 2026-12-03 | answered | historical | 2 | 同正文同 locator、URL 不同→两来源均保留 | 通过（#74） | `test_b19j_...` |
-| B20-a | 2026-11-29 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
-| B20-b | 2026-11-29 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
-| B21-a | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
-| B22 | — | — | — | — | 实现见 #68，待合入/验收 | **BLOCKED**（#68 待合入） | `test_b22_...`(skip) |
-| B23 | 2026-11-29 | answered | historical | 1 | R3/R4 并存，问名录只枚举 R4、问联系人只枚举 R3 | 通过（仅类别隔离） | `test_b23_...` |
-| B24-a | 2026-11-29 | answered | historical | 1 | 输出「2027年历史名录」未换算 | **失败**（D-A4-07） | `test_b24a_...` |
-| B24-b | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 未凭空产生批次年 | 通过 | `test_b24b_...` |
-| B25-a | 2026-11-29 | answered | historical | 20 | 「已核验 24 条…」文案不符 | **失败**（D-A4-08） | `test_b25a_...` |
-| B25-b | 2026-11-29 | answered | historical | 5 | 文案不符（应「共 5 条…本次展示 5 条」） | **失败**（D-A4-08） | `test_b25b_...` |
-| S4-23b | 2026-11-29 | answered | **procedure_reference** | 1 | 应为 current_policy | **失败**（D-A4-09） | `test_s4_23b_...` |
-| S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
-| S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
-| S4-08 | 2026-11-29 | answered | historical | 1 | 声明 2026-10-31 已截止（仅 deadline_on=2026-10-31 已签核资料；正文兜底未验收） | 通过 | `test_s4_08_...` |
-| S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
-| S4-10 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
-| S4-17 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P3 未满足；U4 待确认，不纳入正式验收 | **BLOCKED** | `test_s4_17_...` |
-| S4-19 / 20 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前联系人/名额 | 通过 | `test_s4_19/20_...` |
-| S4-23/C3 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 无当前通知 | 通过 | `test_s4_23_...` |
-| S4-24 | 2026-11-29 | insufficient_evidence | insufficient_data | **0** | 不引用已截止历史通知 | 通过（负向达标） | `test_s4_24_...` |
+| B5①补 | 2026-12-03 | answered | historical | 1 | 多余标点归一化 | 通过（#74 新增） | `test_b5a4_...` |
+| B5② | 2026-12-03 | — | — | — | R3/R4 批次身份相同 | 通过 | `test_b5b_...` |
+| B6 | 2026-12-03 | answered | historical | 1 | 仅 2025 | 通过 | `test_b6_...` |
+| B7 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 两种不可用可区分 | 通过 | `test_b7_...` |
+| **B8** | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 全角未归一化 | **失败**（D-A4-01，范围外保留） | `test_b8_...` |
+| B9 | 2026-12-03 | answered | historical | 1 | 别名命中 | 通过 | `test_b9_...` |
+| B10①② | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 类别隔离 | 通过 | `test_b10a/b_...` |
+| B11—B17 | 2026-12-03 | 见各例 | — | — | 批次拆分/追问/指定批次 | 通过 | `test_b11 ... b17` |
+| B18-a | 2026-12-03 | answered | historical | 1 | 继承 2025 年度 | 通过（D-A4-04 已修） | `test_b18a_...` |
+| B18-b/c | 2026-12-03 | answered / needs_clarification | 对应 | 1 / 0 | 批次继承、换主题不继承 | 通过 | `test_b18b/c_...` |
+| B19①③⑥⑩ | 2026-12-03 | answered | historical | 1 | 归并类 | 通过（#74） | `test_b5a*/b19c/f/j` |
+| B19②④⑤⑦⑧⑨ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19b/d/e/g/h/i` |
+| B20-a | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 同批次联系人冲突不合并 | 通过（#73） | `test_b20a_...` |
+| B20-b | 2026-12-03 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
+| B21-a | 2026-12-03 | needs_clarification | null | 0 | current 两批先追问 | 通过（#73） | `test_b21a_...` |
+| B21b—f | 2026-12-03 | 见各例 | — | — | 指定批次/年份、current 优先、不继承多实验室 | 通过（#73 新增） | `test_b21b-f_...` |
+| B22-a—e | 2026-12-03 | answered | historical | 1 | 元数据批次五类 | 通过（#68） | `test_b22a-e_...` |
+| B23 | 2026-12-03 | answered | historical | 1 | 类别隔离 | 通过 | `test_b23_...` |
+| **B24-a** | 2026-12-03 | answered | historical | — | 2027 未换算 | **失败**（D-A4-07，范围外保留） | `test_b24a_...` |
+| B24-b | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 不可换算按缺失 | 通过 | `test_b24b_...` |
+| **B25-a** | 2026-12-03 | answered | historical | 20 | 统计句不符 | **失败**（D-A4-08，范围外保留） | `test_b25a_...` |
+| **B25-b** | 2026-12-03 | answered | historical | 5 | 统计句不符 | **失败**（D-A4-08，范围外保留） | `test_b25b_...` |
+| S4-03/04/05/06 | 2026-12-03 | insufficient / needs_clarification | 对应 | 0 | 边界追问 | 通过 | `test_s4_03...06` |
+| **S4-08** | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | `REQUESTED_FACT_NOT_FOUND` | **失败**（D-A4-13 回归） | `test_s4_08_...` |
+| S4-08 阻塞态 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 资料未开放 | 通过 | `test_s4_08_blocked_...` |
+| S4-10 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
+| **S4-17** | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | P3 未满足 | **BLOCKED**（业务前置，非缺陷） | `test_s4_17_...` |
+| S4-19/20 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 无当前联系人/名额 | 通过 | `test_s4_19/20_...` |
+| S4-23/C3 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 无当前通知 | 通过 | `test_s4_23_...` |
+| S4-23b | 2026-12-03 | answered | current_policy | 1 | 合成当前通知 | 通过 | `test_s4_23b_...` |
+| S4-24 | 2026-12-03 | insufficient_evidence | insufficient_data | **0** | 不引用已截止历史 | 通过 | `test_s4_24_...` |
 
+### 6.3 待办
 
-**执行表回填口径（2026-11-29）**：已实测且拿到确定行为的，按「失败 + 缺陷编号」记录，便于实现侧定位；依赖未满足、无法测试或实现尚未读取字段的，记 BLOCKED。两者都不算通过，不能把失败改写成 BLOCKED 掩盖实现缺口。
-
----
+1. **S4-08（D-A4-13）**：`_PUBLIC_LAB_UNSAFE` 放行「已截止」类历史状态问句；修复后移除该用例 `expectedFailure`。
+2. **B8 / B24-a / B25-a/b**：已知范围外未修，保留 xfail，不在本轮验收判定内。
+3. **S4-17**：P3（R1 通知目录入库）满足后再验收，当前保持 BLOCKED。
+4. **#75 合并后**：同步最新 main，重跑专项与全量，更新本表与报告。
 
 ## 7. 已确认规则但实现待验收的差异（U1—U3）与待裁决项（U4—U5）
 
