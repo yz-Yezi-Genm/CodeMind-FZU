@@ -695,7 +695,7 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertClarification(asked)
         self.assertIn("年", asked.clarifying_question)
         result = await self.make_with_history(
-            [first, second], "2027年第一批EDA创新实验室的联系人是谁？", history=["EDA创新实验室联系人是谁？"],
+            [first, second], "2027 年第一批的联系人呢？", history=["EDA创新实验室联系人是谁？"],
         )
         self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
         self.assertIn("乙老师", result.answer)

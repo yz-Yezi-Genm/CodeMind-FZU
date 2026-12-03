@@ -782,6 +782,11 @@ class PolicyScope:
         text = request.query
         fact_question = text
         reply = text.strip().rstrip("呢。.!？?")
+        if (request.history and _LAB_CONTACT.search(fact_question) and not _named_labs(fact_question)
+                and (_explicit_periods(fact_question) or public_lab_batch_name(fact_question))):
+            # "2027 年第一批的联系人呢" selects a year/batch for the lab asked
+            # in the previous turn; the lab name itself may stay inherited.
+            fact_question = "\n".join(turn.content for turn in request.history) + "\n" + fact_question
         if request.history and (_BARE_PERIOD.fullmatch(reply) or _PERIOD.fullmatch(reply)
                                 or _RELATIVE_PERIOD.fullmatch(reply)):
             fact_question = "\n".join(turn.content for turn in request.history)
