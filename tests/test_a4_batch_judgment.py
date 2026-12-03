@@ -714,6 +714,34 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertClarification(result)
         self.assertIn("年", result.clarifying_question, msg="批次名相同时必须按年度区分")
 
+    async def test_b21e_current_batch_wins_over_history_batch(self):
+        """B21-e：上一轮问第一批，本轮追问第二批 → 第二批必须覆盖历史批次。"""
+        first = r3_notice("b21e1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批")
+        second = r3_notice("b21e2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批")
+        result = await self.make_with_history(
+            [first, second], "第二批的联系人呢？",
+            history=["2026年第一批EDA创新实验室联系人是谁？"],
+        )
+        self.assertAnsweredHistorical(result)
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+
+    async def test_b21f_multiple_historical_labs_are_not_inherited(self):
+        """B21-f：历史出现多个实验室名称、本轮未点名 → 不得擅自继承其中一个。"""
+        packages = [
+            r3_notice("b21f1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批"),
+            r3_notice("b21f2", "EDA创新实验室", year=2026, contact="乙老师", batch="第二批"),
+            r3_notice("b21f3", "数据智能实验室", year=2026, contact="丙老师", batch="第一批"),
+            r3_notice("b21f4", "数据智能实验室", year=2026, contact="丁老师", batch="第二批"),
+        ]
+        result = await self.make_with_history(
+            packages, "第二批的联系人呢？",
+            history=["2026年第一批EDA创新实验室联系人是谁？",
+                     "2026年第一批数据智能实验室联系人是谁？"],
+        )
+        self.assertNotEqual(result.status, "answered", msg="多个历史实验室时不得猜测")
+        self.assertEqual(result.citations, [])
+
     # ---- B22 批次元数据校验（裁决 #7；#68 已实现，BLOCKED 解除）----
 
     async def test_b22a_reviewed_batch_field_participates(self):
