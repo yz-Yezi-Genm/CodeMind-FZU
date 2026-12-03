@@ -685,6 +685,25 @@ class A4RulingSupplementTests(A4TestCase):
         self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
                         msg="citation 只能来自第二批")
 
+    async def test_b21d_year_choice_uses_only_that_years_batch(self):
+        """B21-d：先追问年度，再明确选「2027 年第一批」→ 只使用 2027 年第一批证据。"""
+        first = r3_notice("b21d1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
+                          status="current", deadline=date(2027, 3, 31))
+        second = r3_notice("b21d2", "EDA创新实验室", year=2027, contact="乙老师", batch="第一批",
+                           status="current", deadline=date(2028, 3, 31))
+        asked = await self.make([first, second], "EDA创新实验室联系人是谁？")
+        self.assertClarification(asked)
+        self.assertIn("年", asked.clarifying_question)
+        result = await self.make_with_history(
+            [first, second], "2027年第一批EDA创新实验室的联系人是谁？", history=["EDA创新实验室联系人是谁？"],
+        )
+        self.assertEqual((result.status, result.answer_mode), ("answered", "current_policy"))
+        self.assertIn("乙老师", result.answer)
+        self.assertNotIn("甲老师", result.answer)
+        self.assertTrue(result.citations)
+        self.assertTrue(all("乙老师" in citation.excerpt for citation in result.citations),
+                        msg="citation 不得混入 2026 年第一批")
+
     async def test_b21c_same_batch_name_across_years_asks_the_year(self):
         """B21-c：2026 第一批与 2027 第一批都 current、联系人不同 → 追问年度而非只问批次。"""
         first = r3_notice("b21c1", "EDA创新实验室", year=2026, contact="甲老师", batch="第一批",
