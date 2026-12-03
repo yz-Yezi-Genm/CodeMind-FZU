@@ -28,7 +28,7 @@
 | S4-05 | EDA 实验室怎么样？ | `needs_clarification` | 同目标 | 无 |
 | S4-06 | 培养方案在哪看？ | `needs_clarification` | 同目标 | 无 |
 | S4-07 | EDA 实验室怎么报名？ | `answered` / `historical` | `insufficient_evidence` | P1；#59 单一批次流程放行 |
-| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明所引原文载明的 2026-10-31 已截止；`deadline_on` 仅核对，原文无日期时必须证据不足 | `insufficient_evidence` | P1（显式 2026 年度） |
+| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明所引原文载明的 2026-10-31 已截止；`deadline_on` 仅核对，原文无日期时必须证据不足；正向通过仅限合成签核资料技术验收 | `insufficient_evidence` | P1（显式 2026 年度） |
 | S4-09 | 这个实验室现在还招几个？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-10 | 某实验室（库内无资料）研究什么？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-11 | 学院办公室电话或办公地点在哪？ | `insufficient_evidence` / `insufficient_data` | 同目标 | P4 |
