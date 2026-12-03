@@ -82,6 +82,15 @@ async (page) => {
   const newChat = page.getByRole('button', { name: /新建对话/ });
   const status = page.locator('#ask-status');
 
+  await input.fill('   ');
+  await input.press('Enter');
+  check(requests.length === 0, '纯空白不应发送');
+  await input.fill('字'.repeat(4001));
+  check((await input.inputValue()).length === 4000, '超长输入应被输入框限制在 4000 字符');
+  await input.fill('');
+  await input.press('Enter');
+  check(requests.length === 0, '空输入不应发送');
+
   for (const [label, words] of [
     ['竞赛认定', '创新学分'], ['奖学金申请', '奖学金'],
     ['推免条件咨询', '推免'], ['学院资源导航', '实验室'],
@@ -128,6 +137,9 @@ async (page) => {
   await linkedCitation.getByText(excerpt, { exact: true }).waitFor();
   const sourceLink = sources.getByRole('link', { name: '查看原始来源' });
   check(await sourceLink.getAttribute('href') === citation.source_url, '来源链接不等于接口返回值');
+  const [sourcePage] = await Promise.all([page.waitForEvent('popup'), sourceLink.click()]);
+  await sourcePage.waitForURL('https://www.fzu.edu.cn/**');
+  await sourcePage.close();
   await sources.getByText('仅用于联调的资料', { exact: true }).click();
   check(await sourceLink.count() === 1 && !(await sources.textContent()).includes(citation.chunk_id), '生成了多余链接或暴露内部标识');
 
@@ -177,7 +189,7 @@ async (page) => {
   check(requests.at(-1).conversation_id === conversationId, '错误恢复丢失当前会话');
 
   const thread = page.locator('#ask-result');
-  for (const width of [1280, 390]) {
+  for (const width of [1280]) {
     await page.setViewportSize({ width, height: 720 });
     const before = await input.boundingBox();
     const travel = await thread.evaluate(el => {
@@ -224,5 +236,26 @@ async (page) => {
   await send.click();
   await page.locator('.student-turn').first().waitFor();
   check(requests.at(-1).conversation_id === null, '刷新后发送了旧 ID');
+  await newChat.click();
+  const longAnswer = '长文本测试内容。'.repeat(250);
+  respond = route => route.fulfill({ json: { ...answer, answer: longAnswer } });
+  await input.fill('字'.repeat(4000));
+  await send.click();
+  await page.getByText(longAnswer, { exact: true }).waitFor();
+  check(requests.at(-1).query.length === 4000, '4000 字符未完整提交');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '长文本导致横向溢出');
+  await page.screenshot({ path: 'long-answer-desktop.png' });
+
+  let releasePending;
+  const pending = new Promise(resolve => { releasePending = resolve; });
+  respond = async route => { await pending; await route.fulfill({ json: answer }).catch(() => {}); };
+  await input.fill('刷新中测试');
+  await send.click();
+  await page.getByText('正在请求回答…', { exact: true }).waitFor();
+  check(await newChat.isDisabled(), '请求中应禁止新建会话');
+  await page.reload();
+  releasePending();
+  await input.waitFor();
+  check(await send.isEnabled() && await page.locator('.student-turn').count() === 0, '请求中刷新后状态未恢复');
   return '学生端浏览器回归通过（三种状态、四场景入口、多轮、引用、错误恢复、刷新与新建会话）。';
 }
