@@ -1,24 +1,24 @@
 {
-  "checked_on": "2026-12-03",
-  "main_baseline": "ed22c7885a103cf1da5b3a57debb22447f374257",
+  "checked_on": "2026-12-04",
+  "main_baseline": "7ad1ecb9400319a5ebf0f885dd223302753250e4",
   "python": "3.10.11",
   "runs": [
     {
       "command": "python -m knowledge_base.processing.build_qinghe_b8 --check",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T13:57:50.443559+00:00"
+      "tested_at_utc": "2026-12-03T16:08:22.357847+00:00"
     },
     {
       "command": "python -m unittest knowledge_base.processing.test_qinghe_b8 -v",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T13:57:55.520828+00:00",
+      "tested_at_utc": "2026-12-03T16:08:26.787363+00:00",
       "tests_run": 17,
       "passed": 17
     },
     {
       "command": "python -m knowledge_base.processing.check_beta_policy_handoff",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T13:57:57.342456+00:00"
+      "tested_at_utc": "2026-12-03T16:08:28.522179+00:00"
     }
   ],
   "summary": {
@@ -33,5 +33,7 @@
     "approved_packages": 0,
     "formal_hits": 0
   },
-  "scope": "Read-only package/manifest/scoped-approval reconciliation and documentation alignment; no new human signoff, policy revision, release or live Qwen/A4 acceptance."
+  "scope": "Read-only package/manifest/scoped-approval reconciliation and documentation alignment; no new human signoff, policy revision, release or live Qwen/A4 acceptance.",
+  "tested_commit": "fa807d4e9fe1f1e36f5deb77e3c2233f77516fd1",
+  "revision_note": "PR #77 review closeout: current checklist email-href repair sentence updated; historical ledger sections, hashes and all data files unchanged."
 }

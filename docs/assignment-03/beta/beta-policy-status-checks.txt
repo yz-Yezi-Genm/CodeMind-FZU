@@ -1,4 +1,4 @@
-Policy status reconciliation | Python 3.10.11 | main ed22c7885a103cf1da5b3a57debb22447f374257
+Policy status review closeout | Python 3.10.11 | main 7ad1ecb9400319a5ebf0f885dd223302753250e4
 
 $ python -m knowledge_base.processing.build_qinghe_b8 --check
 {
@@ -101,7 +101,7 @@ test_row_mapping_or_dropped_lab_is_rejected (knowledge_base.processing.test_qing
 test_two_packages_24_chunks_each_real_index_and_blocked_gates (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 4.557s
+Ran 17 tests in 3.916s
 
 OK
 
@@ -260,4 +260,4 @@ $ python -m knowledge_base.processing.check_beta_policy_handoff
   }
 }
 
-PASS: 9 packages / 514 chunks match scoped records and manifests; both manifest counts 7+2; old mixed package false/excluded; all 9 original signed sections preserved; R3 expired/deadline 2026-10-31 and R4 historical/scope caveats preserved; no data or registry edits; formal release/approved/hits all zero.
+PASS: B8 17/17, 9 packages / 514 chunks and manifest approvals remain consistent; 9 signed sections and their hashes unchanged; original scope and data unchanged; current checklist href status corrected; all retrieval blocked, approved/formal hits zero.

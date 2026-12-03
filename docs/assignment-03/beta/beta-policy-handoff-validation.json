@@ -151,8 +151,8 @@
     "pr51_lookup_signatures": "matched"
   },
   "status_reconciliation": {
-    "checked_on": "2026-12-03",
-    "main_baseline": "ed22c7885a103cf1da5b3a57debb22447f374257",
+    "checked_on": "2026-12-04",
+    "main_baseline": "7ad1ecb9400319a5ebf0f885dd223302753250e4",
     "python": "3.10.11",
     "signed_sections_preserved": {
       "01": "df9eab20cbd5d820be1cafe1844664b6ea81ae1faf75726a795e6d15224c988a",
@@ -355,6 +355,7 @@
     "scoped_approval_chunks": 514,
     "formal_release_count": 0,
     "data_files_changed": false,
-    "approval_registry_changed": false
+    "approval_registry_changed": false,
+    "revision_note": "PR #77 review closeout: current checklist email-href repair sentence updated; historical ledger sections, hashes and all data files unchanged."
   }
 }
