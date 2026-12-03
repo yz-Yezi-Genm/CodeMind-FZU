@@ -1057,7 +1057,8 @@ class A4S4RegressionTests(A4TestCase):
         pkg.chunks[0].content = (
             pkg.chunks[0].content
             .replace("## 2026年实验室招募通知", "## 2026年青禾计划实验室招募通知")
-            .replace("计划接收人数（G3）：\n8人", "计划接收人数（G3）：\n8人\n\n本通知为青禾计划实验室招募。")
+            .replace("计划接收人数（G3）：\n8人",
+                     "计划接收人数（G3）：\n8人\n\n报名截止日期为2026年10月31日。\n\n本通知为青禾计划实验室招募。")
         )
         result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
         self.assertAnsweredHistorical(result)
@@ -1073,10 +1074,6 @@ class A4S4RegressionTests(A4TestCase):
         pkg.chunks[0].content = (
             "本通知介绍了实验室名称、联系人、联系电话或邮箱和计划接收人数等事项，具体信息另行通知。"
         )
-        from backend.services.agent_workflow import _structured_recruitment_notice
-        self.assertFalse(_structured_recruitment_notice(pkg.chunks[0].content))
-        self.assertTrue(_structured_recruitment_notice(
-            r3_notice("s408ok", "EDA创新实验室", year=2026).chunks[0].content))
         result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
         self.assertInsufficient(result)
 
@@ -1088,6 +1085,15 @@ class A4S4RegressionTests(A4TestCase):
         result = await self.make([pkg], "2026 年学院通知报名截止了吗？")
         self.assertNotEqual(result.status, "answered",
                             msg="普通学院通知不得被当作实验室招募问题回答")
+        self.assertEqual(result.citations, [])
+
+    async def test_s4_08_structured_notice_without_date_is_insufficient(self):
+        """S4-08 负向：结构化 R3 有 deadline_on，但引用原文没有日期 → 证据不足、空 citations。"""
+        pkg = r3_notice("s408nd", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
         self.assertEqual(result.citations, [])
 
     async def test_s4_08_blocked_when_source_not_released(self):
