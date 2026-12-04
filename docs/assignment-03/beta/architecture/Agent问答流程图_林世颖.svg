@@ -32,8 +32,8 @@
 <polygon points="800.0,326 980,358.0 800.0,390 620,358.0" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
 <text x="800.0" y="362.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#333333">必要信息是否充分？</text>
 <rect x="560" y="426" width="480" height="50" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
-<text x="800.0" y="446.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">Retriever：加权 BM25 片段检索 + 批次/名录枚举</text>
-<text x="800.0" y="464.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">方向不确定时不传 business_direction_code，全库检索</text>
+<text x="800.0" y="446.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">步骤 A：BM25 片段检索 retrieve()；步骤 B：批次/名录枚举（独立扩展）</text>
+<text x="800.0" y="464.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">检索按 top_k/方向过滤；枚举使用元数据/片段列表，不替代 BM25 命中</text>
 <rect x="560" y="494" width="480" height="62" rx="8" fill="#f3e5f5" stroke="#9c27b0" stroke-width="2"/>
 <text x="800.0" y="520.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离</text>
 <text x="800.0" y="538.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">具名实验室过滤；批次元数据双签核；版本业务事实归并（#74）</text>

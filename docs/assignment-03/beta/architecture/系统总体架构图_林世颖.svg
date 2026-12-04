@@ -82,9 +82,10 @@
 <rect x="585" y="708" width="430" height="44" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
 <text x="800.0" y="725.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">processed/ 已技术处理、仍需审核</text>
 <text x="800.0" y="743.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">不允许进入正式问答</text>
-<rect x="1040" y="708" width="430" height="44" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
+<rect x="1040" y="700" width="430" height="56" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
 <text x="1255.0" y="725.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">approved/ 核验 + #81 放行</text>
-<text x="1255.0" y="743.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">7 包 466 片段 ENABLED；R3/R4 与旧混合包 blocked 隔离</text>
+<text x="1255.0" y="738.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">7 包 466 ENABLED；R3/R4 48 片段 technical_review_status=passed</text>
+<text x="1255.0" y="756.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">retrieval_status=blocked；旧青禾混合 35 片段继续 blocked 隔离</text>
 <rect x="100" y="792" width="1400" height="196" rx="8" fill="#fafafa" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,5"/>
 <text x="800.0" y="814" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="bold" fill="#757575">规划 / 本轮不要求（架构图中不得标注为已实现）</text>
 <rect x="130" y="836" width="430" height="46" rx="8" fill="#fafafa" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,5"/>
@@ -106,6 +107,6 @@
 <text x="1255.0" y="912.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">个人成长档案与长期规划 · ESP32 终端</text>
 <text x="1255.0" y="930.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">后续迭代与可选拓展，不纳入 Beta</text>
 <rect x="100" y="1024" width="1400" height="30" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
-<text x="800.0" y="1043.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">tests/ 全链路覆盖；#86 记录 A4 68 passed / 4 xfailed、S4-08 9 passed；U6 已合入 main；待修仅 D-A4-01/07/08，S4-17 BLOCKED；#85 合成资料真实 Qwen，#83/#71 浏览器拦截/离线替身</text>
+<text x="800.0" y="1043.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">多层测试覆盖（单元/契约/工作流/检索/浏览器回归等）；#86 记录 A4 68 passed / 4 xfailed、S4-08 9 passed；U6 已合入 main；待修仅 D-A4-01/07/08，S4-17 BLOCKED；正式政策资料 E2E 与真实 Qwen 复验尚未完成</text>
 <text x="800.0" y="1066" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 基线：main 394587d（含 #81/#83/#84/#85/#86）；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求</text>
 </svg>

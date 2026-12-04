@@ -7,7 +7,7 @@
         <mxCell id="title" value="知识库与 R3/R4 检索流程图（资料门禁 — 索引 — 检索/枚举 — 类别隔离）" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="10" width="1000" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="n0" value="起点：原始候选资料（processing/ 待整理 · 待核验）&#10;不允许进入正式问答；不直接连解析器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n0" value="起点：原始候选资料（processing/ 待整理 · 待核验）&#10;进入阶段①解析；解析结果在审核放行前 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="120" width="480" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n1" value="阶段① 解析：文档解析器 Markdown/TXT 解析切片&#10;解析包默认 blocked；不联网、不写库、不建索引、不开放检索" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
@@ -16,14 +16,14 @@
         <mxCell id="n2" value="阶段② 技术处理：片段/元数据构建与校验&#10;SHA-256、original_file_key / original_locator 完整性核对" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="272" width="480" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="n3" value="阶段③ 人工审核与 #81 放行：&#10;7 包 466 片段 ENABLED；R3/R4 与旧混合包 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
-          <mxGeometry x="560" y="348" width="480" height="56" as="geometry" />
+        <mxCell id="n3" value="阶段③ 人工审核与 #81 放行：&#10;7 包 466 ENABLED；R3/R4 48 片段 technical_review_status=passed&#10;retrieval_status=blocked；旧青禾混合 35 片段继续 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="348" width="480" height="72" as="geometry" />
         </mxCell>
         <mxCell id="n4" value="阶段④ approved 加载：alpha_corpus 校验加载&#10;拒符号链接/目录外引用/重复版本；输出加载报告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
-          <mxGeometry x="560" y="424" width="480" height="56" as="geometry" />
+          <mxGeometry x="560" y="440" width="480" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n5" value="阶段⑤ BM25 索引：LocalBM25Retriever 内存入库&#10;索引准入完整性检查；EXTRACTED/REVIEWED、非 DISABLED、SHA-256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
-          <mxGeometry x="560" y="500" width="480" height="56" as="geometry" />
+          <mxGeometry x="560" y="516" width="480" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n6" value="路径 A：BM25 片段检索 retrieve()&#10;category_name / business_direction_code 可选过滤；top_k 截断；retrieval_method=bm25" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="180" y="590" width="520" height="62" as="geometry" />
@@ -72,25 +72,25 @@
         </mxCell>
         <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="800" y="404" as="sourcePoint" />
-            <mxPoint x="800" y="424" as="targetPoint" />
+            <mxPoint x="800" y="420" as="sourcePoint" />
+            <mxPoint x="800" y="440" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="800" y="480" as="sourcePoint" />
-            <mxPoint x="800" y="500" as="targetPoint" />
+            <mxPoint x="800" y="496" as="sourcePoint" />
+            <mxPoint x="800" y="516" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="800" y="556" as="sourcePoint" />
+            <mxPoint x="800" y="572" as="sourcePoint" />
             <mxPoint x="440" y="590" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="800" y="556" as="sourcePoint" />
+            <mxPoint x="800" y="572" as="sourcePoint" />
             <mxPoint x="1160" y="590" as="targetPoint" />
           </mxGeometry>
         </mxCell>

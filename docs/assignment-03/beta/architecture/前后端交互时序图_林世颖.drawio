@@ -19,7 +19,7 @@
         <mxCell id="n3" value="AgentWorkflow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;fontStyle=1;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="920" y="60" width="240" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="n4" value="Retriever / 枚举 / Qwen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n4" value="Retriever · 枚举扩展 · Qwen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;fontStyle=1;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="1200" y="60" width="260" height="44" as="geometry" />
         </mxCell>
         <mxCell id="e0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;dashed=1;" edge="1" parent="1">
@@ -82,16 +82,22 @@
             <mxPoint x="1040" y="340" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" value="retrieve 检索 / 批次·名录枚举" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e10" value="BM25 retrieve() 片段检索" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="395" as="sourcePoint" />
-            <mxPoint x="1330" y="395" as="targetPoint" />
+            <mxPoint x="1040" y="380" as="sourcePoint" />
+            <mxPoint x="1330" y="380" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" value="候选片段 + 元数据（过门控）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e10b" value="批次/名录枚举（实现类扩展）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1330" y="445" as="sourcePoint" />
-            <mxPoint x="1040" y="445" as="targetPoint" />
+            <mxPoint x="1040" y="415" as="sourcePoint" />
+            <mxPoint x="1330" y="415" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="候选片段 + 元数据（待门禁）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1330" y="450" as="sourcePoint" />
+            <mxPoint x="1040" y="450" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e12" value="受约束生成：evidence_id 映射 + 模型请求" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">

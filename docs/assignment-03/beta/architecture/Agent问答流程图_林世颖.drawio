@@ -22,7 +22,7 @@
         <mxCell id="n4" value="必要信息是否充分？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="620" y="326" width="360" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="n5" value="Retriever：加权 BM25 片段检索 + 批次/名录枚举&#10;方向不确定时不传 business_direction_code，全库检索" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n5" value="步骤 A：BM25 片段检索 retrieve()；步骤 B：批次/名录枚举（独立扩展）&#10;检索按 top_k/方向过滤；枚举使用元数据/片段列表，不替代 BM25 命中" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="426" width="480" height="50" as="geometry" />
         </mxCell>
         <mxCell id="n6" value="证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离&#10;具名实验室过滤；批次元数据双签核；版本业务事实归并（#74）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
