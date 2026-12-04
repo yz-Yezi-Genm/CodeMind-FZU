@@ -1,0 +1,48 @@
+# A4 最终验收 · 全量回归执行日志
+# 基线：main 394587d（#73/#74/#75/#80/#81/#83/#84/#85/#86）
+# 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
+# 命令：python -X utf8 -m pytest tests/ -q
+# 日期：2026-12-04
+#
+# 结果：829 passed, 3 skipped, 4 xfailed, 477 subtests（0 failed）
+#   - 较上轮 2e4d532（822 passed / 455 subtests）新增 #84 的 test_beta_kb_prerelease.py
+#   - 4 个 xfailed 即 A4 的 B8/B24-a/B25-a/B25-b（范围外保留）
+#
+# 全量已无 failed。此前 test_agent_workflow_qwen.py 两个 human_approved 断言
+# （2381/3115 行）已随 #80 修复。
+# 路径脱敏：<REPO> / <PYTHON_HOME> / <USER_HOME>
+# ---------------------------------------------------------------------------
+....................x...........................x.xx.................... [  8%]
+........................... [ 11%]
+............................................................................................................................................................................s.............................................. [ 38%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+......s.............................................................................................................. [ 77%]
+...............................................................................s.................................................. [ 93%]
+.......................................................                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\AppData\Local\Programs\Python\Python310\lib\site-packages\fastapi\testclient.py:1
+  <PYTHON_HOME>\lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_alpha_corpus.py::AlphaCorpusLoaderTests::test_corpus_dir_link_to_external_directory_is_rejected
+  <PYTHON_HOME>\lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-25 (_readerthread)
+
+  Traceback (most recent call last):
+    File "<PYTHON_HOME>\lib\threading.py", line 1016, in _bootstrap_inner
+      self.run()
+    File "<PYTHON_HOME>\lib\threading.py", line 953, in run
+      self._target(*self._args, **self._kwargs)
+    File "<PYTHON_HOME>\lib\subprocess.py", line 1515, in _readerthread
+      buffer.append(fh.read())
+    File "<PYTHON_HOME>\lib\codecs.py", line 322, in decode
+      (result, consumed) = self._buffer_decode(data, self.errors, final)
+  UnicodeDecodeError: 'utf-8' codec can't decode byte 0xb4 in position 135: invalid start byte
+
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+829 passed, 3 skipped, 4 xfailed, 2 warnings, 477 subtests passed in 73.49s (0:01:13)
