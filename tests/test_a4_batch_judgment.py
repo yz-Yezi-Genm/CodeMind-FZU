@@ -1111,13 +1111,28 @@ class A4S4RegressionTests(A4TestCase):
         self.assertEqual(result.citations, [])
         self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
 
-    async def test_s4_08_month_day_with_unique_year_in_title_answers(self):
-        """S4-08 正向：原文标题载明唯一 2026 年、正文只写月日 → 可补全年份。"""
-        pkg = r3_notice("s408ty", "EDA创新实验室", year=2026, status="expired",
+    async def test_s4_08_package_title_year_does_not_fill_source_year(self):
+        """S4-08 U6：人工包标题有 2026，但官方原文无年份 → 仍证据不足。"""
+        pkg = r3_notice("s408pt", "EDA创新实验室", year=2026, status="expired",
                         deadline=date(2026, 10, 31))
         pkg.metadata.title = "2026年青禾计划实验室招募通知"
         pkg.chunks[0].content = (
             "## 青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+        self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
+
+    async def test_s4_08_month_day_with_unique_year_in_source_heading_answers(self):
+        """S4-08 正向：原文正文标题载明唯一 2026 年、截止只写月日 → 可补全年份。"""
+        pkg = r3_notice("s408ty", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 2026年青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
             "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
             "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
         )
