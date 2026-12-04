@@ -1,0 +1,273 @@
+Policy status final closeout | Python 3.10.11
+main_baseline=8a52a1b52468b805dd634e71e6037c5569492f6c
+tested_commit=a4d0a83338b121cc589e76204bd876ca841e485d
+test_started_at_utc=2026-12-04T04:58:05.684110+00:00
+test_completed_at_utc=2026-12-04T04:58:13.808948+00:00
+
+$ python -m knowledge_base.processing.build_qinghe_b8 --check
+started_at_utc=2026-12-04T04:58:05.684110+00:00
+finished_at_utc=2026-12-04T04:58:08.237957+00:00
+{
+  "packages": 2,
+  "chunks": 48,
+  "enabled_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
+  "raw_labs": 24,
+  "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+  "index_checks": [
+    {
+      "category": "R3",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    },
+    {
+      "category": "R4",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    }
+  ]
+}
+
+$ python -m unittest knowledge_base.processing.test_qinghe_b8 -v
+started_at_utc=2026-12-04T04:58:08.237957+00:00
+finished_at_utc=2026-12-04T04:58:11.551882+00:00
+test_all_24_row_ids_duplicates_and_cell_column_routing (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_approval_mismatch_or_manifest_release_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_changed_category_deadline_or_s1_mapping_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_changed_signed_ledger_fails_before_any_build_write (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_deleted_original_file_or_changed_role_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_distinct_record_identities_exact_categories_and_only_s4 (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_email_source_mismatch_and_fabricated_batch_are_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_failed_original_preflight_does_not_write_output (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_only_four_reviewed_email_hrefs_are_normalized_with_raw_evidence (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_other_links_and_r4_body_are_not_rewritten (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_r3_deadline_five_keys_and_r4_historical_intro_limits (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_r3_process_and_r4_intro_come_from_original_notice_and_cells (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_raw_wu_is_explicit_missing_and_not_a_confirmed_negative (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_rebuild_preserves_legacy_baseline_raw_files_and_approved (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_repair_provenance_or_scope_tampering_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_row_mapping_or_dropped_lab_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_two_packages_24_chunks_each_real_index_and_blocked_gates (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.896s
+
+OK
+
+$ python -m knowledge_base.processing.check_beta_policy_handoff
+started_at_utc=2026-12-04T04:58:11.551882+00:00
+finished_at_utc=2026-12-04T04:58:13.237006+00:00
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "enabled_packages": 0,
+  "human_approved_packages": 9,
+  "approved_packages": 0,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 0
+    }
+  ],
+  "index_results": [
+    {
+      "key": "competition",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
+      "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+      "chunks": 224,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 224
+    },
+    {
+      "key": "innovation",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
+      "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+      "chunks": 86,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 86
+    },
+    {
+      "key": "scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
+      "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+      "chunks": 59,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 59
+    },
+    {
+      "key": "college-scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
+      "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+      "chunks": 33,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 33
+    },
+    {
+      "key": "xinghuo",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
+      "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+      "chunks": 35,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 35
+    },
+    {
+      "key": "recommendation",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
+      "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+      "chunks": 20,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 20
+    },
+    {
+      "key": "retest",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
+      "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+      "chunks": 9,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 9
+    },
+    {
+      "key": "qinghe-r3",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+      "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
+      "chunks": 24,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    },
+    {
+      "key": "qinghe-r4",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+      "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
+      "chunks": 24,
+      "timeliness": "historical",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    }
+  ],
+  "compatibility": {
+    "pr45_category_map": "matched",
+    "pr51_lookup_signatures": "matched"
+  }
+}
+
+PASS: B8 17/17; nine scoped approvals / 514 chunks match manifests; all protected source bytes and signed sections unchanged. R3/R4 technical_review_status remains pending_group_lead_recheck_after_email_link_repair, requiring group-lead confirmation; not closed. All retrieval blocked, approved/formal hits zero.

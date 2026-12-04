@@ -75,5 +75,35 @@
       "metadata_hidden": true,
       "chunk_lookups_hidden": 24
     }
+  ],
+  "execution": {
+    "checked_on": "2026-12-04",
+    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
+    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
+    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
+    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
+    "python": "3.10.11",
+    "included_main_prs": [
+      75,
+      79,
+      78,
+      80
+    ]
+  },
+  "pending_technical_reviews": [
+    {
+      "key": "qinghe-r3",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    },
+    {
+      "key": "qinghe-r4",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    }
   ]
 }
