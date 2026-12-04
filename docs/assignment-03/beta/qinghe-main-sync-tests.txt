@@ -1,0 +1,1269 @@
+main_baseline: 809d5c8a31f0edb645a6b0aeb4755d9f04f62dbf
+tested_commit: 0b0569e25a52567280ed73b7777d1289d5e3ed1c
+python: 3.10.11
+
+$ python -m knowledge_base.processing.build_qinghe_b8
+started_at_utc: 2026-12-04T08:33:20.564361+00:00
+{
+  "packages": 2,
+  "chunks": 48,
+  "enabled_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
+  "technical_review": {
+    "record": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
+    "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "packages": {
+      "R3": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+      },
+      "R4": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+      }
+    }
+  },
+  "raw_labs": 24,
+  "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+  "index_checks": [
+    {
+      "category": "R3",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    },
+    {
+      "category": "R4",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:23.926288+00:00
+
+$ python -m knowledge_base.processing.build_qinghe_b8 --check
+started_at_utc: 2026-12-04T08:33:23.939393+00:00
+{
+  "packages": 2,
+  "chunks": 48,
+  "enabled_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
+  "technical_review": {
+    "record": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
+    "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "packages": {
+      "R3": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+      },
+      "R4": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+      }
+    }
+  },
+  "raw_labs": 24,
+  "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+  "index_checks": [
+    {
+      "category": "R3",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    },
+    {
+      "category": "R4",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:26.318316+00:00
+
+$ python -m scripts.verify_beta_kb_batch1_release
+started_at_utc: 2026-12-04T08:33:26.318316+00:00
+{
+  "release_batch": "beta-batch-1",
+  "verified_on": "2026-12-04",
+  "loader_mode": "load_approved_alpha_retriever(allow_missing=False)",
+  "approved_dir": "knowledge_base/processed/alpha/approved",
+  "loaded_packages": 7,
+  "skipped_packages": 0,
+  "total_indexed_chunks": 466,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 0
+  },
+  "unreleased_pending_blocked": [
+    "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+    "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+    "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/qinghe.json"
+  ],
+  "packages": [
+    {
+      "key": "competition",
+      "domain": "S1",
+      "record_code": "福大-2026-竞赛项目级别认定",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+      "approved_package": "knowledge_base/processed/alpha/approved/competition.json",
+      "package_sha256": "7f1cca47ab62367227be8763473a009cfa51b74866e19803c5f094e028a56a37",
+      "chunks": 224,
+      "timeliness_verification_status": "current",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "innovation",
+      "domain": "S1",
+      "record_code": "福大-2024-创新创业学分认定",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+      "approved_package": "knowledge_base/processed/alpha/approved/innovation.json",
+      "package_sha256": "fe2df1381595225b4a24b876b4fd061d47ad26103274a27c3ab088b5834ab4eb",
+      "chunks": 86,
+      "timeliness_verification_status": "current",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "scholarship",
+      "domain": "S2",
+      "record_code": "福大-2026-本科奖学金",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+      "approved_package": "knowledge_base/processed/alpha/approved/scholarship.json",
+      "package_sha256": "e1a815db1a7c78ededf64481db075ccdf309b8f32e697b2096d1a1f0c1e8185b",
+      "chunks": 59,
+      "timeliness_verification_status": "current",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "college-scholarship",
+      "domain": "S2",
+      "record_code": "计算机学院-2026-院级奖学金",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+      "approved_package": "knowledge_base/processed/alpha/approved/college-scholarship.json",
+      "package_sha256": "7873dc7be3377f16992209ed0fe4fdb20d2a9bf44526b9657992eab568eeafdc",
+      "chunks": 33,
+      "timeliness_verification_status": "expired",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "xinghuo",
+      "domain": "S2",
+      "record_code": "计算机学院-2026-星火奖学金",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+      "approved_package": "knowledge_base/processed/alpha/approved/xinghuo.json",
+      "package_sha256": "f6838f74484597814d0e2128070be8753da499b6797e09e9a5d2274d8971853b",
+      "chunks": 35,
+      "timeliness_verification_status": "expired",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "recommendation",
+      "domain": "S3",
+      "record_code": "计算机学院-2027-推免资格推荐",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+      "approved_package": "knowledge_base/processed/alpha/approved/recommendation.json",
+      "package_sha256": "671cfea1f3a44fabca5b3384da55e29ff06f33839880e42f4f1cf894ac5a91dc",
+      "chunks": 20,
+      "timeliness_verification_status": "expired",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    },
+    {
+      "key": "retest",
+      "domain": "S3",
+      "record_code": "计算机学院-2026-推免复试参考",
+      "version_no": "beta-review-2026-11-23-1",
+      "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+      "approved_package": "knowledge_base/processed/alpha/approved/retest.json",
+      "package_sha256": "bf127d54f8f1f7254f96e18e7b65face506d2c7c9ff8d1ddf24d02b8342b4e27",
+      "chunks": 9,
+      "timeliness_verification_status": "expired",
+      "retrieval_status": "enabled",
+      "human_approved": true,
+      "pending_original_blocked": true
+    }
+  ],
+  "four_direction_real_retrieval": [
+    {
+      "domain": "S1",
+      "direction": "COMPETITION_RESEARCH",
+      "key": "competition",
+      "query": "大学生学科竞赛级别认定 2026年版 直接认定",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 16.9807,
+      "title": "关于公布大学生学科竞赛级别认定结果的通知（2026年版）",
+      "source_url": "https://jwch.fzu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbnewsid=14534&wbtreeid=1039",
+      "locator": "L21-L23 | 关于公布大学生学科竞赛级别认定结果的通知（2026年版） |  | 来源单元0006",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/competition.html",
+      "original_locator": "/html/body/div/div[2]/div[2]/form/div/div[1]/div/div[3]/div/div/div[1]/div/p[8]",
+      "timeliness": "current",
+      "citation_valid": true
+    },
+    {
+      "domain": "S1",
+      "direction": "COMPETITION_RESEARCH",
+      "key": "innovation",
+      "query": "创新创业实践与素质拓展学分认定 原始分 团队前八名",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 30.9733,
+      "title": "福州大学本科生创新创业实践与素质拓展学分认定管理实施办法",
+      "source_url": "https://jwch.fzu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1095&wbnewsid=12993",
+      "locator": "L121-L123 | 福州大学本科生创新创业实践与素质拓展学分认定管理实施办法 | 第三章 认定学分成绩记载方式 | 来源单元0031",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/innovation.html",
+      "original_locator": "/html/body/div/div[2]/div[2]/form/div/div[1]/div/div[3]/div/div/div[1]/div/p[31]",
+      "timeliness": "current",
+      "citation_valid": true
+    },
+    {
+      "domain": "S2",
+      "direction": "POLICY_AFFAIRS",
+      "key": "scholarship",
+      "query": "本科生奖学金评定管理办法 综合奖学金 综测排名",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 20.8502,
+      "title": "福州大学本科生奖学金评定管理办法",
+      "source_url": "https://stuic.fzu.edu.cn/info/1032/6937.htm",
+      "locator": "L97-L99 | 福州大学本科生奖学金评定管理办法 | 福州大学本科生奖学金评定管理办法 / 第三章 奖学金的评定 | 来源单元0025",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/scholarship.html",
+      "original_locator": "/html/body/nav/ul/li/div/li[11]/div/div[5]/div[2]/div[2]/div[2]/form/div[1]/div/p[22]",
+      "timeliness": "current",
+      "citation_valid": true
+    },
+    {
+      "domain": "S2",
+      "direction": "POLICY_AFFAIRS",
+      "key": "college-scholarship",
+      "query": "院级奖学金 爱国者之星 UPTOP 荣耀计算机",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 36.2953,
+      "title": "关于做好福州大学计算机与大数据学院各类院级奖学金评选工作的通知",
+      "source_url": "https://ccds.fzu.edu.cn/info/1165/11707.htm",
+      "locator": "L5-L7 | 关于做好福州大学计算机与大数据学院各类院级奖学金评选工作的通知 |  | 来源单元0002",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/college-scholarship.html",
+      "original_locator": "/html/body/div[6]/div[2]/form/div/div[2]/div/div/p[2]",
+      "timeliness": "expired",
+      "citation_valid": true
+    },
+    {
+      "domain": "S2",
+      "direction": "POLICY_AFFAIRS",
+      "key": "xinghuo",
+      "query": "星火奖教奖学金 掌中云 每人4000元 30人",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 29.604,
+      "title": "关于做好2026年福州大学“星火奖教奖学金”评选工作的通知",
+      "source_url": "https://ccds.fzu.edu.cn/info/1119/11710.htm",
+      "locator": "L137-L139 | 关于做好2026年福州大学“星火奖教奖学金”评选工作的通知 | 福州大学“星火奖学金”评选细则 / 二、评选条件、名额及奖励标准 | 来源单元0035",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/xinghuo.html",
+      "original_locator": "/html/body/div[6]/div[2]/form/div/div[2]/div/p[36]",
+      "timeliness": "expired",
+      "citation_valid": true
+    },
+    {
+      "domain": "S3",
+      "direction": "EDUCATION_CAREER",
+      "key": "recommendation",
+      "query": "2027年推荐优秀应届本科毕业生免试攻读研究生 志愿服务",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 18.4994,
+      "title": "计算机与大数据学院（软件学院）2027年推荐优秀应届本科毕业生免试攻读研究生工作方案",
+      "source_url": "https://ccds.fzu.edu.cn/info/1119/11932.htm",
+      "locator": "L191-L193 | 计算机与大数据学院（软件学院）2027年推荐优秀应届本科毕业生免试攻读研究生工作方案 |  | 来源单元0018",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/recommendation-pdf.pdf",
+      "original_locator": "PDF p.4 志愿服务条款（原文边界待释义）",
+      "timeliness": "expired",
+      "citation_valid": true
+    },
+    {
+      "domain": "S3",
+      "direction": "EDUCATION_CAREER",
+      "key": "retest",
+      "query": "2027年接收推免生 直博生 复试方案 预报名",
+      "top_k_returned": 5,
+      "rank": 1,
+      "score": 19.2937,
+      "title": "福州大学计算机与大数据学院（软件学院）2027年招收直博生、硕士生推免复试方案及实施细则",
+      "source_url": "https://ccds.fzu.edu.cn/info/1138/11961.htm",
+      "locator": "L92-L114 | 福州大学计算机与大数据学院（软件学院）2027年招收直博生、硕士生推免复试方案及实施细则 | 2027年接收推免复试；历史批次 / PDF第5页 | 来源单元0005",
+      "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/retest.pdf",
+      "original_locator": "PDF p.5",
+      "timeliness": "expired",
+      "citation_valid": true
+    }
+  ],
+  "s4_isolation_checks": [
+    {
+      "direction": "COLLEGE_RESOURCES",
+      "query": "青禾计划 实验室 报名 联系人 EDA创新实验室",
+      "hits": 0
+    },
+    {
+      "direction": "COLLEGE_RESOURCES",
+      "query": "青禾计划 研究方向 公开介绍 福州大学超算团队",
+      "hits": 0
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:27.025460+00:00
+
+$ python -m knowledge_base.processing.check_beta_policy_handoff
+started_at_utc: 2026-12-04T08:33:27.027792+00:00
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "enabled_packages": 7,
+  "pending_enabled_packages": 0,
+  "human_approved_packages": 9,
+  "approved_packages": 7,
+  "approved_chunks": 466,
+  "approved_s4_hits": 0,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded_packages": 7,
+      "indexed_chunks": 466,
+      "skipped_packages": 0
+    }
+  ],
+  "index_results": [
+    {
+      "key": "competition",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
+      "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+      "chunks": 224,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 224
+    },
+    {
+      "key": "innovation",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
+      "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+      "chunks": 86,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 86
+    },
+    {
+      "key": "scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
+      "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+      "chunks": 59,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 59
+    },
+    {
+      "key": "college-scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
+      "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+      "chunks": 33,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 33
+    },
+    {
+      "key": "xinghuo",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
+      "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+      "chunks": 35,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 35
+    },
+    {
+      "key": "recommendation",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
+      "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+      "chunks": 20,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 20
+    },
+    {
+      "key": "retest",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
+      "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+      "chunks": 9,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 9
+    },
+    {
+      "key": "qinghe-r3",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+      "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
+      "chunks": 24,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    },
+    {
+      "key": "qinghe-r4",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+      "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
+      "chunks": 24,
+      "timeliness": "historical",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    }
+  ],
+  "compatibility": {
+    "pr45_category_map": "matched",
+    "pr51_lookup_signatures": "matched"
+  }
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:30.066302+00:00
+
+$ python -m scripts.check_beta_blocked_isolation
+started_at_utc: 2026-12-04T08:33:30.075109+00:00
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "scoped_human_approved_true_but_blocked": 9,
+  "pending_enabled_packages": 0,
+  "approved_enabled_packages": 7,
+  "approved_indexed_chunks": 466,
+  "approved_s4_hits": 0,
+  "all_metadata_lookups_none": true,
+  "all_chunk_lookups_none": true,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded": 0,
+      "indexed_chunks": 0,
+      "skipped": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded": 0,
+      "indexed_chunks": 0,
+      "skipped": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded": 7,
+      "indexed_chunks": 466,
+      "skipped": 0
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:31.014246+00:00
+
+$ python -m pytest -p no:cacheprovider knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_qinghe_technical_review.py -q
+started_at_utc: 2026-12-04T08:33:31.029711+00:00
+.........................................                  [100%]
+41 passed, 14 subtests passed in 24.89s
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:33:57.136006+00:00
+
+$ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v
+started_at_utc: 2026-12-04T08:33:57.136006+00:00
+test_all_parsed_file_metadata_fields_are_checked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_attachment_parent_and_final_url_must_remain_official (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_chunk_lookup_returns_none_for_all_stored_ids (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_metadata_lookup_returns_none_after_successful_indexing (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_business_codes_preserve_original_dictionary (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_failed_partial_or_zero_index_even_with_no_hits (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_qinghe_s1_mapping_even_when_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_correct_complete_file_inventory_can_be_reordered (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_deleted_chunk_with_matching_manifest_and_mapping_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_each_package_exactly_matches_original_44_record_direction_mapping (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_enabled_candidate_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_expired_cohorts_and_scoped_signoffs_remain_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_extra_existing_original_entry_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_fetch_records_and_source_inputs_must_have_matching_inventory_and_sha (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_human_approval_registry_is_complete_and_fail_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_joint_fetch_and_package_url_or_name_tampering_fails_against_official_page (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_cannot_omit_duplicate_or_redirect_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_entry_approval_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_fields_must_match_package_metadata_and_counts (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_header_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_source_file_locator_note_and_transformation_tampering (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_tamper_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_locator_still_fail_source_unit_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_offsets_still_fail_text_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_missing_sha_is_rejected_even_when_file_exists (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_44_records_preserved_as_import_snapshots (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_tamper_fails_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_package_human_approval_metadata_must_match_registry (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_policy_metadata_cannot_drift_from_reviewed_batch (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_cells_and_contact_fields_survive_markdown (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_mapping_filters_s1_independently_of_blocked_gate (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_real_packages_hashes_intervals_and_four_domain_isolation (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_rebuild_does_not_change_approved_or_alpha_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_shortened_valid_slice_with_matching_offsets_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_source_unit_original_file_and_locator_must_match_chunk (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_uncited_original_and_attachment_entries_cannot_be_deleted (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_valid_dictionary_code_in_wrong_package_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_changed_headers_fail (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_complete_workbook_merges_and_empty_sheets (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_extra_merged_region_fails_before_cells_can_be_lost (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_formulas_require_review_instead_of_inferred_value (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_hidden_extra_content_is_not_silently_omitted (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_field_explicitly_marked (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_replaced_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_each_retained_document_change_fails_against_raw_bytes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_build_and_cli_preserve_all_existing_artifact_hashes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_preflight_does_not_create_output_directory (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_pdf_table_cells_and_scores_are_reextracted_from_pdf (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_reextracts_all_originals_exactly_without_writes_or_network (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_standalone_qinghe_units_or_cell_audit_tampering_fails (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_full_cells_and_rich_links_match_retained_audit (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_original_change_with_updated_hash_still_fails_content_comparison (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_ambiguous_annual_college_notice_is_blocked (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_cohort_deadline_and_import_history_preserved (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_competition_table_structure_and_page4_numeric_columns (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_real_packages_index_but_do_not_answer (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_review_checker_rejects_enabled_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_tampered_original_stops_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_teacher_and_student_conditions_keep_heading_context (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_all_cells_hidden_rows_columns_and_sheets_are_scanned (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_changed_or_extra_member_requires_new_review (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_current_archives_match_full_reviewed_baseline (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_doc_converter_includes_hidden_removed_text_and_rejects_warnings (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_report_never_contains_sensitive_cell_or_property_values (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_unused_strings_comments_properties_and_binaries_are_not_ignored (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 70.775s
+
+OK
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:35:09.399101+00:00
+
+Legacy regression cleanup newline-only byte restoration: ["knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/manifest.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/qinghe.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json", "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json"]
+
+$ python -m scripts.check_beta_kb_prerelease
+started_at_utc: 2026-12-04T08:35:09.474334+00:00
+Traceback (most recent call last):
+  File "<python310-runtime>\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "<python310-runtime>\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "<repo>\scripts\check_beta_kb_prerelease.py", line 610, in <module>
+    main()
+  File "<repo>\scripts\check_beta_kb_prerelease.py", line 605, in main
+    report = asyncio.run(run_prerelease_audit())
+  File "<python310-runtime>\lib\asyncio\runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "<python310-runtime>\lib\asyncio\base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "<repo>\scripts\check_beta_kb_prerelease.py", line 473, in run_prerelease_audit
+    raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
+RuntimeError: approved/ directory is unexpectedly non-empty: ['college-scholarship.json', 'competition.json', 'innovation.json', 'manifest.json', 'recommendation.json', 'retest.json', 'scholarship.json', 'xinghuo.json']
+
+exit_code: 1
+completed_at_utc: 2026-12-04T08:35:10.370162+00:00
+
+$ python -m pytest -p no:cacheprovider tests/test_beta_kb_prerelease.py -q
+started_at_utc: 2026-12-04T08:35:10.373790+00:00
+.F..F                                                     [100%]
+================================== FAILURES ===================================
+_ BetaKBPrereleaseTechnicalReviewTests.test_pending_technical_review_still_reports_technical_blocker _
+
+self = <test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests testMethod=test_pending_technical_review_still_reports_technical_blocker>
+
+    async def test_pending_technical_review_still_reports_technical_blocker(self):
+        r3_path = PROJECT_ROOT / prerelease.QINGHE_DIR / "qinghe-r3.json"
+        raw = json.loads(r3_path.read_text(encoding="utf-8"))
+        raw["metadata"]["temporal_notes"]["technical_review_status"] = prerelease.PENDING_TECHNICAL_REVIEW
+        pending_bytes = (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    
+        real_read_bytes = Path.read_bytes
+    
+        def altered_read_bytes(path_obj: Path) -> bytes:
+            if path_obj.resolve() == r3_path.resolve():
+                return pending_bytes
+            return real_read_bytes(path_obj)
+    
+        with patch.object(Path, "read_bytes", autospec=True, side_effect=altered_read_bytes):
+>           report = await prerelease.run_prerelease_audit()
+
+tests\test_beta_kb_prerelease.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run_prerelease_audit() -> dict[str, object]:
+        manifest_info = _check_manifest_and_legacy_exclusion()
+        manifest_by_path: dict[str, dict[str, object]] = manifest_info.pop("manifest_by_path")  # type: ignore[assignment]
+    
+        blocked_store = LocalBM25Retriever(file_root=PROJECT_ROOT)
+        dry_run_store = LocalBM25Retriever(file_root=PROJECT_ROOT)
+    
+        domain_chunks = {"S1": 0, "S2": 0, "S3": 0, "S4": 0}
+        seen_record_codes: set[str] = set()
+        seen_version_ids: set[str] = set()
+        package_reports: list[dict[str, object]] = []
+        loaded_dry_run_packages: dict[str, tuple[DocumentPackage, str, str, str]] = {}
+        qinghe_technical_review_entries: dict[str, dict[str, object]] = {}
+    
+        for domain, key, rel_path, expected_chunks, expected_timeliness, query, direction in SELECTION:
+            pkg_path = PROJECT_ROOT / rel_path
+            raw_bytes = pkg_path.read_bytes()
+            pkg_sha256 = sha256(raw_bytes).hexdigest()
+            raw_package = json.loads(raw_bytes.decode("utf-8"))
+            pkg = DocumentPackage.model_validate(raw_package)
+            meta = pkg.metadata
+            tn = meta.temporal_notes or {}
+    
+            # 1. Manifest consistency
+            mrow = manifest_by_path.get(rel_path)
+            if mrow is None:
+                raise RuntimeError(f"Package missing from manifest: {rel_path}")
+            if (
+                mrow.get("record_code") != meta.record_code
+                or mrow.get("chunk_count") != expected_chunks
+                or mrow.get("retrieval_status") != "blocked"
+                or mrow.get("human_approved") is not True
+            ):
+                raise RuntimeError(f"Manifest row mismatch for {key}: {mrow}")
+    
+            if meta.record_code in seen_record_codes:
+                raise RuntimeError(f"Duplicate record_code in 9-package selection: {meta.record_code}")
+            seen_record_codes.add(meta.record_code)
+    
+            if len(pkg.chunks) != expected_chunks:
+                raise RuntimeError(f"Chunk count mismatch for {key}: {len(pkg.chunks)} != {expected_chunks}")
+            if meta.timeliness_verification_status.value != expected_timeliness:
+                raise RuntimeError(f"Timeliness mismatch for {key}: {meta.timeliness_verification_status.value}")
+            if meta.retrieval_status != RetrievalStatus.BLOCKED:
+                raise RuntimeError(f"Package must remain blocked on disk: {key}")
+            if tn.get("human_approved") is not True:
+                raise RuntimeError(f"Package must have human_approved=True: {key}")
+    
+            # 2. File existence & SHA-256 verification
+            file_keys = {f.storage_key for f in pkg.files}
+            verified_files = 0
+            for pf in pkg.files:
+                disk_file = (PROJECT_ROOT / pf.storage_key).resolve(strict=True)
+                if not disk_file.is_relative_to(PROJECT_ROOT) or not disk_file.is_file():
+                    raise RuntimeError(f"ParsedFile outside repo or missing: {pf.storage_key}")
+                if not pf.sha256 or _sha256_file(disk_file) != pf.sha256:
+                    raise RuntimeError(f"SHA-256 mismatch for {pf.storage_key}")
+                verified_files += 1
+    
+            # 3. Original source locator & char-span check for every chunk
+            md_cache: dict[str, str] = {}
+            chunks_with_locator = 0
+            chunks_with_original_locator = 0
+            bad_email_hrefs = 0
+            mailto_hrefs = 0
+            for chunk in pkg.chunks:
+                if chunk.source_file_key not in file_keys:
+                    raise RuntimeError(f"Missing source_file_key in files: {key}#{chunk.chunk_no}")
+                if not chunk.original_file_key or chunk.original_file_key not in file_keys:
+                    raise RuntimeError(f"Missing original_file_key in files: {key}#{chunk.chunk_no}")
+                if not chunk.locator or not chunk.locator.strip():
+                    raise RuntimeError(f"Missing locator: {key}#{chunk.chunk_no}")
+                if not chunk.original_locator or not chunk.original_locator.strip():
+                    raise RuntimeError(f"Missing original_locator: {key}#{chunk.chunk_no}")
+                chunks_with_locator += 1
+                chunks_with_original_locator += 1
+    
+                note = json.loads(chunk.locator_note or "{}")
+                start, end = note.get("char_start"), note.get("char_end")
+                if chunk.source_file_key not in md_cache:
+                    md_cache[chunk.source_file_key] = (PROJECT_ROOT / chunk.source_file_key).read_text(encoding="utf-8")
+                md_text = md_cache[chunk.source_file_key]
+                if not (
+                    type(start) is int
+                    and type(end) is int
+                    and 0 <= start < end <= len(md_text)
+                    and md_text[start:end] == chunk.content
+                ):
+                    raise RuntimeError(f"Chunk char span mismatch: {key}#{chunk.chunk_no}")
+    
+                bad_email_hrefs += len(_BAD_EMAIL_HTTP_HREF.findall(chunk.content))
+                mailto_hrefs += len(_MAILTO_HREF.findall(chunk.content))
+    
+            if key == "qinghe-r3" and (bad_email_hrefs != 0 or mailto_hrefs < 4):
+                raise RuntimeError(f"R3 email link repair check failed: bad={bad_email_hrefs}, mailto={mailto_hrefs}")
+    
+            # 4. Current blocked index check
+            blocked_res = await blocked_store.index_document(pkg)
+            if (
+                blocked_res.status.value != "indexed"
+                or blocked_res.warnings
+                or blocked_res.indexed_count != expected_chunks
+            ):
+                raise RuntimeError(f"Blocked offline indexing failed for {key}: {blocked_res}")
+            vid_str = str(blocked_res.version_id)
+            if vid_str in seen_version_ids:
+                raise RuntimeError(f"Duplicate version_id: {vid_str}")
+            seen_version_ids.add(vid_str)
+            if blocked_store.get_document_metadata(blocked_res.version_id) is not None:
+                raise RuntimeError(f"Blocked metadata leaked for {key}")
+            stored_chunk_ids = [
+                cid for cid, (vid, _) in blocked_store._chunk_index.items()
+                if vid == blocked_res.version_id
+            ]
+            if len(stored_chunk_ids) != expected_chunks:
+                raise RuntimeError(f"Blocked stored chunk count mismatch for {key}")
+            if any(blocked_store.get_parsed_chunk(cid) is not None for cid in stored_chunk_ids):
+                raise RuntimeError(f"Blocked chunk lookup leaked for {key}")
+    
+            # 5. In-memory enabled dry-run validation & indexing (ZERO disk writes)
+            dry_meta = meta.model_copy(update={"retrieval_status": RetrievalStatus.ENABLED})
+            dry_meta = type(meta).model_validate(dry_meta.model_dump())
+            dry_pkg = DocumentPackage(metadata=dry_meta, files=list(pkg.files), chunks=list(pkg.chunks))
+            dry_res = await dry_run_store.index_document(dry_pkg)
+            if (
+                dry_res.status.value != "indexed"
+                or dry_res.warnings
+                or dry_res.indexed_count != expected_chunks
+            ):
+                raise RuntimeError(f"Dry-run enabled indexing failed for {key}: {dry_res}")
+    
+            loaded_dry_run_packages[key] = (dry_pkg, vid_str, query, direction)
+            domain_chunks[domain] += expected_chunks
+    
+            tech_review_status = tn.get("technical_review_status")
+            blockers: list[str] = ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"]
+            if key in QINGHE_CATEGORIES:
+                is_tech_blocker, verified_entry = _verify_qinghe_technical_review(
+                    key=key,
+                    rel_path=rel_path,
+                    record_code=meta.record_code,
+                    raw_package=raw_package,
+                    tech_review_status=tech_review_status,
+                )
+                if is_tech_blocker:
+                    blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
+                elif verified_entry is not None:
+                    qinghe_technical_review_entries[QINGHE_CATEGORIES[key]] = verified_entry
+            elif tech_review_status is not None:
+                blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
+    
+            package_reports.append({
+                "key": key,
+                "domain": domain,
+                "record_code": meta.record_code,
+                "version_no": meta.version_no,
+                "version_id": vid_str,
+                "package": rel_path,
+                "package_sha256": pkg_sha256,
+                "category_name": meta.category_name,
+                "business_direction_codes": list(meta.business_direction_codes),
+                "timeliness_verification_status": meta.timeliness_verification_status.value,
+                "source_verification_status": meta.source_verification_status.value,
+                "extraction_status": meta.extraction_status.value,
+                "v1_inclusion_status": meta.v1_inclusion_status.value,
+                "retrieval_status_on_disk": meta.retrieval_status.value,
+                "human_approved": tn.get("human_approved"),
+                "technical_review_status": tech_review_status,
+                "files_verified": verified_files,
+                "chunks": expected_chunks,
+                "chunks_with_locator": chunks_with_locator,
+                "chunks_with_original_locator": chunks_with_original_locator,
+                "bad_email_http_hrefs": bad_email_hrefs,
+                "mailto_hrefs": mailto_hrefs,
+                "dry_run_enabled_schema_valid": True,
+                "dry_run_indexed_chunks": dry_res.indexed_count,
+                "remaining_blockers": blockers,
+            })
+    
+        # Verify blocked store has 0 formal hits & 0 enumerated docs
+        blocked_hits = {
+            direction: len(
+                await blocked_store.retrieve(
+                    RetrievalRequest(query="竞赛 奖学金 推免 青禾 实验室", business_direction_code=direction)
+                )
+            )
+            for direction in DIRECTIONS
+        }
+        if any(blocked_hits.values()) or blocked_store.list_document_metadata():
+            raise RuntimeError("Blocked store leaked hits or enumerated metadata")
+    
+        # Verify formal approved/ directory still has 0 packages and no manifest.json
+        approved_json_files = [
+            p.name for p in (PROJECT_ROOT / APPROVED_DIR).rglob("*.json")
+        ]
+        _, approved_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / APPROVED_DIR,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        if approved_json_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
+>           raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
+E           RuntimeError: approved/ directory is unexpectedly non-empty: ['college-scholarship.json', 'competition.json', 'innovation.json', 'manifest.json', 'recommendation.json', 'retest.json', 'scholarship.json', 'xinghuo.json']
+
+scripts\check_beta_kb_prerelease.py:473: RuntimeError
+------------------------------ Captured log call ------------------------------
+WARNING  asyncio:base_events.py:1904 Executing <Task pending name='Task-4' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python310-runtime>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python310-runtime>\lib\asyncio\base_events.py:429> created at <python310-runtime>\lib\unittest\async_case.py:117> took 0.266 seconds
+_ BetaKBPrereleaseTechnicalReviewTests.test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed (directory='knowledge_base/processed/alpha/approved') _
+
+self = <test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests testMethod=test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed>
+
+    async def test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed(self):
+        for rel_dir in (prerelease.QINGHE_DIR, prerelease.APPROVED_DIR):
+            with self.subTest(directory=rel_dir.as_posix()):
+                retriever, report = await load_approved_alpha_retriever(
+                    corpus_dir=PROJECT_ROOT / rel_dir,
+                    file_root=PROJECT_ROOT,
+                    allow_missing=False,
+                )
+>               self.assertEqual(report.loaded_packages, ())
+E               AssertionError: Tuples differ: ('knowledge_base/processed/alpha/approved/[374 chars]son') != ()
+E               
+E               First tuple contains 7 additional elements.
+E               First extra element 0:
+E               'knowledge_base/processed/alpha/approved/competition.json'
+E               
+E               + ()
+E               - ('knowledge_base/processed/alpha/approved/competition.json',
+E               -  'knowledge_base/processed/alpha/approved/innovation.json',
+E               -  'knowledge_base/processed/alpha/approved/scholarship.json',
+E               -  'knowledge_base/processed/alpha/approved/college-scholarship.json',
+E               -  'knowledge_base/processed/alpha/approved/xinghuo.json',
+E               -  'knowledge_base/processed/alpha/approved/recommendation.json',
+E               -  'knowledge_base/processed/alpha/approved/retest.json')
+
+tests\test_beta_kb_prerelease.py:147: AssertionError
+_ BetaKBPrereleaseTechnicalReviewTests.test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked _
+
+self = <test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests testMethod=test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked>
+
+    async def test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked(self):
+>       report = await prerelease.run_prerelease_audit()
+
+tests\test_beta_kb_prerelease.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run_prerelease_audit() -> dict[str, object]:
+        manifest_info = _check_manifest_and_legacy_exclusion()
+        manifest_by_path: dict[str, dict[str, object]] = manifest_info.pop("manifest_by_path")  # type: ignore[assignment]
+    
+        blocked_store = LocalBM25Retriever(file_root=PROJECT_ROOT)
+        dry_run_store = LocalBM25Retriever(file_root=PROJECT_ROOT)
+    
+        domain_chunks = {"S1": 0, "S2": 0, "S3": 0, "S4": 0}
+        seen_record_codes: set[str] = set()
+        seen_version_ids: set[str] = set()
+        package_reports: list[dict[str, object]] = []
+        loaded_dry_run_packages: dict[str, tuple[DocumentPackage, str, str, str]] = {}
+        qinghe_technical_review_entries: dict[str, dict[str, object]] = {}
+    
+        for domain, key, rel_path, expected_chunks, expected_timeliness, query, direction in SELECTION:
+            pkg_path = PROJECT_ROOT / rel_path
+            raw_bytes = pkg_path.read_bytes()
+            pkg_sha256 = sha256(raw_bytes).hexdigest()
+            raw_package = json.loads(raw_bytes.decode("utf-8"))
+            pkg = DocumentPackage.model_validate(raw_package)
+            meta = pkg.metadata
+            tn = meta.temporal_notes or {}
+    
+            # 1. Manifest consistency
+            mrow = manifest_by_path.get(rel_path)
+            if mrow is None:
+                raise RuntimeError(f"Package missing from manifest: {rel_path}")
+            if (
+                mrow.get("record_code") != meta.record_code
+                or mrow.get("chunk_count") != expected_chunks
+                or mrow.get("retrieval_status") != "blocked"
+                or mrow.get("human_approved") is not True
+            ):
+                raise RuntimeError(f"Manifest row mismatch for {key}: {mrow}")
+    
+            if meta.record_code in seen_record_codes:
+                raise RuntimeError(f"Duplicate record_code in 9-package selection: {meta.record_code}")
+            seen_record_codes.add(meta.record_code)
+    
+            if len(pkg.chunks) != expected_chunks:
+                raise RuntimeError(f"Chunk count mismatch for {key}: {len(pkg.chunks)} != {expected_chunks}")
+            if meta.timeliness_verification_status.value != expected_timeliness:
+                raise RuntimeError(f"Timeliness mismatch for {key}: {meta.timeliness_verification_status.value}")
+            if meta.retrieval_status != RetrievalStatus.BLOCKED:
+                raise RuntimeError(f"Package must remain blocked on disk: {key}")
+            if tn.get("human_approved") is not True:
+                raise RuntimeError(f"Package must have human_approved=True: {key}")
+    
+            # 2. File existence & SHA-256 verification
+            file_keys = {f.storage_key for f in pkg.files}
+            verified_files = 0
+            for pf in pkg.files:
+                disk_file = (PROJECT_ROOT / pf.storage_key).resolve(strict=True)
+                if not disk_file.is_relative_to(PROJECT_ROOT) or not disk_file.is_file():
+                    raise RuntimeError(f"ParsedFile outside repo or missing: {pf.storage_key}")
+                if not pf.sha256 or _sha256_file(disk_file) != pf.sha256:
+                    raise RuntimeError(f"SHA-256 mismatch for {pf.storage_key}")
+                verified_files += 1
+    
+            # 3. Original source locator & char-span check for every chunk
+            md_cache: dict[str, str] = {}
+            chunks_with_locator = 0
+            chunks_with_original_locator = 0
+            bad_email_hrefs = 0
+            mailto_hrefs = 0
+            for chunk in pkg.chunks:
+                if chunk.source_file_key not in file_keys:
+                    raise RuntimeError(f"Missing source_file_key in files: {key}#{chunk.chunk_no}")
+                if not chunk.original_file_key or chunk.original_file_key not in file_keys:
+                    raise RuntimeError(f"Missing original_file_key in files: {key}#{chunk.chunk_no}")
+                if not chunk.locator or not chunk.locator.strip():
+                    raise RuntimeError(f"Missing locator: {key}#{chunk.chunk_no}")
+                if not chunk.original_locator or not chunk.original_locator.strip():
+                    raise RuntimeError(f"Missing original_locator: {key}#{chunk.chunk_no}")
+                chunks_with_locator += 1
+                chunks_with_original_locator += 1
+    
+                note = json.loads(chunk.locator_note or "{}")
+                start, end = note.get("char_start"), note.get("char_end")
+                if chunk.source_file_key not in md_cache:
+                    md_cache[chunk.source_file_key] = (PROJECT_ROOT / chunk.source_file_key).read_text(encoding="utf-8")
+                md_text = md_cache[chunk.source_file_key]
+                if not (
+                    type(start) is int
+                    and type(end) is int
+                    and 0 <= start < end <= len(md_text)
+                    and md_text[start:end] == chunk.content
+                ):
+                    raise RuntimeError(f"Chunk char span mismatch: {key}#{chunk.chunk_no}")
+    
+                bad_email_hrefs += len(_BAD_EMAIL_HTTP_HREF.findall(chunk.content))
+                mailto_hrefs += len(_MAILTO_HREF.findall(chunk.content))
+    
+            if key == "qinghe-r3" and (bad_email_hrefs != 0 or mailto_hrefs < 4):
+                raise RuntimeError(f"R3 email link repair check failed: bad={bad_email_hrefs}, mailto={mailto_hrefs}")
+    
+            # 4. Current blocked index check
+            blocked_res = await blocked_store.index_document(pkg)
+            if (
+                blocked_res.status.value != "indexed"
+                or blocked_res.warnings
+                or blocked_res.indexed_count != expected_chunks
+            ):
+                raise RuntimeError(f"Blocked offline indexing failed for {key}: {blocked_res}")
+            vid_str = str(blocked_res.version_id)
+            if vid_str in seen_version_ids:
+                raise RuntimeError(f"Duplicate version_id: {vid_str}")
+            seen_version_ids.add(vid_str)
+            if blocked_store.get_document_metadata(blocked_res.version_id) is not None:
+                raise RuntimeError(f"Blocked metadata leaked for {key}")
+            stored_chunk_ids = [
+                cid for cid, (vid, _) in blocked_store._chunk_index.items()
+                if vid == blocked_res.version_id
+            ]
+            if len(stored_chunk_ids) != expected_chunks:
+                raise RuntimeError(f"Blocked stored chunk count mismatch for {key}")
+            if any(blocked_store.get_parsed_chunk(cid) is not None for cid in stored_chunk_ids):
+                raise RuntimeError(f"Blocked chunk lookup leaked for {key}")
+    
+            # 5. In-memory enabled dry-run validation & indexing (ZERO disk writes)
+            dry_meta = meta.model_copy(update={"retrieval_status": RetrievalStatus.ENABLED})
+            dry_meta = type(meta).model_validate(dry_meta.model_dump())
+            dry_pkg = DocumentPackage(metadata=dry_meta, files=list(pkg.files), chunks=list(pkg.chunks))
+            dry_res = await dry_run_store.index_document(dry_pkg)
+            if (
+                dry_res.status.value != "indexed"
+                or dry_res.warnings
+                or dry_res.indexed_count != expected_chunks
+            ):
+                raise RuntimeError(f"Dry-run enabled indexing failed for {key}: {dry_res}")
+    
+            loaded_dry_run_packages[key] = (dry_pkg, vid_str, query, direction)
+            domain_chunks[domain] += expected_chunks
+    
+            tech_review_status = tn.get("technical_review_status")
+            blockers: list[str] = ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"]
+            if key in QINGHE_CATEGORIES:
+                is_tech_blocker, verified_entry = _verify_qinghe_technical_review(
+                    key=key,
+                    rel_path=rel_path,
+                    record_code=meta.record_code,
+                    raw_package=raw_package,
+                    tech_review_status=tech_review_status,
+                )
+                if is_tech_blocker:
+                    blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
+                elif verified_entry is not None:
+                    qinghe_technical_review_entries[QINGHE_CATEGORIES[key]] = verified_entry
+            elif tech_review_status is not None:
+                blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
+    
+            package_reports.append({
+                "key": key,
+                "domain": domain,
+                "record_code": meta.record_code,
+                "version_no": meta.version_no,
+                "version_id": vid_str,
+                "package": rel_path,
+                "package_sha256": pkg_sha256,
+                "category_name": meta.category_name,
+                "business_direction_codes": list(meta.business_direction_codes),
+                "timeliness_verification_status": meta.timeliness_verification_status.value,
+                "source_verification_status": meta.source_verification_status.value,
+                "extraction_status": meta.extraction_status.value,
+                "v1_inclusion_status": meta.v1_inclusion_status.value,
+                "retrieval_status_on_disk": meta.retrieval_status.value,
+                "human_approved": tn.get("human_approved"),
+                "technical_review_status": tech_review_status,
+                "files_verified": verified_files,
+                "chunks": expected_chunks,
+                "chunks_with_locator": chunks_with_locator,
+                "chunks_with_original_locator": chunks_with_original_locator,
+                "bad_email_http_hrefs": bad_email_hrefs,
+                "mailto_hrefs": mailto_hrefs,
+                "dry_run_enabled_schema_valid": True,
+                "dry_run_indexed_chunks": dry_res.indexed_count,
+                "remaining_blockers": blockers,
+            })
+    
+        # Verify blocked store has 0 formal hits & 0 enumerated docs
+        blocked_hits = {
+            direction: len(
+                await blocked_store.retrieve(
+                    RetrievalRequest(query="竞赛 奖学金 推免 青禾 实验室", business_direction_code=direction)
+                )
+            )
+            for direction in DIRECTIONS
+        }
+        if any(blocked_hits.values()) or blocked_store.list_document_metadata():
+            raise RuntimeError("Blocked store leaked hits or enumerated metadata")
+    
+        # Verify formal approved/ directory still has 0 packages and no manifest.json
+        approved_json_files = [
+            p.name for p in (PROJECT_ROOT / APPROVED_DIR).rglob("*.json")
+        ]
+        _, approved_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / APPROVED_DIR,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        if approved_json_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
+>           raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
+E           RuntimeError: approved/ directory is unexpectedly non-empty: ['college-scholarship.json', 'competition.json', 'innovation.json', 'manifest.json', 'recommendation.json', 'retest.json', 'scholarship.json', 'xinghuo.json']
+
+scripts\check_beta_kb_prerelease.py:473: RuntimeError
+------------------------------ Captured log call ------------------------------
+WARNING  asyncio:base_events.py:1904 Executing <Task pending name='Task-13' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python310-runtime>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python310-runtime>\lib\asyncio\base_events.py:429> created at <python310-runtime>\lib\unittest\async_case.py:117> took 0.250 seconds
+=========================== short test summary info ===========================
+FAILED tests/test_beta_kb_prerelease.py::BetaKBPrereleaseTechnicalReviewTests::test_pending_technical_review_still_reports_technical_blocker
+SUBFAILED(directory='knowledge_base/processed/alpha/approved') tests/test_beta_kb_prerelease.py::BetaKBPrereleaseTechnicalReviewTests::test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed
+FAILED tests/test_beta_kb_prerelease.py::BetaKBPrereleaseTechnicalReviewTests::test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked
+3 failed, 3 passed, 14 subtests passed in 1.60s
+
+exit_code: 1
+completed_at_utc: 2026-12-04T08:35:12.999162+00:00
+
+Final protected files byte match: 63; repeated read-only formal release/handoff/isolation checks all exit 0.

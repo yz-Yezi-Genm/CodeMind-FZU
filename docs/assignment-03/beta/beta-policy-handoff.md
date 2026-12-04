@@ -1,8 +1,8 @@
 # Beta 候选资料技术交接
 
-**2026-12-04 第一批正式放行状态同步：经组长授权，第一批 7 个资料包（466 片段：`competition`、`innovation`、`scholarship`、`college-scholarship`、`xinghuo`、`recommendation`、`retest`）已正式放行至 `knowledge_base/processed/alpha/approved/`（`enabled_packages=7`、`approved_packages=7`，正式检索范围仅限第一批 7 包，S4 正式检索命中为 0）。`pending-review/` 原件保持原样且全部 `blocked`；青禾 R3/R4（48 片段）本轮不放行、继续 `blocked`；旧青禾 35 片段混合包继续 `blocked` 且 `human_approved=false`，未进入 `approved/`。**
+**2026-12-04当前交接状态：第一批7包466片段已由#81正式放行至approved，enabled_packages=7、approved_packages=7。pending-review九个候选原件仍blocked；青禾R3/R4技术复核passed、human_approved=true，但尚未获正式放行授权，S4正式检索及枚举均0。旧青禾35片段混合包仍false/blocked，不能加载。**
 
-同步基线：`main@ea30d7c`（含 #75、#76、#77、#78、#79、#80）。最新入口：[正式放行 manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)、[第一批正式放行验收报告](kb-batch1-release-report.md)、[审核清单](beta-policy-approval-checklist.md)、[台账第11节正式放行记录](beta-human-review-ledger.md#11-2026-12-04第一批正式放行记录7包466片段)；放行前历史快照见 [#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)。
+同步基线：`main@2e4d532ea372f36d168330f50fbb1ddd497b2235`。当前入口：[第一批正式放行验收报告](kb-batch1-release-report.md)、[正式manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)、[审核清单](beta-policy-approval-checklist.md)、[台账第11节正式放行记录](beta-human-review-ledger.md#11-2026-12-04第一批正式放行记录7包466片段)。#79历史报告和JSON已恢复#81合并版本；#84当前独立验收见[技术复核报告](qinghe-technical-review-prerelease-report.md)，两侧成果已整合完成。R3/R4技术通过依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)，不扩大原限定范围。
 
 ## 1. 审核入口及唯一统计
 
@@ -10,7 +10,7 @@
 
 组成为原批次7个非青禾包加B8 R3/R4两包。旧8包/501片段批次保留作原件核验基线，旧青禾35片段混合包**不在本轮放行清单内**，不可与新两包重复正式加载。原44条登记、原Alpha版本不重新编号或追加计算。
 
-**#41已作为候选资料技术交付PR合并，不代表正式检索放行或A4验收通过。九个交接包均已完成限定范围人工签核：原七包依据已有人工审核登记，青禾R3/R4依据签核台账第08、09节，包内human_approved均为严格布尔true。但全部仍为blocked，enabled_packages=0、approved_packages=0、正式命中0。** 正式放行仍须另行提交PR，由组长审核和合并。
+九个交接包均有限定范围签核，候选原件保持blocked；实际正式放行只包含#81授权的7个approved副本。R3/R4各24片段未放行，不能因技术passed绕过正式授权；#41候选技术交付与#84技术收尾均不构成新增S4放行。
 
 ## 2. 交付文件位置
 
@@ -22,7 +22,7 @@
 | 仍被引用的ZIP/RAR及隐私证据 | `knowledge_base/processing/policy-review/2026-11-19/` | 原同哈希附件及补查记录；不是重新下载或正式政策转换 |
 | 处理/构建/检查/测试源码 | `knowledge_base/processing/` | 代码留项目原目录，不放docs |
 | 本轮清单、交接及测试记录 | `docs/assignment-03/beta/` | Beta文档留本目录 |
-| 正式库 | `knowledge_base/processed/alpha/approved/` | 第一批已正式放行 7 包 / 466 片段（`enabled`），入口为 `approved/manifest.json`；不含 R3/R4 与旧青禾 |
+| 正式库 | `knowledge_base/processed/alpha/approved/` | 本轮不写入；仍无正式包 |
 
 不要只复制JSON：ParsedFile的storage_key均相对仓库根，原件和转换稿也必须保留。旧8包manifest仍用于501基线复验，**不能整份当作本轮9包名单**；9包唯一名单见审核清单及[机器可核对报告](beta-policy-handoff-validation.json)的index_results。
 
@@ -61,14 +61,12 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 
 ## 5. 状态核对与未放行边界
 
-本轮统一执行信息：main基线`8a52a1b52468b805dd634e71e6037c5569492f6c`，实际测试提交`a4d0a83338b121cc589e76204bd876ca841e485d`；Python 3.10.11，UTC执行窗口2026-12-04 04:58:05—04:58:13（北京时间12:58:05—12:58:13）。三项检查均成功，B8专项17/17，失败0、跳过0。状态结果JSON、交接报告及B8校验报告共享该执行信息；历史`beta-policy-review-*`和`qinghe-b8-test-results.json/qinghe-b8-tests.txt`保留原轮次基线，不冒充本轮重跑记录。
+本轮已同步main@2e4d532（含#83/#85/#86），使用Python 3.10.11验证暂存构建和已有资料处理门禁；实际测试提交、基线、时间及结果见[最新同步复验](qinghe-technical-review-final-sync.md)。此前main@809d5c8轮次日志保留历史失败及修复过程；当前王智洋的7包适配和独立#84验收已完成，不能将旧待办当作当前状态。#79历史报告及JSON保持#81版本。
 
-本轮执行B8只读校验、B8专项及九包交接复验，结果见[状态检查日志](beta-policy-status-checks.txt)、[执行结果](beta-policy-status-check-results.json)和[逐包交接报告](beta-policy-handoff-validation.json)。报告对照实际version_id、签核依据、审核人/日期、scope_limitations、包级标记、manifest条目及计数；旧青禾混合包继续排除。
+本轮的写入顺序是：原件/独立技术记录预检 → 临时目录生成R3/R4 Markdown并解析为包 → 两包完整校验及所有成果JSON序列化 → 最后发布。R4生成、摘要、manifest或序列化失败时不覆盖任何已有成果。此保证针对生成阶段失败，发布阶段的操作系统磁盘写错误不宣称具有跨文件事务回滚。
 
-限定范围签核及包标记同步9/9已经完成；**正式放行仍为0/9**。R3/R4技术复核状态保持pending_group_lead_recheck_after_email_link_repair，仍待组长确认关闭（见[#79验收报告](kb-prerelease-acceptance-report.md)），本轮不修改该标记。所有回答限制、R3 expired/2026-10-31截止、R4 historical及特殊条目说明保持不变。第01—09节签核快照原文及第08/09节固定哈希保留；本次新统计单独登记在台账第10节，不改既有签核决定或签核日期。
-
-本次不运行后端全量pytest、真实Qwen或正式A4正向验收，不新增S4类别，不启用任何真实资料。历史测试报告仍可追溯，但不计作本轮通过数。
+当前限定范围签核9/9、514片段；正式放行7/9、466片段。R3 expired/2026-10-31，R4 historical，technical_review_status=passed，正式检索仍blocked。原第01—09节签核及固定哈希、第11节#81正式放行记录均保持原文。第一批正式加载不受本轮重建影响，S4正式检索及枚举均0。本次不运行真实Qwen或正式A4正向验收，不新增R3/R4放行。
 
 ## 6. 可转发交接
 
-> 九份候选资料的状态已逐包核对：9包514片段均已有限定范围人工签核，包内及对应manifest标记全部true。原八包manifest保留7条true+旧青禾35片段1条false，B8 manifest两条true；九包交接排除旧混合包，统计为7+2=9。审核台账、清单及交接报告已统一；旧快照明确标注历史时点。R3仍expired、2026-10-31截止，R4仍historical，既有回答限制未改。全部仍blocked，enabled=0、approved=0、正式命中0，请组长复核。
+> 已同步main@2e4d532并保留#81的第一批正式放行：approved精确7包466片段、enabled=7。pending-review九个候选原件继续blocked；R3/R4技术passed，尚未获正式放行授权，S4正式检索及枚举均0，旧青禾35片段混合包继续隔离。构建器改为两包全部生成、校验和序列化后才发布，并补充生成失败不改已有文件的测试。原签核第01—09节、第08/09固定哈希及第11节正式放行记录保持不变。

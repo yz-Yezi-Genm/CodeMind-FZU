@@ -1,0 +1,662 @@
+Python: 3.10.11
+main_baseline: ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0
+tested_commit: c486476d2bc1bc173eddcec6ee56711fe514e252
+started_at_utc: 2026-12-04T07:55:32.865425+00:00
+
+$ python -m knowledge_base.processing.build_qinghe_b8
+started_at_utc: 2026-12-04T07:55:32.865425+00:00
+{
+  "packages": 2,
+  "chunks": 48,
+  "enabled_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
+  "technical_review": {
+    "record": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
+    "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "packages": {
+      "R3": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+      },
+      "R4": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+      }
+    }
+  },
+  "raw_labs": 24,
+  "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+  "index_checks": [
+    {
+      "category": "R3",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    },
+    {
+      "category": "R4",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:55:36.475704+00:00
+
+$ python -m knowledge_base.processing.build_qinghe_b8 --check
+started_at_utc: 2026-12-04T07:55:36.478564+00:00
+{
+  "packages": 2,
+  "chunks": 48,
+  "enabled_packages": 0,
+  "human_approved_packages": 2,
+  "approval_basis": "docs/assignment-03/beta/beta-human-review-ledger.md",
+  "email_link_audit": {
+    "checked_on": "2026-12-02",
+    "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+    "original_modified": false,
+    "links_visited": false,
+    "counts": {
+      "R3": {
+        "original_link_occurrences": 22,
+        "repaired": 4,
+        "unchanged": 18
+      },
+      "R4": {
+        "original_link_occurrences": 34,
+        "repaired": 0,
+        "unchanged": 34
+      }
+    },
+    "repairs": [
+      {
+        "category": "R3",
+        "cell": "F11",
+        "original_href": "http://lzc@fzu.edu.cn",
+        "corrected_href": "mailto:lzc@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F11"
+      },
+      {
+        "category": "R3",
+        "cell": "F12",
+        "original_href": "http://rcheng@fzu.edu.cn",
+        "corrected_href": "mailto:rcheng@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F12"
+      },
+      {
+        "category": "R3",
+        "cell": "F23",
+        "original_href": "http://qinqinzhou@fzu.edu.cn",
+        "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F23"
+      },
+      {
+        "category": "R3",
+        "cell": "F26",
+        "original_href": "http://309568144@qq.com",
+        "corrected_href": "mailto:309568144@qq.com",
+        "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+        "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+        "original_locator": "Sheet1!F26"
+      }
+    ]
+  },
+  "technical_review": {
+    "record": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
+    "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "packages": {
+      "R3": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+      },
+      "R4": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+      }
+    }
+  },
+  "raw_labs": 24,
+  "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
+  "index_checks": [
+    {
+      "category": "R3",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    },
+    {
+      "category": "R4",
+      "indexed_chunks": 24,
+      "metadata_hidden": true,
+      "chunk_lookups_hidden": 24
+    }
+  ]
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:55:38.600691+00:00
+
+$ python -m unittest knowledge_base.processing.test_qinghe_b8 -v
+started_at_utc: 2026-12-04T07:55:38.603864+00:00
+test_all_24_row_ids_duplicates_and_cell_column_routing (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_approval_mismatch_or_manifest_release_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_changed_category_deadline_or_s1_mapping_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_changed_signed_ledger_fails_before_any_build_write (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_deleted_original_file_or_changed_role_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_distinct_record_identities_exact_categories_and_only_s4 (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_email_source_mismatch_and_fabricated_batch_are_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_failed_original_preflight_does_not_write_output (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_only_four_reviewed_email_hrefs_are_normalized_with_raw_evidence (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_other_links_and_r4_body_are_not_rewritten (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_r3_deadline_five_keys_and_r4_historical_intro_limits (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_r3_process_and_r4_intro_come_from_original_notice_and_cells (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_raw_wu_is_explicit_missing_and_not_a_confirmed_negative (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_rebuild_preserves_legacy_baseline_raw_files_and_approved (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_repair_provenance_or_scope_tampering_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_row_mapping_or_dropped_lab_is_rejected (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+test_two_packages_24_chunks_each_real_index_and_blocked_gates (knowledge_base.processing.test_qinghe_b8.QingheB8Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 6.545s
+
+OK
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:55:45.854549+00:00
+
+$ python -m unittest knowledge_base.processing.test_qinghe_technical_review -v
+started_at_utc: 2026-12-04T07:55:45.857680+00:00
+test_baseline_hash_or_package_path_mismatch_fails_closed (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_changed_current_package_fails_build_before_any_write (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_changes_to_policy_files_chunks_or_scope_require_another_review (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_digest_canonicalization_ignores_object_key_order (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_duplicate_json_keys_are_rejected (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_invalid_header_and_non_boolean_release_fail_closed (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_invalid_json_fails_without_changing_existing_artifacts (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_joint_content_and_digest_tampering_cannot_replace_reviewed_baseline (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_missing_extra_or_malformed_package_entries_fail_closed (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_missing_record_fails_without_changing_existing_artifacts (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_only_technical_status_is_excluded_from_content_digest (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_original_nine_signed_ledger_sections_match_review_baseline (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_record_matches_leader_date_and_exact_original_package_hashes (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_repeated_rebuild_preserves_passed_status_and_exact_artifact_bytes (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_signed_scope_and_legacy_package_remain_unreleased (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_unknown_or_missing_technical_status_fails_closed (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+test_wrong_content_digest_rejects_build_before_any_write (knowledge_base.processing.test_qinghe_technical_review.QingheTechnicalReviewTests) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 8.184s
+
+OK
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:55:54.818797+00:00
+
+$ python -m knowledge_base.processing.check_beta_policy_handoff
+started_at_utc: 2026-12-04T07:55:54.819878+00:00
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "enabled_packages": 0,
+  "human_approved_packages": 9,
+  "approved_packages": 0,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 0
+    }
+  ],
+  "index_results": [
+    {
+      "key": "competition",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
+      "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+      "chunks": 224,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 224
+    },
+    {
+      "key": "innovation",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
+      "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+      "chunks": 86,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 86
+    },
+    {
+      "key": "scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
+      "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+      "chunks": 59,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 59
+    },
+    {
+      "key": "college-scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
+      "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+      "chunks": 33,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 33
+    },
+    {
+      "key": "xinghuo",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
+      "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+      "chunks": 35,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 35
+    },
+    {
+      "key": "recommendation",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
+      "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+      "chunks": 20,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 20
+    },
+    {
+      "key": "retest",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
+      "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+      "chunks": 9,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 9
+    },
+    {
+      "key": "qinghe-r3",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+      "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
+      "chunks": 24,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    },
+    {
+      "key": "qinghe-r4",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+      "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
+      "chunks": 24,
+      "timeliness": "historical",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    }
+  ],
+  "compatibility": {
+    "pr45_category_map": "matched",
+    "pr51_lookup_signatures": "matched"
+  }
+}
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:55:57.502600+00:00
+
+$ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v
+started_at_utc: 2026-12-04T07:55:57.502600+00:00
+test_all_parsed_file_metadata_fields_are_checked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_attachment_parent_and_final_url_must_remain_official (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_chunk_lookup_returns_none_for_all_stored_ids (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_metadata_lookup_returns_none_after_successful_indexing (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_business_codes_preserve_original_dictionary (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_failed_partial_or_zero_index_even_with_no_hits (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_qinghe_s1_mapping_even_when_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_correct_complete_file_inventory_can_be_reordered (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_deleted_chunk_with_matching_manifest_and_mapping_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_each_package_exactly_matches_original_44_record_direction_mapping (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_enabled_candidate_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_expired_cohorts_and_scoped_signoffs_remain_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_extra_existing_original_entry_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_fetch_records_and_source_inputs_must_have_matching_inventory_and_sha (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_human_approval_registry_is_complete_and_fail_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_joint_fetch_and_package_url_or_name_tampering_fails_against_official_page (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_cannot_omit_duplicate_or_redirect_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_entry_approval_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_fields_must_match_package_metadata_and_counts (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_header_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_source_file_locator_note_and_transformation_tampering (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_tamper_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_locator_still_fail_source_unit_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_offsets_still_fail_text_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_missing_sha_is_rejected_even_when_file_exists (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_44_records_preserved_as_import_snapshots (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_tamper_fails_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_package_human_approval_metadata_must_match_registry (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_policy_metadata_cannot_drift_from_reviewed_batch (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_cells_and_contact_fields_survive_markdown (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_mapping_filters_s1_independently_of_blocked_gate (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_real_packages_hashes_intervals_and_four_domain_isolation (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_rebuild_does_not_change_approved_or_alpha_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_shortened_valid_slice_with_matching_offsets_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_source_unit_original_file_and_locator_must_match_chunk (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_uncited_original_and_attachment_entries_cannot_be_deleted (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_valid_dictionary_code_in_wrong_package_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_changed_headers_fail (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_complete_workbook_merges_and_empty_sheets (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_extra_merged_region_fails_before_cells_can_be_lost (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_formulas_require_review_instead_of_inferred_value (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_hidden_extra_content_is_not_silently_omitted (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_field_explicitly_marked (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_replaced_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_each_retained_document_change_fails_against_raw_bytes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_build_and_cli_preserve_all_existing_artifact_hashes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_preflight_does_not_create_output_directory (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_pdf_table_cells_and_scores_are_reextracted_from_pdf (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_reextracts_all_originals_exactly_without_writes_or_network (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_standalone_qinghe_units_or_cell_audit_tampering_fails (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_full_cells_and_rich_links_match_retained_audit (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_original_change_with_updated_hash_still_fails_content_comparison (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_ambiguous_annual_college_notice_is_blocked (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_cohort_deadline_and_import_history_preserved (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_competition_table_structure_and_page4_numeric_columns (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_real_packages_index_but_do_not_answer (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_review_checker_rejects_enabled_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_tampered_original_stops_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_teacher_and_student_conditions_keep_heading_context (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_all_cells_hidden_rows_columns_and_sheets_are_scanned (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_changed_or_extra_member_requires_new_review (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_current_archives_match_full_reviewed_baseline (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_doc_converter_includes_hidden_removed_text_and_rejects_warnings (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_report_never_contains_sensitive_cell_or_property_values (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_unused_strings_comments_properties_and_binaries_are_not_ignored (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+
+----------------------------------------------------------------------
+Ran 67 tests in 66.787s
+
+OK
+
+exit_code: 0
+completed_at_utc: 2026-12-04T07:57:05.506605+00:00
+
+Post-regression reporting cross-check: FAILED (AssertionError: competition). Seven legacy package SHA entries had been captured after regression fixtures restored nine baseline JSON files with Windows CRLF. No semantic content changed. Restored the nine files to exact committed LF bytes and refreshed report-only SHA fields, then reran the read-only handoff check and checked all nine reported package SHA values.
+
+$ python -m knowledge_base.processing.check_beta_policy_handoff
+started_at_utc: 2026-12-04T08:00:08.989505+00:00
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "enabled_packages": 0,
+  "human_approved_packages": 9,
+  "approved_packages": 0,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded_packages": 0,
+      "indexed_chunks": 0,
+      "skipped_packages": 0
+    }
+  ],
+  "index_results": [
+    {
+      "key": "competition",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
+      "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+      "chunks": 224,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 224
+    },
+    {
+      "key": "innovation",
+      "domain": "S1",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
+      "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+      "chunks": 86,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 86
+    },
+    {
+      "key": "scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
+      "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+      "chunks": 59,
+      "timeliness": "current",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 59
+    },
+    {
+      "key": "college-scholarship",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
+      "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+      "chunks": 33,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 33
+    },
+    {
+      "key": "xinghuo",
+      "domain": "S2",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
+      "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+      "chunks": 35,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 35
+    },
+    {
+      "key": "recommendation",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
+      "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+      "chunks": 20,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 20
+    },
+    {
+      "key": "retest",
+      "domain": "S3",
+      "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
+      "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+      "chunks": 9,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 9
+    },
+    {
+      "key": "qinghe-r3",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+      "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
+      "chunks": 24,
+      "timeliness": "expired",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    },
+    {
+      "key": "qinghe-r4",
+      "domain": "S4",
+      "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+      "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
+      "chunks": 24,
+      "timeliness": "historical",
+      "retrieval_status": "blocked",
+      "human_approved": true,
+      "metadata_lookup": null,
+      "hidden_chunk_lookups": 24
+    }
+  ],
+  "compatibility": {
+    "pr45_category_map": "matched",
+    "pr51_lookup_signatures": "matched"
+  }
+}
+
+
+exit_code: 0
+completed_at_utc: 2026-12-04T08:00:11.324213+00:00
+Final report/package SHA cross-check: 9/9 passed.
