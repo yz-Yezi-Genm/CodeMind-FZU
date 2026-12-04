@@ -2,11 +2,11 @@
 
 - **验收日期**：2026-12-04
 - **验收负责人**：王智洋（数据库与检索负责人）
-- **同步基线**：`main@809d5c8` + PR #84（基于丁晓炜 `13e8368`，Python 3.10.16）
+- **同步基线**：`main@2e4d532ea372f36d168330f50fbb1ddd497b2235` + PR #84（纳入#83/#85/#86；Python 3.10.11，本轮实际测试提交与时间见[最终复验记录](qinghe-technical-review-final-sync.md)）
 - **历史快照保护**：#79 历史放行前报告 [kb-prerelease-acceptance-report.md](kb-prerelease-acceptance-report.md) 及原始证据 [kb-prerelease-acceptance-2026-12-04.json](evidence/kb-prerelease-acceptance-2026-12-04.json) 保持 `main` 原貌不被覆盖；本文件为同步第一批 7 包正式放行后的独立验收报告。
 - **关联文档**：[PR #84 构建收尾说明](qinghe-technical-review-main-sync.md) · [第一批正式放行验收报告](kb-batch1-release-report.md) · [独立组长技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)
 - **只读验收脚本**：[check_beta_kb_prerelease.py](../../../scripts/check_beta_kb_prerelease.py)
-- **机器可读证据**：[qinghe-technical-review-prerelease-2026-12-04.json](evidence/qinghe-technical-review-prerelease-2026-12-04.json)（与脚本 CLI stdout 逐字节一致，19,479 字节）
+- **机器可读证据**：[qinghe-technical-review-prerelease-2026-12-04.json](evidence/qinghe-technical-review-prerelease-2026-12-04.json)（UTF-8/LF，与本轮脚本CLI输出逐字节一致；Windows检出CRLF时先统一LF）
 
 ---
 
@@ -38,7 +38,7 @@
 
 ---
 
-## 三、复验命令与实测结果（Python 3.10.16）
+## 三、复验命令与实测结果（当前Python 3.10.11）
 
 ```powershell
 # 1. 放行前与技术复核综合验收（只读；适配第一批 7 包 466 片段 + R3/R4 技术复核 fail-closed 校验）
@@ -58,8 +58,10 @@ python -B -m pytest tests/test_beta_kb_prerelease.py knowledge_base/processing/t
 ```
 
 **实测结果**：
-- `scripts.check_beta_kb_prerelease`：**exit 0**（CLI stdout 与 [qinghe-technical-review-prerelease-2026-12-04.json](evidence/qinghe-technical-review-prerelease-2026-12-04.json) 逐字节一致，19,479 字节；复用 `verify_beta_kb_batch1_release` 完成 `approved/` 精确 7 包 466 片段逐包 manifest/SHA-256 校验，29/29 文件 SHA-256 与 514/514 片段定位通过；`approved_s4_hits_on_disk=0`、`approved_s4_enumerated_on_disk=0`、`pending_enabled_packages_on_disk=0`、`r3_r4_released_on_disk=false`；内存 dry-run 9/9 包 BM25 Rank #1 且 Citation 逐字段回查通过）；
+- `scripts.check_beta_kb_prerelease`：**exit 0**（CLI stdout 与 [qinghe-technical-review-prerelease-2026-12-04.json](evidence/qinghe-technical-review-prerelease-2026-12-04.json) 逐字节一致（按提交LF字节）；复用 `verify_beta_kb_batch1_release` 完成 `approved/` 精确 7 包 466 片段逐包 manifest/SHA-256 校验，29/29 文件 SHA-256 与 514/514 片段定位通过；`approved_s4_hits_on_disk=0`、`approved_s4_enumerated_on_disk=0`、`pending_enabled_packages_on_disk=0`、`r3_r4_released_on_disk=false`；内存dry-run九包逐包强制rank == 1且Citation逐字段回查通过，目标包在Top-5中但非第1也立即失败）；
 - `scripts.verify_beta_kb_batch1_release`：**exit 0**；
 - `knowledge_base.processing.check_beta_policy_handoff`：**exit 0**；
 - `scripts.check_beta_blocked_isolation`：**exit 0**；
-- 专项回归测试（`test_beta_kb_prerelease.py` + `test_qinghe_b8.py` + `test_qinghe_technical_review.py`）：**47 passed, 27 subtests passed**（0 failures）。
+- 专项回归测试（`test_beta_kb_prerelease.py` + `test_qinghe_b8.py` + `test_qinghe_technical_review.py`）：当前实测计数、提交及起止时间见[最终同步复验记录](qinghe-technical-review-final-sync.md)，先前6541053报告的47项为历史轮次，不与本轮相加。
+
+本轮增加9个代表性查询的Rank #2拒检回归：仅改变九包内存演练结果，真实第一批7包检索保持原结果；九个目标包分别降到第2后必须全部失败关闭。该硬断言与报告Rank #1口径一致。完整命令、日志及最新HEAD见[最终同步记录](qinghe-technical-review-final-sync.md)。

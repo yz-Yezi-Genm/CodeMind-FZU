@@ -2,7 +2,7 @@
 
 **2026-12-04当前交接状态：第一批7包466片段已由#81正式放行至approved，enabled_packages=7、approved_packages=7。pending-review九个候选原件仍blocked；青禾R3/R4技术复核passed、human_approved=true，但尚未获正式放行授权，S4正式检索及枚举均0。旧青禾35片段混合包仍false/blocked，不能加载。**
 
-同步基线：`main@809d5c8a31f0edb645a6b0aeb4755d9f04f62dbf`。当前入口：[第一批正式放行验收报告](kb-batch1-release-report.md)、[正式manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)、[审核清单](beta-policy-approval-checklist.md)、[台账第11节正式放行记录](beta-human-review-ledger.md#11-2026-12-04第一批正式放行记录7包466片段)。#79历史报告和JSON已恢复#81合并版本；#84独立技术复核证据由王智洋另建。R3/R4技术通过依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)，不扩大原限定范围。
+同步基线：`main@2e4d532ea372f36d168330f50fbb1ddd497b2235`。当前入口：[第一批正式放行验收报告](kb-batch1-release-report.md)、[正式manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)、[审核清单](beta-policy-approval-checklist.md)、[台账第11节正式放行记录](beta-human-review-ledger.md#11-2026-12-04第一批正式放行记录7包466片段)。#79历史报告和JSON已恢复#81合并版本；#84当前独立验收见[技术复核报告](qinghe-technical-review-prerelease-report.md)，两侧成果已整合完成。R3/R4技术通过依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)，不扩大原限定范围。
 
 ## 1. 审核入口及唯一统计
 
@@ -61,7 +61,7 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 
 ## 5. 状态核对与未放行边界
 
-本轮已同步main@809d5c8，使用Python 3.10.11验证暂存构建和已有资料处理门禁；实际测试提交、基线、时间及结果见[同步main后的收尾记录](qinghe-technical-review-main-sync.md)。此前#84收尾日志为同步前历史测试，不代表当前正式库计数。#79历史报告及JSON已恢复#81版本；王智洋负责独立#84验收报告/JSON及其回归。
+本轮已同步main@2e4d532（含#83/#85/#86），使用Python 3.10.11验证暂存构建和已有资料处理门禁；实际测试提交、基线、时间及结果见[最新同步复验](qinghe-technical-review-final-sync.md)。此前main@809d5c8轮次日志保留历史失败及修复过程；当前王智洋的7包适配和独立#84验收已完成，不能将旧待办当作当前状态。#79历史报告及JSON保持#81版本。
 
 本轮的写入顺序是：原件/独立技术记录预检 → 临时目录生成R3/R4 Markdown并解析为包 → 两包完整校验及所有成果JSON序列化 → 最后发布。R4生成、摘要、manifest或序列化失败时不覆盖任何已有成果。此保证针对生成阶段失败，发布阶段的操作系统磁盘写错误不宣称具有跨文件事务回滚。
 
@@ -69,4 +69,4 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 
 ## 6. 可转发交接
 
-> 已同步main@809d5c8并保留#81的第一批正式放行：approved精确7包466片段、enabled=7。pending-review九个候选原件继续blocked；R3/R4技术passed，尚未获正式放行授权，S4正式检索及枚举均0，旧青禾35片段混合包继续隔离。构建器改为两包全部生成、校验和序列化后才发布，并补充生成失败不改已有文件的测试。原签核第01—09节、第08/09固定哈希及第11节正式放行记录保持不变。
+> 已同步main@2e4d532并保留#81的第一批正式放行：approved精确7包466片段、enabled=7。pending-review九个候选原件继续blocked；R3/R4技术passed，尚未获正式放行授权，S4正式检索及枚举均0，旧青禾35片段混合包继续隔离。构建器改为两包全部生成、校验和序列化后才发布，并补充生成失败不改已有文件的测试。原签核第01—09节、第08/09固定哈希及第11节正式放行记录保持不变。

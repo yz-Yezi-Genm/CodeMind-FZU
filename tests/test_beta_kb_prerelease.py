@@ -30,6 +30,8 @@ class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(v == 0 for v in report["blocked_formal_hits"].values()))
         self.assertFalse(report["manifest_and_legacy_exclusion"]["legacy_qinghe_in_selection"])
         self.assertFalse(report["dry_run_summary"]["legacy_qinghe_loaded"])
+        self.assertEqual(report["dry_run_summary"]["packages_retrieved_at_rank1"], 9)
+        self.assertTrue(all(row["rank"] == 1 for row in report["dry_run_citation_checks"]))
 
         qtr = report["qinghe_technical_review"]
         self.assertTrue(qtr["technical_review_passed"])
@@ -193,6 +195,33 @@ class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
             ),
             [],
         )
+
+    async def test_each_dry_run_package_at_rank2_is_rejected_even_when_in_top5(self):
+        original = prerelease.LocalBM25Retriever.retrieve
+        for _, key, _, _, _, target_query, _ in prerelease.SELECTION:
+            with self.subTest(key=key):
+                moved = []
+
+                async def demote_target(store, request):
+                    hits = await original(store, request)
+                    # Only the 9-package in-memory exercise is changed. The
+                    # 7-package real approved corpus and blocked index retain
+                    # their genuine results and pass the other release gates.
+                    if request.query == target_query and len(store.list_document_metadata()) == 9:
+                        other = next(row for row in prerelease.SELECTION if row[1] != key)
+                        alternative = await original(store, RetrievalRequest(
+                            query=other[5], business_direction_code=other[6], top_k=5))
+                        self.assertTrue(hits)
+                        self.assertTrue(alternative)
+                        first = next(hit for hit in alternative if hit.version_id != hits[0].version_id)
+                        moved.append(key)
+                        return [first, *hits[:4]]
+                    return hits
+
+                with patch.object(prerelease.LocalBM25Retriever, "retrieve", demote_target):
+                    with self.assertRaisesRegex(RuntimeError, f"requires Rank #1 for {key}, got rank=2"):
+                        await prerelease.run_prerelease_audit()
+                self.assertEqual(moved, [key])
 
     async def test_tampered_approved_manifest_entry_fails_closed(self):
         manifest_path = PROJECT_ROOT / prerelease.APPROVED_DIR / "manifest.json"

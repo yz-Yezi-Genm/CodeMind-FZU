@@ -1,6 +1,6 @@
 # Beta 候选资料统一人工审核清单
 
-状态核对日：2026-12-04；main基线：`809d5c8a31f0edb645a6b0aeb4755d9f04f62dbf`，已含#81第一批正式放行及此前#77/#76。九包限定范围签核及包级标记同步均已完成；第一批7包466片段已正式放行，R3/R4仍未放行。原签核日期保持不变。
+状态核对日：2026-12-04；main基线：`2e4d532ea372f36d168330f50fbb1ddd497b2235`，已含#83/#85/#86及#81第一批正式放行。九包限定范围签核及包级标记同步均已完成；第一批7包466片段已正式放行，R3/R4仍未放行。原签核日期保持不变。
 
 ## 1. 唯一统计与放行口径
 
@@ -8,7 +8,7 @@
 
 旧`beta-2026-11-23/qinghe.json`及其35片段继续作原件追溯/重提取基线，**不纳入本清单，不与R3/R4重复入库**。其他原Alpha版本和44条登记也不计入本轮514片段。
 
-**当前正式与候选资料分开统计**：approved第一批精确7包466片段、enabled_packages=7、approved_packages=7，名单及内容保持#81范围，见[第一批正式放行验收报告](kb-batch1-release-report.md)和[正式manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)。pending-review九个候选原件仍为blocked、human_approved=true；旧青禾35片段混合包仍false/blocked且不加载。R3/R4依据原第08/09节限定范围签核，并依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)将技术状态同步为passed，但正式检索及枚举均0，尚未获放行授权。#79历史报告/JSON保留#81合并版本，#84验收另建独立报告及证据。
+**当前正式与候选资料分开统计**：approved第一批精确7包466片段、enabled_packages=7、approved_packages=7，名单及内容保持#81范围，见[第一批正式放行验收报告](kb-batch1-release-report.md)和[正式manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)。pending-review九个候选原件仍为blocked、human_approved=true；旧青禾35片段混合包仍false/blocked且不加载。R3/R4依据原第08/09节限定范围签核，并依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)将技术状态同步为passed，但正式检索及枚举均0，尚未获放行授权。#79历史报告/JSON保留#81合并版本，#84验收已另建[独立技术复核验收报告](qinghe-technical-review-prerelease-report.md)及对应JSON，当前两侧工作均已完成。
 
 两个manifest分别核对：原8包/501片段批次为7个true（466片段）和旧青禾混合包1个false（35片段）；B8两包/48片段均为true。当前九包只取前者七包加后者两包，旧混合包不纳入，不迁移签核、不重复入库。登记表及原8包manifest里的7是正确的局部计数；它与过时的“九包交接只有7/9同步”含义不同。详见[台账最新状态节](beta-human-review-ledger.md#10-2026-12-04状态核对与当前交接口径)及[逐包交接报告](beta-policy-handoff-validation.json)。
 

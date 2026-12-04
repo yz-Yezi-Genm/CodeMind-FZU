@@ -555,6 +555,9 @@ async def run_prerelease_audit() -> dict[str, object]:
         matched_hit = next((h for h in hits if str(h.version_id) == expected_vid), None)
         if matched_hit is None:
             raise RuntimeError(f"Dry-run BM25 failed to retrieve {key} in Top-5 for query={query!r}")
+        rank = next(idx for idx, h in enumerate(hits, 1) if str(h.version_id) == expected_vid)
+        if rank != 1:
+            raise RuntimeError(f"Dry-run BM25 requires Rank #1 for {key}, got rank={rank} for query={query!r}")
 
         # Construct strict Citation DTO from RetrievedChunk
         citation = Citation(
@@ -588,7 +591,6 @@ async def run_prerelease_audit() -> dict[str, object]:
         ):
             raise RuntimeError(f"Dry-run Citation/lookup check failed for {key}")
 
-        rank = next(idx for idx, h in enumerate(hits, 1) if str(h.version_id) == expected_vid)
         report_row["dry_run_bm25_rank"] = rank
         report_row["dry_run_bm25_score"] = round(matched_hit.score, 4)
         report_row["dry_run_citation_valid"] = True
@@ -643,6 +645,7 @@ async def run_prerelease_audit() -> dict[str, object]:
             "enumerated_chunks": enum_total_chunks,
             "legacy_qinghe_loaded": False,
             "packages_retrieved_in_top5": len(dry_run_citation_checks),
+            "packages_retrieved_at_rank1": len(dry_run_citation_checks),
             "citations_validated": len(dry_run_citation_checks),
         },
         "dry_run_citation_checks": dry_run_citation_checks,

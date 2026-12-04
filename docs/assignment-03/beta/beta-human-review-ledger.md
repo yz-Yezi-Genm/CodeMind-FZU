@@ -164,7 +164,7 @@
 
 ## 10 2026-12-04状态核对与当前交接口径
 
-核对基线：`main@809d5c8a31f0edb645a6b0aeb4755d9f04f62dbf`，包含#81第一批正式放行及此前#77/#76。当前限定范围签核及包内标记同步为9/9、514/514；正式检索放行为7/9、466/514片段；下表只展示pending-review候选原件，因此检索列仍为blocked，approved副本状态见第11节。下表与审核清单、两个manifest及交接报告逐包对照，不将台账中的旧快照计数当作当前计数。
+核对基线：`main@2e4d532ea372f36d168330f50fbb1ddd497b2235`，包含#83/#85/#86及#81第一批正式放行。当前限定范围签核及包内标记同步为9/9、514/514；正式检索放行为7/9、466/514片段；下表只展示pending-review候选原件，因此检索列仍为blocked，approved副本状态见第11节。下表与审核清单、两个manifest及交接报告逐包对照，不将台账中的旧快照计数当作当前计数。
 
 | 场景 | 候选包 | 片段 | 原签核日期/审核人 | 包human_approved | manifest human_approved | 时效 | 检索 |
 |---|---|---:|---|---|---|---|---|
@@ -182,9 +182,9 @@
 - 原批次manifest仍有8条、501片段，其中7条true/466片段，旧qinghe.json为false/35片段；B8 manifest有2条、48片段，2条均true。当前交接排除旧混合包，因此是7+2=9包、466+48=514片段。原八包登记中的human_approved_packages=7没有错误，不得为凑九包改成9或给旧包继承签核。
 - 第08节邮箱href问题已由#76修复为mailto，原始href/单元格/原件SHA完整保留；第09节R4原始正文及链接不改。技术修复完成不增加签核范围，也不构成正式A4通过。
 - R3仍expired，deadline_on=2026-10-31；R4仍historical。不得证明当前仍招募、当前接收资格、实时剩余名额、联系方式仍有效或当前研究方向未变化；R4不替代R3的接收条件及报名流程。同名记录、缺失值和第08、16/17、18、22、23条特殊说明继续保留。
-- 技术复核结论：组长2026-12-04确认R3、R4技术复核通过，依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步包内和B8 manifest的技术状态为`passed`。原始复核包SHA绑定main@ea30d7c，摘要仅排除技术状态字段；原限定范围签核与正式放行分别管理。#79历史验收报告及JSON证据已恢复为#81合并后的版本；#84独立技术验收由王智洋另建报告及证据，不覆盖原快照。原签核台账第01—09节不变。
+- 技术复核结论：组长2026-12-04确认R3、R4技术复核通过，依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步包内和B8 manifest的技术状态为`passed`。原始复核包SHA绑定main@ea30d7c，摘要仅排除技术状态字段；原限定范围签核与正式放行分别管理。#79历史验收报告及JSON证据已恢复为#81合并后的版本；#84独立技术验收报告和JSON已完成并纳入本PR，见[当前独立报告](qinghe-technical-review-prerelease-report.md)，不覆盖原快照。原签核台账第01—09节不变。
 - 当前pending-review九个候选原件仍blocked；approved第一批精确7包466片段、enabled=7，S1=310、S2=127、S3=29；S4正式检索及枚举为0。R3/R4与旧青禾混合包不得移入approved或启用，本轮不新增正式放行，不开展真实Qwen/A4业务验收。
-- 本轮核对入口与证据：[审核清单](beta-policy-approval-checklist.md)、[交接验证报告](beta-policy-handoff-validation.json)、[本轮技术复核关闭与测试记录](qinghe-technical-review-closeout.md)。
+- 本轮核对入口与证据：[审核清单](beta-policy-approval-checklist.md)、[交接验证报告](beta-policy-handoff-validation.json)、[本轮最终同步复验](qinghe-technical-review-final-sync.md)。
 
 
 ## 11 2026-12-04第一批正式放行记录（7包、466片段）
