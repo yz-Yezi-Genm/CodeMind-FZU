@@ -188,7 +188,7 @@ HTTP 503 `KNOWLEDGE_BASE_UNAVAILABLE`，没有读取候选政策作为正式回�
 | Python 3.14.4 全量 | 820 passed, 3 skipped, 4 xfailed, 455 subtests passed |
 | Python 3.10.11 全量 | 820 passed, 3 skipped, 4 xfailed, 455 subtests passed |
 | Agent/业务规则/Retriever 专项 | 98 tests OK |
-| `test_beta_live_script_guards.py` | 5 passed（4 安全门禁 + 1 合成资料） |
+| `test_beta_live_script_guards.py` | 6 passed（5 安全门禁 + 1 合成资料） |
 | Qwen 异常与 evidence 边界 | 7 passed, 37 subtests |
 | 正式知识库 503 门禁 | 2 passed |
 | 候选资料隔离 | 9 包、514 片段、0 个可检索 |
