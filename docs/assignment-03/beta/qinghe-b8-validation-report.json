@@ -60,6 +60,22 @@
       }
     ]
   },
+  "technical_review": {
+    "record": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
+    "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "packages": {
+      "R3": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+      },
+      "R4": {
+        "technical_review_status": "passed",
+        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+      }
+    }
+  },
   "raw_labs": 24,
   "original_sha256": "233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed",
   "index_checks": [
@@ -74,36 +90,6 @@
       "indexed_chunks": 24,
       "metadata_hidden": true,
       "chunk_lookups_hidden": 24
-    }
-  ],
-  "execution": {
-    "checked_on": "2026-12-04",
-    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
-    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
-    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
-    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
-    "python": "3.10.11",
-    "included_main_prs": [
-      75,
-      79,
-      78,
-      80
-    ]
-  },
-  "pending_technical_reviews": [
-    {
-      "key": "qinghe-r3",
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-      "requires_group_lead_confirmation": true,
-      "closed_in_this_revision": false,
-      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
-    },
-    {
-      "key": "qinghe-r4",
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-      "requires_group_lead_confirmation": true,
-      "closed_in_this_revision": false,
-      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
     }
   ]
 }

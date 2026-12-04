@@ -1,6 +1,6 @@
 # Beta 候选资料技术交接
 
-**2026-12-04状态核对：九个交接包、514片段均已完成限定范围人工签核，包级及manifest对应标记全部为严格布尔true；全部仍blocked，enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有登记，R3/R4依据台账第08、09节；#76已合并。本次仅统一文档和核对状态，不增加签核范围或正式放行。R3/R4的`technical_review_status`仍为`pending_group_lead_recheck_after_email_link_repair`，待组长确认关闭；链接已修复不等于此标记已关闭。
+**2026-12-04状态核对：九个交接包、514片段均已完成限定范围人工签核，包级及manifest对应标记全部为严格布尔true；全部仍blocked，enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有登记，R3/R4依据台账第08、09节；#76已合并。组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)关闭待复核标记为`passed`；不增加签核范围或正式放行。
 
 核对基线：`main@8a52a1b52468b805dd634e71e6037c5569492f6c`（含#75、#79、#78、#80）。本轮最新入口为[审核清单](beta-policy-approval-checklist.md)、[台账当前统计节](beta-human-review-ledger.md#10-2026-12-04状态核对与当前交接口径)、[交接验证报告](beta-policy-handoff-validation.json)。旧签核快照中的7/9同步、包级false仅代表当时记录，不覆盖本轮核对结果。
 
@@ -61,11 +61,11 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 
 ## 5. 状态核对与未放行边界
 
-本轮统一执行信息：main基线`8a52a1b52468b805dd634e71e6037c5569492f6c`，实际测试提交`a4d0a83338b121cc589e76204bd876ca841e485d`；Python 3.10.11，UTC执行窗口2026-12-04 04:58:05—04:58:13（北京时间12:58:05—12:58:13）。三项检查均成功，B8专项17/17，失败0、跳过0。状态结果JSON、交接报告及B8校验报告共享该执行信息；历史`beta-policy-review-*`和`qinghe-b8-test-results.json/qinghe-b8-tests.txt`保留原轮次基线，不冒充本轮重跑记录。
+本轮独立技术复核关闭基于main@ea30d7c，Python 3.10.11。实际测试提交、执行时间和逐项结果以[技术复核关闭记录](qinghe-technical-review-closeout.md)及其链接的日志/结果为准。原PR #76/#77及#79测试报告保留各自历史时点，不冒充本轮重跑记录。
 
-本轮执行B8只读校验、B8专项及九包交接复验，结果见[状态检查日志](beta-policy-status-checks.txt)、[执行结果](beta-policy-status-check-results.json)和[逐包交接报告](beta-policy-handoff-validation.json)。报告对照实际version_id、签核依据、审核人/日期、scope_limitations、包级标记、manifest条目及计数；旧青禾混合包继续排除。
+本轮执行构建/只读校验、B8及技术复核专项、资料处理回归和九包交接复验，结果见[技术复核关闭及测试记录](qinghe-technical-review-closeout.md)和[逐包交接报告](beta-policy-handoff-validation.json)。报告对照实际version_id、签核依据、审核人/日期、scope_limitations、包级标记、manifest条目及计数；旧青禾混合包继续排除。
 
-限定范围签核及包标记同步9/9已经完成；**正式放行仍为0/9**。R3/R4技术复核状态保持pending_group_lead_recheck_after_email_link_repair，仍待组长确认关闭（见[#79验收报告](kb-prerelease-acceptance-report.md)），本轮不修改该标记。所有回答限制、R3 expired/2026-10-31截止、R4 historical及特殊条目说明保持不变。第01—09节签核快照原文及第08/09节固定哈希保留；本次新统计单独登记在台账第10节，不改既有签核决定或签核日期。
+限定范围签核及包标记同步9/9已经完成；**正式放行仍为0/9**。R3/R4技术状态已依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步为passed；#79验收报告保留其原时点待复核结论。所有回答限制、R3 expired/2026-10-31截止、R4 historical及特殊条目说明保持不变。第01—09节签核快照原文及第08/09节固定哈希保留；当前状态单独登记在台账第10节，不改既有签核决定或签核日期。
 
 本次不运行后端全量pytest、真实Qwen或正式A4正向验收，不新增S4类别，不启用任何真实资料。历史测试报告仍可追溯，但不计作本轮通过数。
 

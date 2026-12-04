@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -29,12 +30,93 @@ COLUMNS = {"R3": "ABDEFGH", "R4": "ABCI"}
 FIVE_KEYS = ("适用年级", "适用专业", "适用对象", "学院", "适用届别")
 APPROVAL_LEDGER = Path("docs/assignment-03/beta/beta-human-review-ledger.md")
 LINK_AUDIT = baseline.REVIEW / "qinghe-b8-link-repairs.json"
+TECHNICAL_REVIEW = baseline.REVIEW / "qinghe-technical-review.json"
+REVIEW_BASELINE = "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0"
+REVIEW_BASELINE_SHA256 = {
+    "R3": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+    "R4": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+}
+PENDING_TECHNICAL_REVIEW = "pending_group_lead_recheck_after_email_link_repair"
+DIGEST_SPEC = {
+    "algorithm": "sha256",
+    "canonicalization": "UTF-8 JSON; ensure_ascii=false; sort_keys=true; separators=(',', ':'); no trailing newline",
+    "excluded_json_pointers": ["/metadata/temporal_notes/technical_review_status"],
+}
 EMAIL_REPAIRS = {"F11": "lzc@fzu.edu.cn", "F12": "rcheng@fzu.edu.cn",
                  "F23": "qinqinzhou@fzu.edu.cn", "F26": "309568144@qq.com"}
 APPROVAL_SECTIONS = {
     "R3": ("08", "5da08293c47754946943b0d09d1841dcf3e6d89837e5e73eb9a54f47f3f33147", "- 组长确认的签核范围："),
     "R4": ("09", "d4abaf59d13fc569381792c7a90fef68ba8a47b5d649fab396205eb51eb969b7", "- 组长限定范围历史签核结论："),
 }
+
+
+def content_digest(package):
+    """Hash all reviewed content except the single mutable technical status."""
+    content = deepcopy(package)
+    del content["metadata"]["temporal_notes"]["technical_review_status"]
+    return sha256(json.dumps(content, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def load_technical_review():
+    """Read the independent leader decision strictly, never infer approval."""
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate technical review key")
+            result[key] = value
+        return result
+    try:
+        record = json.loads((ROOT / TECHNICAL_REVIEW).read_text(encoding="utf-8-sig"),
+                            object_pairs_hook=unique_keys)
+        header = {"schema_version": 1, "reviewed_on": "2026-12-04", "reviewer": "组长",
+                  "decision": "passed", "baseline_commit": REVIEW_BASELINE,
+                  "formal_retrieval_release": False, "content_digest_spec": DIGEST_SPEC}
+        if (type(record) is not dict or set(record) != set(header) | {"statement", "packages"}
+                or type(record["schema_version"]) is not int
+                or record["formal_retrieval_release"] is not False
+                or any(record[key] != value for key, value in header.items())
+                or record["statement"] != "R3、R4技术复核通过；技术复核通过不等于正式检索放行。"
+                or type(record["packages"]) is not dict or set(record["packages"]) != set(CATEGORIES)):
+            raise ValueError("invalid technical review header")
+        for category, entry in record["packages"].items():
+            expected = {"package_path": (OUTPUT / f"qinghe-{category.lower()}.json").as_posix(),
+                        "baseline_package_sha256": REVIEW_BASELINE_SHA256[category],
+                        "technical_review_status": "passed"}
+            if (type(entry) is not dict or set(entry) != set(expected) | {"content_sha256"}
+                    or any(entry[key] != value for key, value in expected.items())
+                    or type(entry["content_sha256"]) is not str or len(entry["content_sha256"]) != 64
+                    or any(c not in "0123456789abcdef" for c in entry["content_sha256"])):
+                raise ValueError("invalid technical review package entry")
+        return record
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
+        raise ValueError(f"Qinghe technical review record invalid: {exc}") from exc
+
+
+def verify_technical_content(category, package):
+    """Bind the stable digest back to the exact independently reviewed baseline.
+
+    Replacing only the status with its reviewed value reconstructs ea30d7c's
+    original UTF-8/indent=2/LF JSON. Thus changing both content and its recorded
+    digest cannot silently substitute a different reviewed package. No Git or
+    network is needed when rebuilding an exported checkout.
+    """
+    record = load_technical_review()
+    try:
+        status = package["metadata"]["temporal_notes"]["technical_review_status"]
+        if status not in (PENDING_TECHNICAL_REVIEW, "passed"):
+            raise ValueError("unrecognized technical status")
+        snapshot = deepcopy(package)
+        snapshot["metadata"]["temporal_notes"]["technical_review_status"] = PENDING_TECHNICAL_REVIEW
+        raw = (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        if sha256(raw).hexdigest() != REVIEW_BASELINE_SHA256[category]:
+            raise ValueError("reviewed baseline SHA mismatch")
+        if content_digest(package) != record["packages"][category]["content_sha256"]:
+            raise ValueError("reviewed content digest mismatch")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"Qinghe {category} technical review content invalid: {exc}") from exc
+    return record["packages"][category]["technical_review_status"]
 
 
 def scoped_approval(category):
@@ -50,11 +132,12 @@ def scoped_approval(category):
     scope = next(line[len(prefix):] for line in section.splitlines() if line.startswith(prefix))
     caveats = [line[2:] for line in section.splitlines() if line.startswith((
         "- 需特别保留的语义边界", "- 时效变化提示", "- 分类边界", "- 其他回答边界"))]
+    status = verify_technical_content(category, read(OUTPUT / f"qinghe-{category.lower()}.json"))
     return {"human_approved": True, "reviewer": "组长", "reviewed_on": "2026-11-25",
             "decision": "approved_scoped", "scope_limitations": scope, "scope_caveats": caveats,
             "source_ledger": APPROVAL_LEDGER.as_posix(), "source_section": marker,
             "source_section_sha256": expected_sha,
-            "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"}
+            "technical_review_status": status}
 
 
 def repair_links(coordinate, value, links):
@@ -207,18 +290,21 @@ def package_for(category, data):
             "original_locator": chunk.original_locator, "locator_note": note, "fields": unit["cells"],
             "missing_cells": unit["missing_cells"], "selected_columns": COLUMNS[category],
             "notice": {"original_file_key": notice_key, "sha256": file_digest(Path(notice_key)), "locators": unit["notice_locators"]} if category == "R3" else None})
+    verify_technical_content(category, package.model_dump(mode="json"))
     return DocumentPackage.model_validate(package.model_dump(mode="json")), mappings
 
 
 def manifest_for(packages):
-    return {"stage": "pending-review", "package_format": "backend.contracts.DocumentPackage", "checked_on": "2026-12-02",
+    return {"stage": "pending-review", "package_format": "backend.contracts.DocumentPackage", "checked_on": "2026-12-04",
         "human_approved_packages": 2, "enabled_packages": 0, "total_chunks": 48,
+        "technical_review_record": TECHNICAL_REVIEW.as_posix(),
         "supersedes_for_s4": (baseline.OUTPUT / "qinghe.json").as_posix(),
-        "notice": "旧35片段混合包仅核验基线；R3/R4镜像限定范围签核，技术修复待复核，仍blocked，不进入approved。",
+        "notice": "旧35片段混合包仅核验基线；R3/R4限定范围签核及组长技术复核通过，仍blocked，不进入approved。技术复核通过不等于正式检索放行。",
         "packages": [{"package": (OUTPUT / f"qinghe-{c.lower()}.json").as_posix(),
             "record_code": p.metadata.record_code, "category_name": p.metadata.category_name,
             "business_direction_codes": ["COLLEGE_RESOURCES"], "chunk_count": 24,
-            "retrieval_status": "blocked", "human_approved": p.metadata.temporal_notes["human_approved"]} for c, p in packages.items()]}
+            "retrieval_status": "blocked", "human_approved": p.metadata.temporal_notes["human_approved"],
+            "technical_review_status": p.metadata.temporal_notes["technical_review_status"]} for c, p in packages.items()]}
 
 
 def build():
@@ -279,6 +365,11 @@ def check():
     counts = asyncio.run(isolation())
     return {"packages": 2, "chunks": 48, "enabled_packages": 0, "human_approved_packages": 2,
             "approval_basis": APPROVAL_LEDGER.as_posix(), "email_link_audit": audit,
+            "technical_review": {"record": TECHNICAL_REVIEW.as_posix(),
+                "baseline_commit": REVIEW_BASELINE,
+                "packages": {c: {"technical_review_status": "passed",
+                    "baseline_package_sha256": REVIEW_BASELINE_SHA256[c],
+                    "content_sha256": content_digest(p.model_dump(mode="json"))} for c, p in packages.items()}},
             "raw_labs": 24, "original_sha256": file_digest(baseline.REVIEW / "qinghe-labs.xlsx"), "index_checks": counts}
 
 

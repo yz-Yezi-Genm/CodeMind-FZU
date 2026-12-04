@@ -1,6 +1,6 @@
 # 青禾 R3/R4 最后一轮技术交接
 
-更新日期：2026-12-02。开发基线：`main@fa7128ac65544e59014e7309849e4536037d6dcd`。本轮修复R3四处错误邮箱href，并镜像组长2026-11-25已完成的限定范围历史签核；修复后仍待组长复核。**R3/R4均为blocked，未进入approved、未启用正式检索。人工签核标记true不等于正式放行。**
+更新日期：2026-12-04。开发基线：`main@ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`。#76的邮箱修复和限定范围签核沿用；组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步技术状态为passed。**R3/R4均为blocked，未进入approved、未启用正式检索。人工签核标记true不等于正式放行。**
 
 ## 1. 本轮变更与原件追溯
 
@@ -32,9 +32,10 @@
 | 时效 | expired | historical |
 | deadline_on | 2026-10-31，报名已截止 | null，不承担报名条件判断 |
 | human_approved | true，仅镜像已存在限定范围签核 | true，仅镜像已存在限定范围历史签核 |
+| technical_review_status | passed（组长2026-12-04技术复核） | passed（组长2026-12-04技术复核） |
 | retrieval_status | blocked | blocked |
 
-依据为组长维护的[人工审核台账第08、09节](beta-human-review-ledger.md)。本次未代替组长新增签核或修改台账/八包审核登记表；仅将已记录的2026-11-25决定、reviewer=组长、reviewed_on、scope_limitations及原台账章节哈希同步到两包temporal_notes。构建器固定已核对章节哈希，台账变化时失败并要求复核，不凭新文本自动推导新批准。两包另标技术修复待复核，继续blocked。
+依据为组长维护的[人工审核台账第08、09节](beta-human-review-ledger.md)。本次未代替组长新增签核或修改台账/八包审核登记表；仅将已记录的2026-11-25决定、reviewer=组长、reviewed_on、scope_limitations及原台账章节哈希同步到两包temporal_notes。构建器固定已核对章节哈希，台账变化时失败并要求复核，不凭新文本自动推导新批准。技术复核另据2026-12-04独立记录，包内与manifest均为passed；继续blocked，不改变原2026-11-25限定范围签核。
 
 R3范围仅为2026—2027学年附件中的24条历史名单：当时的名称、地点、公开联系人/联系信息、计划人数、原行条件、考核方式和10月31日前报名流程。不能证明当前仍招募、个人当前接收资格、实时名额或联系方式有效，不能扩大至全校本科生、补全缺失字段、保证进入或提供未审核表格填写指导。
 
@@ -60,8 +61,8 @@ python -m unittest knowledge_base.processing.test_qinghe_b8 -v
 python -m knowledge_base.processing.check_beta_policy_handoff
 ```
 
-完整命令输出和退出状态见[qinghe-b8-tests.txt](qinghe-b8-tests.txt)，环境、main基线、执行时间及计数见[qinghe-b8-test-results.json](qinghe-b8-test-results.json)。[B8校验报告](qinghe-b8-validation-report.json)包含修复审计、两包技术索引数及blocked查询隔离。测试另覆盖正常链接不变、原件SHA/原值、台账或修复证据篡改、严格布尔签核标记、范围漂移、禁止虚构批次，以及构建预检失败不写入。
+本轮命令输出、环境、main基线、测试提交及结果见[技术复核关闭记录](qinghe-technical-review-closeout.md)。原[qinghe-b8-tests.txt](qinghe-b8-tests.txt)及[qinghe-b8-test-results.json](qinghe-b8-test-results.json)保留#76修复时点，以下末段计数也属于该历史轮次。[B8校验报告](qinghe-b8-validation-report.json)包含修复审计、两包技术索引数及blocked查询隔离。测试另覆盖正常链接不变、原件SHA/原值、台账或修复证据篡改、严格布尔签核标记、范围漂移、禁止虚构批次，以及构建预检失败不写入。
 
-组长下一步复核本次修复及重验结果。**本轮没有正式放行PR、approved写入、真实Qwen或正式A4正向问答验收。**
+组长下一步审核本轮技术状态关闭PR及重验结果；本轮实现与摘要校验详见[技术复核关闭说明](qinghe-technical-review-closeout.md)。**本轮没有正式放行PR、approved写入、真实Qwen或正式A4正向问答验收。**
 
-本轮实测：指定三条命令全部成功，B8专项17/17通过；资料处理/原件重提取/隐私回归67/67通过。补充回归初次发现两处旧测试夹具缺少人工登记依赖（1失败、1错误），只补齐临时目录登记文件及允许构建前登记读取后重跑通过；初次日志[保留](qinghe-final-regression-before-fixture-fix.txt)，不隐藏失败记录。没有重跑后端全量pytest或真实模型，不计入本轮通过数。
+#76历史实测：指定三条命令全部成功，B8专项17/17通过；资料处理/原件重提取/隐私回归67/67通过。补充回归初次发现两处旧测试夹具缺少人工登记依赖（1失败、1错误），只补齐临时目录登记文件及允许构建前登记读取后重跑通过；初次日志[保留](qinghe-final-regression-before-fixture-fix.txt)，不隐藏失败记录。没有重跑后端全量pytest或真实模型，不计入本轮通过数。
