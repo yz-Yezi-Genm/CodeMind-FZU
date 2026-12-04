@@ -34,7 +34,7 @@
 
 两包仍在原 pending-review 目录；B8 manifest 同步技术状态和记录路径，stage 仍 pending-review、human_approved_packages=2、enabled_packages=0。正文、48片段、原件/行列映射及四处邮箱修复证据均沿用，不重做原件核验。旧35片段混合包仍 false、blocked，仅作追溯基线。全部九包仍为514片段、9份限定范围签核、0份正式放行、approved包数0、正式命中0。
 
-未修改公共契约、业务规则、检索模块、原始 XLSX 或八包人工审核登记表；未修改历史#76/#77/#79测试记录。本轮不会启用真实资料、移入approved、自行合并或开展真实Qwen/A4正向验收。
+未修改公共契约、业务规则、检索模块、原始 XLSX 或八包人工审核登记表；保留历史#76/#77测试记录；王智洋在同一PR中更新了放行前验收脚本、报告/JSON证据和专项回归，原#79版本从Git历史追溯。本轮不会启用真实资料、移入approved、自行合并或开展真实Qwen/A4正向验收。
 
 ## 4. 测试与复现
 
@@ -52,3 +52,18 @@ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_b
 专项覆盖有效/缺失/格式错误/重复键复核记录、错误基线及内容摘要、共同篡改正文和摘要、未知技术状态、失败时既有文件SHA不变、重复构建字节一致、原签核章节及旧混合包保留。B8继续使用真实原件重提取、48行列映射及真实索引/blocked查找门禁检查。
 
 本轮实测：B8专项17/17、技术复核专项17/17、资料处理/原件重提取/隐私回归67/67，共101项单元测试通过，失败0、跳过0。构建、只读校验和九包交接检查均通过。回归夹具在Windows恢复旧包时写入CRLF，最终报告哈希交叉检查首次报错；已恢复旧包原始LF字节、刷新报告中的哈希并复查9/9一致，该过程及原始报错保留在日志和结构化结果中，没有修改旧包内容或放宽生产校验。
+
+
+## 5. 同分支协作成果复核
+
+王智洋的提交 `e286951948358ac2552defe95256c8d95df99b2d` 已并入同一分支，仅新增/修改放行前检查脚本、验收报告、JSON证据和专项测试4个文件，未改候选包、manifest或独立复核记录。本轮在Python 3.10.11下复查该提交，UTC执行窗口 2026-12-04T08:20:49.831572+00:00 至 2026-12-04T08:21:25.033317+00:00。
+
+- `python -m knowledge_base.processing.build_qinghe_b8 --check`：exit 0。
+- `python -m knowledge_base.processing.check_beta_policy_handoff`：exit 0。
+- `python -m scripts.check_beta_blocked_isolation`：exit 0。
+- `python -m scripts.check_beta_kb_prerelease`：exit 0。
+- `python -m pytest tests/test_beta_kb_prerelease.py knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_qinghe_technical_review.py -q`：**39 passed、29 subtests passed、0失败**。另有1条pytest缓存写权限告警，不涉及资料或检索校验；不计作跳过或失败。
+
+CLI UTF-8/LF输出与提交中的 `kb-prerelease-acceptance-2026-12-04.json` 字节完全一致；Windows本地检出证据为CRLF，直接字节比较不同，统一LF后完全一致，JSON结构内容也一致。未以此改写证据。复核脚本调用 `load_technical_review()`、`content_digest()` 并自行重建原始基线SHA；报告已按实际调用修正函数名描述。
+
+代码与门禁未发现阻塞问题。仅统一协作后更新报告的引用说明和本轮复核记录，原签核第01—09节、固定哈希以及资料状态均不变。本节39项与前轮101项存在重叠，不能简单相加作为独立测试数。PR仍保持Draft，交组长复审，不自行合并或放行。

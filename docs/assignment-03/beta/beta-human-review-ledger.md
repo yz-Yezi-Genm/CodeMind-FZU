@@ -181,6 +181,6 @@
 - 原批次manifest仍有8条、501片段，其中7条true/466片段，旧qinghe.json为false/35片段；B8 manifest有2条、48片段，2条均true。当前交接排除旧混合包，因此是7+2=9包、466+48=514片段。原八包登记中的human_approved_packages=7没有错误，不得为凑九包改成9或给旧包继承签核。
 - 第08节邮箱href问题已由#76修复为mailto，原始href/单元格/原件SHA完整保留；第09节R4原始正文及链接不改。技术修复完成不增加签核范围，也不构成正式A4通过。
 - R3仍expired，deadline_on=2026-10-31；R4仍historical。不得证明当前仍招募、当前接收资格、实时剩余名额、联系方式仍有效或当前研究方向未变化；R4不替代R3的接收条件及报名流程。同名记录、缺失值和第08、16/17、18、22、23条特殊说明继续保留。
-- 技术复核结论：组长2026-12-04确认R3、R4技术复核通过，依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步包内和B8 manifest的技术状态为`passed`。原始复核包SHA绑定main@ea30d7c，摘要仅排除技术状态字段；原限定范围签核与正式放行分别管理。#79报告保留其原时点结论，不回写历史证据。
+- 技术复核结论：组长2026-12-04确认R3、R4技术复核通过，依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步包内和B8 manifest的技术状态为`passed`。原始复核包SHA绑定main@ea30d7c，摘要仅排除技术状态字段；原限定范围签核与正式放行分别管理。本PR已同步更新放行前验收报告及JSON证据；#79原时点结论保留在Git历史中，原签核台账第01—09节不变。
 - 当前所有九包仍blocked，approved中正式包数0，四领域正式检索命中均0。未经组长另行授权不得enabled或移入approved；本轮不开展真实Qwen/正式业务验收。
 - 本轮核对入口与证据：[审核清单](beta-policy-approval-checklist.md)、[交接验证报告](beta-policy-handoff-validation.json)、[本轮技术复核关闭与测试记录](qinghe-technical-review-closeout.md)。

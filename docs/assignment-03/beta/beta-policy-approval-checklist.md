@@ -8,7 +8,7 @@
 
 旧`beta-2026-11-23/qinghe.json`及其35片段继续作原件追溯/重提取基线，**不纳入本清单，不与R3/R4重复入库**。其他原Alpha版本和44条登记也不计入本轮514片段。
 
-**当前九包均为retrieval_status=blocked、temporal_notes.human_approved严格布尔true；限定范围签核和包级标记同步均为9/9、514/514。enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有签核登记，R3/R4依据台账第08、09节；#76已完成邮箱href修复和两包标记同步，不能再写成尚未同步。组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)将两包技术状态同步为`passed`；既有签核范围不变，技术通过不等于正式放行。#79报告保留其原时点待复核结论。
+**当前九包均为retrieval_status=blocked、temporal_notes.human_approved严格布尔true；限定范围签核和包级标记同步均为9/9、514/514。enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有签核登记，R3/R4依据台账第08、09节；#76已完成邮箱href修复和两包标记同步，不能再写成尚未同步。组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)将两包技术状态同步为`passed`；既有签核范围不变，技术通过不等于正式放行。本PR已同步更新放行前验收报告及JSON证据；#79原时点结论可从Git历史追溯。
 
 两个manifest分别核对：原8包/501片段批次为7个true（466片段）和旧青禾混合包1个false（35片段）；B8两包/48片段均为true。当前九包只取前者七包加后者两包，旧混合包不纳入，不迁移签核、不重复入库。登记表及原8包manifest里的7是正确的局部计数；它与过时的“九包交接只有7/9同步”含义不同。详见[台账最新状态节](beta-human-review-ledger.md#10-2026-12-04状态核对与当前交接口径)及[逐包交接报告](beta-policy-handoff-validation.json)。
 

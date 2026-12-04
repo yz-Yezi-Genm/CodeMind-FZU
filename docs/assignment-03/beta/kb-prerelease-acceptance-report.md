@@ -48,7 +48,7 @@
 
 1. **【已关闭】青禾 R3/R4 技术复核状态已通过**
    - 组长已于 2026-12-04 通过独立复核记录 `knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json` 确认 R3/R4 技术复核通过（`decision="passed"`、`formal_retrieval_release=false`）；
-   - `scripts/check_beta_kb_prerelease.py` 已接入 `build_qinghe_b8.load_technical_review()` 与 `verify_technical_content()`，对审核人、审核日期、包路径、基线 SHA-256 及规范内容摘要执行 fail-closed 校验；有效 `passed` 已关闭技术复核阻塞，而复核记录缺失、篡改、伪造状态或包内容摘要不一致均会拒绝通过。
+   - `scripts/check_beta_kb_prerelease.py` 已接入 `build_qinghe_b8.load_technical_review()`、`content_digest()` 以及脚本内的原始基线 SHA 重建校验，对审核人、审核日期、包路径、基线 SHA-256 及规范内容摘要执行 fail-closed 校验；有效 `passed` 已关闭技术复核阻塞，而复核记录缺失、篡改、伪造状态或包内容摘要不一致均会拒绝通过。
    - **明确区分**：技术复核通过 ≠ 正式检索放行；R3/R4 仍保持 `retrieval_status=blocked`，未获正式放行授权。
 2. **【流程门禁 / 组长最终授权】`approved/` 目录尚未建立正式入库包与 `approved/manifest.json`**
    - 当前 `knowledge_base/processed/alpha/approved/` 仅有 `README.md`（0 包），`load_approved_alpha_retriever()` 默认加载 0 包、0 片段。
