@@ -1,7 +1,12 @@
-"""Read-only check of the nine-package blocked handoff, not retrieval release.
+"""Read-only check of Beta pending-review isolation and Batch-1 approved/ release.
 
 python -m knowledge_base.processing.check_beta_policy_handoff
-The legacy Qinghe mixed package remains a source baseline, not a handoff item.
+Verifies that:
+- All 9 Beta pending-review candidates (514 chunks) remain blocked and load 0
+  packages via load_approved_alpha_retriever(); the legacy 35-chunk Qinghe mixed
+  package remains a source baseline, not a handoff or approved item.
+- knowledge_base/processed/alpha/approved/ contains and loads the exact Batch-1
+  authorized corpus (7 packages, 466 chunks) with 0 COLLEGE_RESOURCES hits.
 """
 import asyncio
 import inspect

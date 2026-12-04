@@ -4,7 +4,7 @@
 - **放行日期**：2026-12-04
 - **授权人**：项目组长
 - **执行与验收人**：王智洋（数据库与检索负责人）
-- **开发基线**：`main@cd59d7c`（Python 3.10.16，已包含 #79 放行前技术验收归档）
+- **开发基线**：`main@8a52a1b`（Python 3.10.16，已包含 #79 放行前技术验收归档与 #80 已签核候选资料隔离断言对齐）
 - **正式放行入口**：[knowledge_base/processed/alpha/approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json)
 - **真实加载验收脚本**：[scripts/verify_beta_kb_batch1_release.py](../../../scripts/verify_beta_kb_batch1_release.py)
 - **机器可读验收证据**：[kb-batch1-release-acceptance-2026-12-04.json](evidence/kb-batch1-release-acceptance-2026-12-04.json)
@@ -73,11 +73,11 @@
 
 | 命令 | 结果 | 说明 |
 |---|---|---|
-| `python -B -X utf8 -m scripts.verify_beta_kb_batch1_release` | **exit 0** | 真实加载 7 包 / 466 片段，S1/S2/S3 7/7 Rank #1 + Citation PASS，S4 0 命中 |
+| `python -B -X utf8 -m scripts.verify_beta_kb_batch1_release` | **exit 0** | 真实加载 7 包 / 466 片段，S1/S2/S3 7/7 硬断言 `rank == 1` + Citation PASS，S4 0 命中 |
 | `python -B -X utf8 -m knowledge_base.processing.check_beta_policy_handoff` | **exit 0** | 9 候选包 514 片段隔离 PASS + `approved/` 7 包 466 片段 PASS |
 | `python -B -X utf8 -m scripts.check_beta_blocked_isolation` | **exit 0** | 9 候选包隔离 PASS + `approved/` 7 包 466 片段 PASS + S4 0 命中 |
 | `python -B -m pytest knowledge_base/processing/test_beta_policy_review.py knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_beta_reextraction.py -q` | **63 passed, 123 subtests passed** | 0 failures，确认 `pending-review/` 8 包与 R3/R4 均未被破坏 |
-| `python -B -m pytest tests -q -rs --tb=short` | **818 passed, 2 failed, 3 skipped, 4 xfailed, 452 subtests passed** | 2 个失败为 `main@cd59d7c` 既有基线问题：`tests/test_agent_workflow_qwen.py` L3115（断言 `pending-review/qinghe-r3.json` 的 `human_approved` 为 `False`，该文件已由 PR #76 同步为 `True`）与 L3446（断言 `pending-review/recommendation.json` 的 `human_approved` 为 `False`，该文件已由 PR #63 同步为 `True`），与本轮 `approved/` 第一批放行无关，未越权修改他人测试文件 |
+| `python -B -m pytest tests -q -rs --tb=short` | **820 passed, 3 skipped, 4 xfailed, 455 subtests passed** | **0 failures**（同步 `main@8a52a1b` / PR #80 后全量回归通过） |
 
 ---
 
@@ -110,9 +110,9 @@
      knowledge_base/processed/alpha/approved/manifest.json, `
      knowledge_base/processed/alpha/approved/.gitattributes
    ```
-2. 恢复门禁脚本与说明文件至 `cd59d7c` 的「`approved/` 为 0 包」基线：
+2. 恢复门禁脚本与说明文件至 `8a52a1b` 的「`approved/` 为 0 包」基线：
    ```powershell
-   git checkout cd59d7c -- knowledge_base/processed/alpha/approved/README.md knowledge_base/processing/check_beta_policy_handoff.py scripts/check_beta_blocked_isolation.py
+   git checkout 8a52a1b -- knowledge_base/processed/alpha/approved/README.md knowledge_base/processing/check_beta_policy_handoff.py scripts/check_beta_blocked_isolation.py
    ```
 3. 重新部署并重启后端服务，重载内存索引。
 
@@ -123,4 +123,4 @@
    python -B -X utf8 -m scripts.check_beta_blocked_isolation
    ```
    预期输出：`approved_packages: 0`、`enabled_packages: 0`、四方向正式检索命中全为 0。
-2. **线上运行时预期**：回滚至 0 包后，生产组装层（`backend/services/alpha_runtime.py`）检测到 `approved/` 加载 0 包时会按 fail-closed 机制抛出 `KnowledgeBaseUnavailableError`（在线问答入口拒绝回答，绝不回退或泄露 `pending-review/` 未放行资料），验证线上 `/api/ask` 不再返回任何第一批内容即确认回滚生效。
+2. **线上运行时预期**：回滚至 0 包后，生产组装层（`backend/services/alpha_runtime.py`）检测到 `approved/` 加载 0 包时会按 fail-closed 机制抛出 `KnowledgeBaseUnavailableError`（在线问答入口拒绝回答，绝不回退或泄露 `pending-review/` 未放行资料），验证线上 `/api/v1/ask` 不再返回任何第一批内容即确认回滚生效。

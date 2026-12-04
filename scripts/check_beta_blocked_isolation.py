@@ -1,17 +1,17 @@
-"""Read-only verification that all 9 Beta candidate packages (514 chunks) remain isolated.
+"""Read-only verification of pending-review blocked isolation and Batch-1 approved/ release.
 
-Unlike legacy check_beta_policy_handoff.py (which assumes human_approved=False for all
-pending-review items), this script reflects PR #56 (1060688) where 6 pending-review
-packages carry scoped human_approved=True while retrieval_status stays blocked.
-
-It verifies without modifying any policy files or approval flags:
-1. All 9 packages / 514 chunks index cleanly offline via LocalBM25Retriever.
-2. Every blocked package returns None for get_document_metadata() and get_parsed_chunk().
-3. Formal retrieve() returns 0 hits across all 4 Beta business directions.
-4. load_approved_alpha_retriever() loads 0 packages from pending-review/ and approved/.
+Verifies without modifying any policy files or approval flags:
+1. All 9 pending-review candidate packages (514 chunks) remain blocked and index
+   cleanly offline via LocalBM25Retriever.
+2. Every blocked pending-review package returns None for get_document_metadata()
+   and get_parsed_chunk(), and formal retrieve() returns 0 hits across all 4 directions.
+3. load_approved_alpha_retriever() loads 0 packages from pending-review/
+   (beta-2026-11-23 and qinghe-b8-2026-11-23).
+4. load_approved_alpha_retriever() loads the exact Batch-1 authorized corpus
+   (7 packages, 466 chunks) from approved/ with 0 COLLEGE_RESOURCES hits.
 
 Run from repository root:
-    python -X utf8 -m scripts.check_beta_blocked_isolation
+    python -B -X utf8 -m scripts.check_beta_blocked_isolation
 """
 from __future__ import annotations
 

@@ -201,6 +201,8 @@ async def run_batch1_release_verification() -> dict[str, object]:
         if matched_idx_hit is None:
             raise RuntimeError(f"Real BM25 failed to retrieve {key} in Top-5 for query={query!r}")
         rank, hit = matched_idx_hit
+        if rank != 1:
+            raise RuntimeError(f"Expected Rank #1 for {key}, got Rank #{rank} for query={query!r}")
 
         citation = Citation(
             document_id=hit.document_id,
