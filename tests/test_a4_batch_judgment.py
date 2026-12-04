@@ -1042,16 +1042,14 @@ class A4S4RegressionTests(A4TestCase):
         self.assertEqual(result.citations, [], msg="不得引用已截止的历史通知")
         self.assertNotIn("8人", result.answer or "", msg="不得把历史名额当作当前招募")
 
-    @unittest.expectedFailure
     async def test_s4_08_past_closure_answers_its_own_year(self):
         """S4-08：明确问「2026 年青禾计划报名截止了吗」→ answered/historical。
 
         合成资料已人工签核且 enabled，按 A4 v1.5 应回答该年度已截止（2026-10-31）并给 citation。
         注意：这是**合成资料**的正向验收；真实资料未签核的阻塞态由下一条用例单独覆盖。
 
-        已知回归缺陷 D-A4-13：`main@718039d`（#66）引入 `_PUBLIC_LAB_UNSAFE`（含「报名|截止」），
-        把「报名截止了吗」整体排除在实验室主题外 → `topic=None` → `REQUESTED_FACT_NOT_FOUND`。
-        该问句在 `081eac4` 上可正常 answered/historical，属 #66 引入的回归。
+        问句含「报名/截止」，但必须与「现在还招吗」等当前状态问句区分开：
+        前者回答历史事实，后者仍判证据不足。
         """
         pkg = r3_notice("s408", "EDA创新实验室", year=2026, status="expired",
                         deadline=date(2026, 10, 31))
@@ -1059,13 +1057,89 @@ class A4S4RegressionTests(A4TestCase):
         pkg.chunks[0].content = (
             pkg.chunks[0].content
             .replace("## 2026年实验室招募通知", "## 2026年青禾计划实验室招募通知")
-            .replace("计划接收人数（G3）：\n8人", "计划接收人数（G3）：\n8人\n\n本通知为青禾计划实验室招募。")
+            .replace("计划接收人数（G3）：\n8人",
+                     "计划接收人数（G3）：\n8人\n\n报名截止日期为2026年10月31日。\n\n本通知为青禾计划实验室招募。")
         )
         result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
         self.assertAnsweredHistorical(result)
         self.assertIn("2026年10月31日", result.answer, msg="应说明该年度的截止日期")
         self.assertIn("截止", result.answer)
         self.assertEqual(len(result.citations), 1, msg="应给出该年度通知的 citation")
+
+    async def test_s4_08_prose_keywords_are_not_a_structured_notice(self):
+        """S4-08 负向：普通叙述只提到字段名、没有字段标签和值 → 不得借用 deadline_on。"""
+        pkg = r3_notice("s408p", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "本通知介绍了实验室名称、联系人、联系电话或邮箱和计划接收人数等事项，具体信息另行通知。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+
+    async def test_s4_08_generic_college_notice_is_not_lab_recruitment(self):
+        """S4-08 负向：普通学院通知的报名截止问句不得被识别为实验室招募。"""
+        pkg = r3_notice("s408g", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年学院通知"
+        result = await self.make([pkg], "2026 年学院通知报名截止了吗？")
+        self.assertEqual((result.status, result.answer_mode),
+                         ("needs_clarification", None))
+        self.assertEqual(result.citations, [])
+
+    async def test_s4_08_structured_notice_without_date_is_insufficient(self):
+        """S4-08 负向：结构化 R3 有 deadline_on，但引用原文没有日期 → 证据不足、空 citations。"""
+        pkg = r3_notice("s408nd", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+
+    async def test_s4_08_month_day_with_year_only_in_question_is_insufficient(self):
+        """S4-08 严格 D4：原文无年份时，用户问句中的 2026 也不得补全年份。"""
+        pkg = r3_notice("s408qy", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+        self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
+
+    async def test_s4_08_month_day_with_unique_year_in_title_answers(self):
+        """S4-08 正向：原文标题载明唯一 2026 年、正文只写月日 → 可补全年份。"""
+        pkg = r3_notice("s408ty", "EDA创新实验室", year=2026, status="expired",
+                        deadline=date(2026, 10, 31))
+        pkg.metadata.title = "2026年青禾计划实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 青禾计划实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2026 年青禾计划报名截止了吗？")
+        self.assertAnsweredHistorical(result)
+        self.assertIn("2026年10月31日", result.answer)
+        self.assertEqual(len(result.citations), 1)
+
+    async def test_s4_08_month_day_without_year_context_is_insufficient(self):
+        """S4-08 负向：原文只有月日、问句是跨两个自然年的学年 → 不得用 deadline_on 补年份。"""
+        pkg = r3_notice("s408my", "EDA创新实验室", year=2025, status="expired",
+                        deadline=date(2025, 10, 31))
+        pkg.metadata.title = "EDA创新实验室招募通知"
+        pkg.chunks[0].content = (
+            "## 实验室招募通知\n\n实验室名称（B3）：\nEDA创新实验室\n\n"
+            "联系人（E3）：\n甲老师\n\n联系电话或邮箱（F3）：\ncontact@example.invalid\n\n"
+            "计划接收人数（G3）：\n8人\n\n报名截止日期为10月31日。"
+        )
+        result = await self.make([pkg], "2025—2026学年EDA创新实验室报名截止了吗？")
+        self.assertInsufficient(result)
+        self.assertEqual(result.citations, [])
+        self.assertEqual([w.code for w in result.warnings], ["REQUESTED_FACT_NOT_FOUND"])
 
     async def test_s4_08_blocked_when_source_not_released(self):
         """S4-08 阻塞态（P1）：资料未开放检索（retrieval_status=blocked）→ 证据不足。

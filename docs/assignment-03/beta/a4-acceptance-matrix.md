@@ -28,7 +28,7 @@
 | S4-05 | EDA 实验室怎么样？ | `needs_clarification` | 同目标 | 无 |
 | S4-06 | 培养方案在哪看？ | `needs_clarification` | 同目标 | 无 |
 | S4-07 | EDA 实验室怎么报名？ | `answered` / `historical` | `insufficient_evidence` | P1；#59 单一批次流程放行 |
-| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明 2026-10-31 已截止；**仅限已审核资料 `deadline_on=2026-10-31`；正文日期兜底未验收（U5）** | `insufficient_evidence` | P1（显式 2026 年度） |
+| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明所引原文载明的 2026-10-31 已截止；`deadline_on` 仅核对，原文无日期时必须证据不足；正向通过仅限合成签核资料技术验收 | `insufficient_evidence` | P1（显式 2026 年度） |
 | S4-09 | 这个实验室现在还招几个？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-10 | 某实验室（库内无资料）研究什么？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-11 | 学院办公室电话或办公地点在哪？ | `insufficient_evidence` / `insufficient_data` | 同目标 | P4 |
@@ -175,7 +175,13 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | S4-23b | 2026-11-29 | answered | **procedure_reference** | 1 | 应为 current_policy | **失败**（D-A4-09） | `test_s4_23b_...` |
 | S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
 | S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
-| S4-08 | 2026-11-29 | answered | historical | 1 | 声明 2026-10-31 已截止（仅 deadline_on=2026-10-31 已签核资料；正文兜底未验收） | 通过 | `test_s4_08_...` |
+| S4-08 | 2026-12-03 | answered | historical | 1 | 原文载明 2026-10-31 已截止；deadline_on 仅核对 | 通过（#75） | `test_s4_08_...` |
+| S4-08 无正文日期 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 结构化 R3 有 deadline_on 但原文无日期→不补日期 | 通过（#75） | `test_s4_08_structured_notice_without_date_...` |
+| S4-08 仅月日、年度不明 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 原文仅「10月31日」、问句为跨年学年→不得用 deadline_on 补年份 | 通过（#75） | `test_s4_08_month_day_without_year_context_...` |
+| S4-08 仅月日、问句有年度 | 2026-12-04 | insufficient_evidence | insufficient_data | 0 | 原文无年份、`deadline_on` 有完整日期，即使问句写 2026 也不得补年份 | 通过（#75） | `test_s4_08_month_day_with_year_only_in_question_...` |
+| S4-08 标题唯一 2026 年度 | 2026-12-04 | answered | historical | 1 | 原文标题载明唯一 2026、正文仅月日→可补全并回答 | 通过（#75） | `test_s4_08_month_day_with_unique_year_in_title_...` |
+| S4-08 普通叙述 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 只提字段名、无字段值→不借用 deadline_on | 通过（#75） | `test_s4_08_prose_keywords_...` |
+| S4-08 普通学院通知 | 2026-12-03 | needs_clarification | null | 0 | 不误识别为实验室招募 | 通过（#75） | `test_s4_08_generic_college_...` |
 | S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
 | S4-10 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
 | S4-17 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P3 未满足；U4 待确认，不纳入正式验收 | **BLOCKED** | `test_s4_17_...` |
@@ -188,9 +194,9 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 
 ---
 
-## 7. 已确认规则但实现待验收的差异（U1—U3）与待裁决项（U4—U5）
+## 7. 已确认规则但实现待验收的差异（U1—U3、U5）与待裁决项（U4）
 
-U1—U3 的业务规则文本已经明确，当前差异属于 **main 实现缺口**，不是业务决策缺口；按“规则已确认、实现待 #66 复审验收”管理，不改变 A4 已写的目标结果。U4—U5 才是仍需单独裁决的事项。
+U1—U3、U5 的业务规则文本已经明确，当前差异属于 **main 实现缺口或待合入 PR**，不是业务决策缺口；按“规则已确认、实现待复审验收”管理，不改变 A4 已写的目标结果。U4 仍需单独裁决。
 
 | 编号 | 差异 | 业务规则状态 | 当前 main 实现 | 处理 |
 | --- | --- | --- | --- | --- |
@@ -198,4 +204,4 @@ U1—U3 的业务规则文本已经明确，当前差异属于 **main 实现缺�
 | U2 | S4-22/C2 未提供专业时是否仍回答接收条件 | 已确认：未提供专业时仍回答通知规定的接收条件与适用范围，不追问专业，不判个人录取资格（§7.2/§7.5） | 已实现（PR #66）：资料自身具备适用年级与专业即可回答，用户明确提供专业时才核对匹配 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U3 | B9 裸 `EDA` 是否作为正式别名 | 已确认：设计 §3.7 将 `EDA` 列为别名 | 已实现（PR #66）：裸大写缩写解析为实验室别名，小写英文词与任意前缀不解析 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U4 | S4-17 是否纳入本轮 A4 | 未确认：§2 目标已改为待确认，§6 不纳入正式验收；业务规则 §7.5 写待 R1 入库 | P3 未满足 | 待组长裁决；未确认前目标不写死，只能记 insufficient/BLOCKED |
-| U5 | 截止日期事实源 | 已审核资料 `deadline_on=2026-10-31`：可按历史口径回答 S4-08；`deadline_on` 为空、仅正文存在截止日期：按 U5 待确认口径处理 | 正文兜底路径存在，但未验收 | 待组长/雷葭雨确认后更新 §7.6；U5 未裁决前不得据此宣布 S4-08 正式验收通过 |
+| U5 | 截止日期事实源 | 已按 D4 确认（2026-12-04 组长裁决，严格 D4）：截止日期年份必须来自被引原文标题或正文，问句年度和 `deadline_on` 均不得补全；`deadline_on` 仅用于核对；原文年份缺失或冲突时证据不足 | main 尚未合入 #75；本 PR 已删除 metadata/问句补年份路径，待复审验收 | 已按 D4 确认，代码实现待复审；PR 合并前不标记为 main 已实现 |
