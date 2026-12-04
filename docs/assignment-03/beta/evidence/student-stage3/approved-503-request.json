@@ -1,0 +1,13 @@
+[
+  {
+    "query": "2026年优秀学生综合奖学金申请需要提交什么材料？",
+    "sent_conversation_id": null,
+    "http_status": 503,
+    "request_id": "da1038c9-3bff-4a44-8c84-7b380255a515",
+    "error": {
+      "code": "KNOWLEDGE_BASE_UNAVAILABLE",
+      "message": "没有通过人工审核且完整建立索引的正式政策资料包。",
+      "retryable": true
+    }
+  }
+]

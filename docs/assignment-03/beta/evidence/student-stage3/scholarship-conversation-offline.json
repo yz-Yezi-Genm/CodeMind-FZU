@@ -1,0 +1,111 @@
+[
+  {
+    "query": "我想了解奖学金",
+    "sent_conversation_id": null,
+    "http_status": 200,
+    "request_id": "f72582b5-1a1d-4ac5-94eb-97d2406a8a90",
+    "conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "status": "needs_clarification",
+    "answer": null,
+    "answer_mode": null,
+    "clarifying_question": "你想问的是校级优秀学生综合奖学金、国家奖学金，还是学院层面的院级奖学金？",
+    "citations": [],
+    "warnings": [],
+    "created_at": "2026-12-01T06:47:02.229524Z"
+  },
+  {
+    "query": "2026年优秀学生综合奖学金申请需要提交什么材料？",
+    "sent_conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "http_status": 200,
+    "request_id": "85475724-c695-433e-ac62-0867fe7282ee",
+    "conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "status": "answered",
+    "answer": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+    "answer_mode": "current_policy",
+    "clarifying_question": null,
+    "citations": [
+      {
+        "document_id": "1473a9cc-56e4-567f-981d-098e33596630",
+        "version_id": "a6397eac-7fd4-5b72-827d-63b75cc2a0c8",
+        "chunk_id": "042316af-6daa-5fde-9aed-c3438d67212b",
+        "title": "合成联调：2026年本科生奖学金评定管理办法",
+        "publisher": "合成联调测试单位",
+        "source_url": "https://example.invalid/beta-live/scholarship",
+        "published_on": "2026-01-01",
+        "effective_on": "2026-01-01",
+        "locator": "第1行",
+        "original_locator": null,
+        "excerpt": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+        "source_verification_status": "verified",
+        "timeliness_verification_status": "current",
+        "retrieval_status": "enabled"
+      }
+    ],
+    "warnings": [],
+    "created_at": "2026-12-01T06:47:02.426854Z"
+  },
+  {
+    "query": "那还需要成绩单吗？",
+    "sent_conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "http_status": 200,
+    "request_id": "01e05d31-54c8-4050-83f1-7e17857f5deb",
+    "conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "status": "answered",
+    "answer": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+    "answer_mode": "current_policy",
+    "clarifying_question": null,
+    "citations": [
+      {
+        "document_id": "1473a9cc-56e4-567f-981d-098e33596630",
+        "version_id": "a6397eac-7fd4-5b72-827d-63b75cc2a0c8",
+        "chunk_id": "042316af-6daa-5fde-9aed-c3438d67212b",
+        "title": "合成联调：2026年本科生奖学金评定管理办法",
+        "publisher": "合成联调测试单位",
+        "source_url": "https://example.invalid/beta-live/scholarship",
+        "published_on": "2026-01-01",
+        "effective_on": "2026-01-01",
+        "locator": "第1行",
+        "original_locator": null,
+        "excerpt": "2026年优秀学生综合奖学金申请需提交申请表和成绩单。",
+        "source_verification_status": "verified",
+        "timeliness_verification_status": "current",
+        "retrieval_status": "enabled"
+      }
+    ],
+    "warnings": [],
+    "created_at": "2026-12-01T06:47:02.602525Z"
+  },
+  {
+    "query": "2026年优秀学生综合奖学金金额是多少？",
+    "sent_conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "http_status": 200,
+    "request_id": "eacbd545-067e-4e60-a9ae-8516665aba35",
+    "conversation_id": "50842c3e-f9bd-4e28-b6fc-96c235f00383",
+    "status": "insufficient_evidence",
+    "answer": "通过审核的资料未载明所询问的具体信息，暂无法确认。",
+    "answer_mode": "insufficient_data",
+    "clarifying_question": null,
+    "citations": [],
+    "warnings": [
+      {
+        "code": "REQUESTED_FACT_NOT_FOUND",
+        "message": "通过审核的资料未载明所询问的具体信息，暂无法确认。"
+      }
+    ],
+    "created_at": "2026-12-01T06:47:02.859752Z"
+  },
+  {
+    "query": "那还需要成绩单吗？",
+    "sent_conversation_id": null,
+    "http_status": 200,
+    "request_id": "eefe3bcf-9e13-42d4-a191-fd18f92ae59f",
+    "conversation_id": "e84b120e-cb73-4ec2-8982-e5163a04317b",
+    "status": "needs_clarification",
+    "answer": null,
+    "answer_mode": null,
+    "clarifying_question": "请问你具体咨询哪项学校政策或办理事项？",
+    "citations": [],
+    "warnings": [],
+    "created_at": "2026-12-01T06:47:03.099014Z"
+  }
+]

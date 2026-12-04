@@ -1,0 +1,56 @@
+[
+  {
+    "query": "我参加的竞赛可以认定创新学分吗？",
+    "sent_conversation_id": null,
+    "conversation_id": "d6a6e912-b73b-46e9-a32d-0ccd6ff4b316",
+    "request_id": "30e05577-5f68-4c43-9c76-4af5983f2a28",
+    "status": "needs_clarification",
+    "mode": null,
+    "citations": 0
+  },
+  {
+    "query": "我的作品名称是基于多源数据的城市交通流量预测。",
+    "sent_conversation_id": "d6a6e912-b73b-46e9-a32d-0ccd6ff4b316",
+    "conversation_id": "d6a6e912-b73b-46e9-a32d-0ccd6ff4b316",
+    "request_id": "e092b7fd-ed50-4f46-80fc-1dc4a9191522",
+    "status": "needs_clarification",
+    "mode": null,
+    "citations": 0
+  },
+  {
+    "query": "2026年优秀学生综合奖学金申请需要提交什么材料？",
+    "sent_conversation_id": null,
+    "conversation_id": "b5c155de-9dbe-4edb-99dd-cbf60cc3e341",
+    "request_id": "7b1f9b4f-acd7-4e23-94de-a7b2ceff3419",
+    "status": "answered",
+    "mode": "current_policy",
+    "citations": 1
+  },
+  {
+    "query": "2026年优秀学生综合奖学金金额是多少？",
+    "sent_conversation_id": "b5c155de-9dbe-4edb-99dd-cbf60cc3e341",
+    "conversation_id": "b5c155de-9dbe-4edb-99dd-cbf60cc3e341",
+    "request_id": "d44edda2-b742-4b48-be91-f3cecec4c294",
+    "status": "insufficient_evidence",
+    "mode": "insufficient_data",
+    "citations": 0
+  },
+  {
+    "query": "申请推免需要满足哪些基本条件？",
+    "sent_conversation_id": null,
+    "conversation_id": "14f6a8e6-a7dd-486f-a65e-c9f6d6a96cf7",
+    "request_id": "af6e05b3-baf2-4548-bfc5-c42edfc7cc30",
+    "status": "insufficient_evidence",
+    "mode": "insufficient_data",
+    "citations": 0
+  },
+  {
+    "query": "学院有哪些可以参与科研实践的实验室？",
+    "sent_conversation_id": null,
+    "conversation_id": "477519b2-c683-437b-bbb5-60599c829e21",
+    "request_id": "63ebfc75-51e3-48e1-a5c3-c537d51444ab",
+    "status": "insufficient_evidence",
+    "mode": "insufficient_data",
+    "citations": 0
+  }
+]

@@ -1,0 +1,22 @@
+INFO:     Started server process [26028]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8015 (Press CTRL+C to quit)
+INFO:     127.0.0.1:33282 - "GET /api/v1/health HTTP/1.1" 200 OK
+Edge 158.0.4370.45
+student-browser 学生端浏览器回归通过（三种状态、四场景入口、多轮、引用、错误恢复、刷新与新建会话）。
+INFO:     127.0.0.1:33369 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33370 - "POST /api/v1/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33371 - "POST /api/v1/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33372 - "POST /api/v1/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33373 - "POST /api/v1/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33374 - "POST /api/v1/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33376 - "POST /api/v1/ask HTTP/1.1" 200 OK
+student-stage2-offline [
+  'needs_clarification',
+  'needs_clarification',
+  'answered',
+  'insufficient_evidence',
+  'insufficient_evidence',
+  'insufficient_evidence'
+]

@@ -1,0 +1,6 @@
+Clean detached-worktree upstream verification state
+Commit: 081eac44e64a1acd64f803efa3d4723557067116
+Working tree before: clean
+Working tree after:  M docs/assignment-03/beta/evidence/upstream-integration.json;  M docs/assignment-03/beta/evidence/upstream-integration.txt
+Exit code: 1
+Only the verifier-generated upstream-integration evidence changed during the run; tracked source and tests were not edited.

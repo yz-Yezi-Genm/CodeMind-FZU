@@ -1,0 +1,16 @@
+Stage 3 final model-call audit
+Run time: 12/04/2026 16:13:01
+Main commit: ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0
+Model: qwen-flash
+Total HTTP-flow elapsed: 9127 ms
+
+ask_request_id=c900d92b-90db-4d1a-86f9-167ca3b118db
+model=qwen-flash duration_ms=5030 prompt_tokens=383 completion_tokens=64 total_tokens=447
+content={"answer":"根据已核验资料，2026年优秀学生综合奖学金申请需提交申请表和成绩单。","used_evidence_ids":["E1-ab7490d76b64425c9a89acd5e4468c1e"]}
+
+ask_request_id=5005dd93-820d-4f1c-a471-fe0d80446f8b
+model=qwen-flash duration_ms=1131 prompt_tokens=389 completion_tokens=64 total_tokens=453
+content={"answer":"根据已核验资料，2026年优秀学生综合奖学金申请需提交申请表和成绩单。","used_evidence_ids":["E1-43e561afe3be453092ae5b14865975a2"]}
+
+normal_X_Request_ID=c900d92b-90db-4d1a-86f9-167ca3b118db normal_request_id=c900d92b-90db-4d1a-86f9-167ca3b118db match=True
+follow_X_Request_ID=5005dd93-820d-4f1c-a471-fe0d80446f8b follow_request_id=5005dd93-820d-4f1c-a471-fe0d80446f8b match=True

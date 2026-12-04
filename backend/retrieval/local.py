@@ -32,6 +32,7 @@ _HAN = r"\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U000323af"
 _TOKEN_RUNS = re.compile(fr"(?P<han>[{_HAN}]+)|(?:(?![{_HAN}])[^\W_])+")
 _K1 = 1.2
 _B = 0.75
+_TITLE_WEIGHT = 0.1
 _INDEXABLE_FILE_STATUSES = {FileProcessingStatus.EXTRACTED, FileProcessingStatus.REVIEWED}
 
 
@@ -56,11 +57,40 @@ def _document_and_version_ids(record_code: str, version_no: str) -> tuple[UUID, 
     return document_id, _local_id("version", str(document_id), version_no)
 
 
+def _chunk_id(file_id: UUID, chunk_no: int) -> UUID:
+    return _local_id("chunk", str(file_id), str(chunk_no))
+
+
+def local_index_chunk_ids(metadata: DocumentMetadata, chunk: ParsedChunk) -> tuple[UUID, UUID, UUID, UUID]:
+    """Resolve document, version, file and chunk IDs for a local index entry."""
+    document_id, version_id = _document_and_version_ids(metadata.record_code, metadata.version_no)
+    file_id = _local_id("file", str(version_id), chunk.source_file_key)
+    return document_id, version_id, file_id, _chunk_id(file_id, chunk.chunk_no)
+
+
 def _check_storage_key(key: str) -> None:
     if any(part in {"", ".", ".."} for part in key.split("/")) or any(
         char in key for char in ("\\", ":", "\x00")
     ):
         raise ValueError("storage_key 必须是根目录内使用 / 分隔的相对路径")
+
+
+def _is_human_approved(metadata: DocumentMetadata) -> bool:
+    return (
+        isinstance(metadata.temporal_notes, dict)
+        and metadata.temporal_notes.get("human_approved") is True
+    )
+
+
+def _normalize_substring(text: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def _metadata_sort_key(version: _IndexedVersion) -> tuple[int, int, str, str]:
+    published_on = version.metadata.published_on
+    if published_on is None:
+        return (1, 0, version.metadata.record_code, version.metadata.version_no)
+    return (0, -published_on.toordinal(), version.metadata.record_code, version.metadata.version_no)
 
 
 @dataclass(frozen=True)
@@ -78,6 +108,8 @@ class _IndexedVersion:
     document_id: UUID
     version_id: UUID
     chunks: tuple[_IndexedChunk, ...]
+    title_term_counts: Counter[str]
+    title_length: int
 
 
 class LocalBM25Retriever:
@@ -86,6 +118,8 @@ class LocalBM25Retriever:
     With file_root configured, check local file availability and declared digests
     before inserting a version. Construct a separate instance for each corpus.
     """
+
+    _title_weight: float = _TITLE_WEIGHT
 
     def __init__(self, *, file_root: Path | None = None) -> None:
         self._file_root = file_root.resolve(strict=True) if file_root is not None else None
@@ -128,6 +162,104 @@ class LocalBM25Retriever:
         if version is None or version.metadata.retrieval_status != RetrievalStatus.ENABLED:
             return None
         return chunk.parsed.model_copy(deep=True)
+
+    def list_document_metadata(
+        self,
+        subject: str | None = None,
+        business_direction_code: str | None = None,
+        category_name: str | None = None,
+    ) -> list[DocumentMetadata]:
+        """List detached metadata for enabled, human-approved indexed versions.
+
+        Granularity & caller boundary:
+        - Deduplication is at the ``version_id`` level (``(record_code, version_no)``),
+          NOT the business historical-batch level. Multiple ``version_no`` under the
+          same ``record_code``, or same-year splits across multiple packages (e.g.
+          R3 + R4), are returned as separate entries; callers determining batch
+          counts must aggregate by ``record_code`` / distinct period in business logic.
+        - ``subject`` performs NFKC, case, and whitespace-normalized substring
+          matching across the document title and indexed chunk contents without
+          alias expansion. Callers that need exhaustive cross-year or alias checks
+          should omit ``subject`` and enumerate by ``business_direction_code`` and
+          ``category_name`` instead of relying on a single substring hit.
+        - Ordering is deterministic: ``published_on`` descending (undated last),
+          then ``record_code`` and ``version_no`` ascending.
+        """
+        needle: str | None = None
+        if subject is not None:
+            needle = _normalize_substring(subject)
+            if not needle:
+                return []
+
+        matched: list[_IndexedVersion] = []
+        for version in self._versions.values():
+            metadata = version.metadata
+            if metadata.retrieval_status != RetrievalStatus.ENABLED:
+                continue
+            if not _is_human_approved(metadata):
+                continue
+            if not version.chunks:
+                continue
+            if category_name is not None and category_name != metadata.category_name:
+                continue
+            if (
+                business_direction_code is not None
+                and business_direction_code not in metadata.business_direction_codes
+            ):
+                continue
+            if needle is not None:
+                title_hit = needle in _normalize_substring(metadata.title)
+                if not title_hit and not any(
+                    needle in _normalize_substring(chunk.parsed.content)
+                    for chunk in version.chunks
+                ):
+                    continue
+            matched.append(version)
+
+        matched.sort(key=_metadata_sort_key)
+        return [version.metadata.model_copy(deep=True) for version in matched]
+
+    def list_parsed_chunks(
+        self,
+        version_id: UUID | None = None,
+        *,
+        record_code: str | None = None,
+        version_no: str | None = None,
+    ) -> list[ParsedChunk]:
+        """List detached indexed ParsedChunk copies for an enabled, human-approved version.
+
+        Callers may identify the version either by ``version_id`` (e.g. from a
+        ``RetrievedChunk``) or by ``record_code`` + ``version_no`` (e.g. from a
+        ``DocumentMetadata`` returned by ``list_document_metadata``).
+        """
+        if version_id is not None:
+            if record_code is not None or version_no is not None:
+                raise ValueError("version_id 与 record_code/version_no 不能同时传入")
+            target_version_id = version_id
+        else:
+            if (
+                not isinstance(record_code, str)
+                or not record_code.strip()
+                or not isinstance(version_no, str)
+                or not version_no.strip()
+            ):
+                raise ValueError("必须提供 version_id，或同时提供非空的 record_code 和 version_no")
+            _, target_version_id = _document_and_version_ids(
+                record_code.strip(), version_no.strip()
+            )
+
+        version = self._versions.get(target_version_id)
+        if (
+            version is None
+            or version.metadata.retrieval_status != RetrievalStatus.ENABLED
+            or not _is_human_approved(version.metadata)
+        ):
+            return []
+        ordered = sorted(
+            version.chunks,
+            key=lambda item: (item.parsed.source_file_key, item.parsed.chunk_no),
+        )
+        return [chunk.parsed.model_copy(deep=True) for chunk in ordered]
 
     def _file_warnings(self, files: Iterable[ParsedFile]) -> list[WarningItem]:
         root = self._file_root
@@ -204,6 +336,7 @@ class LocalBM25Retriever:
         skipped_sources: Counter[str] = Counter()
         skipped_disabled = False
         skipped_tokenless = 0
+        title_terms = _terms(metadata.title)
         for chunk in snapshot.chunks:
             file_id, processing_status = source_files[chunk.source_file_key]
             if processing_status not in _INDEXABLE_FILE_STATUSES:
@@ -212,8 +345,8 @@ class LocalBM25Retriever:
             if chunk.index_status == ChunkIndexStatus.DISABLED:
                 skipped_disabled = True
                 continue
-            terms = _terms(chunk.content)
-            if not terms:
+            content_terms = _terms(chunk.content)
+            if not content_terms:
                 skipped_tokenless += 1
                 continue
             referenced_files.add(chunk.source_file_key)
@@ -222,9 +355,9 @@ class LocalBM25Retriever:
             entries.append(_IndexedChunk(
                 parsed=chunk,
                 file_id=file_id,
-                chunk_id=_local_id("chunk", str(file_id), str(chunk.chunk_no)),
-                term_counts=Counter(terms),
-                length=len(terms),
+                chunk_id=_chunk_id(file_id, chunk.chunk_no),
+                term_counts=Counter(content_terms),
+                length=len(content_terms),
             ))
 
         # Only unready sources with no retained citation can skip integrity
@@ -261,7 +394,12 @@ class LocalBM25Retriever:
             )
         status = IndexingStatus.PARTIAL if warnings else IndexingStatus.INDEXED
         self._put_version(_IndexedVersion(
-            metadata, document_id, version_id, tuple(entries)
+            metadata,
+            document_id,
+            version_id,
+            tuple(entries),
+            Counter(title_terms),
+            len(title_terms),
         ))
         return IndexResult(
             **result_ids, status=status, indexed_count=len(entries), warnings=warnings
@@ -273,6 +411,7 @@ class LocalBM25Retriever:
         if not query_terms:
             return []
 
+        eligible_versions = []
         candidates = []
         for version in self._versions.values():
             metadata = version.metadata
@@ -285,11 +424,13 @@ class LocalBM25Retriever:
                 and request.business_direction_code not in metadata.business_direction_codes
             ):
                 continue
-            candidates.extend((version, chunk) for chunk in version.chunks)
+            if version.chunks:
+                eligible_versions.append(version)
+                candidates.extend((version, chunk) for chunk in version.chunks)
         if not candidates:
             return []
 
-        # Only eligible chunks contribute to corpus statistics.
+        # Only eligible chunks contribute to content corpus statistics.
         count = len(candidates)
         average_length = sum(chunk.length for _, chunk in candidates) / count
         idf = {}
@@ -298,15 +439,41 @@ class LocalBM25Retriever:
             if frequency:
                 idf[term] = log1p((count - frequency + 0.5) / (frequency + 0.5))
 
+        # Compute lightweight document-level title BM25 separately so a long
+        # matching title cannot crowd out relevant chunks from other documents.
+        title_scores: dict[UUID, float] = {}
+        if self._title_weight > 0:
+            titled_versions = [v for v in eligible_versions if v.title_length > 0]
+            if titled_versions:
+                v_count = len(titled_versions)
+                avg_title_len = sum(v.title_length for v in titled_versions) / v_count
+                title_idf = {}
+                for term in query_terms:
+                    freq = sum(term in v.title_term_counts for v in titled_versions)
+                    if freq:
+                        title_idf[term] = log1p((v_count - freq + 0.5) / (freq + 0.5))
+                for version in titled_versions:
+                    t_norm = _K1 * (1 - _B + _B * version.title_length / avg_title_len)
+                    t_score = fsum(
+                        weight * (_K1 + 1) * version.title_term_counts[term]
+                        / (version.title_term_counts[term] + t_norm)
+                        for term, weight in title_idf.items()
+                        if term in version.title_term_counts
+                    )
+                    if t_score > 0:
+                        title_scores[version.version_id] = t_score
+
         ranked = []
         for version, chunk in candidates:
             normalizer = _K1 * (1 - _B + _B * chunk.length / average_length)
-            score = fsum(
+            content_score = fsum(
                 weight * (_K1 + 1) * chunk.term_counts[term]
                 / (chunk.term_counts[term] + normalizer)
                 for term, weight in idf.items()
                 if term in chunk.term_counts
             )
+            title_score = title_scores.get(version.version_id, 0.0)
+            score = content_score + self._title_weight * title_score
             if score > 0:
                 ranked.append((score, version, chunk))
         ranked.sort(key=lambda hit: (-hit[0], hit[2].chunk_id))
