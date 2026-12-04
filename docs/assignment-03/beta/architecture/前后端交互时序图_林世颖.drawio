@@ -58,7 +58,7 @@
             <mxPoint x="480" y="150" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="POST /api/v1/ask（query, conversation_id）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e6" value="POST /ask（query, conversation_id）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="200" y="200" as="sourcePoint" />
             <mxPoint x="480" y="200" as="targetPoint" />
@@ -76,7 +76,7 @@
             <mxPoint x="480" y="295" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="AgentRequest（query + history）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e9" value="AgentRequest" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="480" y="340" as="sourcePoint" />
             <mxPoint x="1040" y="340" as="targetPoint" />

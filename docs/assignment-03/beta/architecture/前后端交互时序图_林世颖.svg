@@ -11,7 +11,7 @@
 <text x="340.0" y="150.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">GET /api/v1/health 探测</text>
 <line x1="200" y1="200" x2="480" y2="200" stroke="#34a853" stroke-width="2"/>
 <polygon points="480.0,200.0 470.9,204.1 470.9,195.9" fill="#34a853"/>
-<text x="340.0" y="200.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">POST /api/v1/ask（query, conversation_id）</text>
+<text x="340.0" y="200.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">POST /ask（query, conversation_id）</text>
 <line x1="480" y1="250" x2="740" y2="250" stroke="#34a853" stroke-width="2"/>
 <polygon points="740.0,250.0 730.9,254.1 730.9,245.9" fill="#34a853"/>
 <text x="610.0" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">读取历史</text>
@@ -20,7 +20,7 @@
 <text x="610.0" y="295.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">history（配对裁剪、有界）</text>
 <line x1="480" y1="340" x2="1040" y2="340" stroke="#9c27b0" stroke-width="2"/>
 <polygon points="1040.0,340.0 1030.9,344.1 1030.9,335.9" fill="#9c27b0"/>
-<text x="760.0" y="340.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentRequest（query + history）</text>
+<text x="760.0" y="340.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentRequest</text>
 <line x1="1040" y1="395" x2="1330" y2="395" stroke="#1976d2" stroke-width="2"/>
 <polygon points="1330.0,395.0 1320.9,399.1 1320.9,390.9" fill="#1976d2"/>
 <text x="1185.0" y="395.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">retrieve 检索 / 批次·名录枚举</text>
