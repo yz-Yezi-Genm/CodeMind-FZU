@@ -50,4 +50,8 @@ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_b
 
 王智洋负责的旧放行前脚本及其专项测试，需要精确核对第一批7包466片段，而不能继续断言全局approved/enabled为0；新独立技术复核验收报告/JSON也由他接续。本轮保留其生产代码和测试，不通过删除断言或放宽校验掩盖尚未同步的事项。该部分合并并重跑前，不将PR #84整体标为可最终验收。
 
+本轮实测（实现提交`0b0569e`）：B8/技术复核/暂存构建专项 **41 passed、14 subtests passed**；资料处理/原件重提取/隐私回归 **67/67**，本职责范围共108项单元测试通过。构建、B8只读校验、#81正式放行验收、九包交接与隔离检查均exit 0，63个受保护的原件/候选/正式资料文件与执行前字节一致。
+
+整体PR仍有明确待办：旧`check_beta_kb_prerelease`实测exit 1，报`approved/ directory is unexpectedly non-empty`；其专项测试实测 **3 failed、3 passed、14 subtests passed**（包含一个approved目录子测试失败），原因均是第一批已放行后仍要求approved为空。这些结果完整保留，不计入108项通过数；待王智洋适配精确7包466片段、补独立报告/JSON并重跑后，再统一提交组长最终复审。
+
 继续使用同一分支 `codex/qinghe-technical-review-passed` 和同一PR #84。完成本轮后由组长最终复审，不自行合并、不启用R3/R4。
