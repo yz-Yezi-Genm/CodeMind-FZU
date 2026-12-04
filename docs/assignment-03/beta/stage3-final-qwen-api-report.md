@@ -1,7 +1,8 @@
-# 第三阶段最终真实 Qwen 与后端 API 联调报告
+# 第三阶段 #81 放行前真实 Qwen 与后端 API 技术联调报告
 
 日期：2026-12-04（Asia/Shanghai）
-最新 main：`ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`
+技术执行基线：`ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`
+当前 main（报告修订基线）：`5c464b93fb7eeb2280b5e506eebcc1c039e4a029`
 验证分支：`test/stage3-final-qwen-api`
 
 ## 1. 验收结论
@@ -21,9 +22,25 @@ uvicorn TCP HTTP
   -> AskResponse
 ```
 
-正式 `knowledge_base/processed/alpha/approved/` 当前仍只有 README、没有正式
-DocumentPackage，因此本轮没有执行，也不能宣称“真实模型 + 正式政策资料”的
-四领域 E2E 已通过。
+本报告主体是 **#81 正式知识库放行前**的合成资料真实 Qwen 技术验收快照。
+当前 main 已由 #81 启用 7 个正式资料包、466 个片段，但本报告中的付费模型
+记录仍只对应 `tests/fixtures/beta_live_synthetic/`，不能表述为正式政策
+四领域 E2E。
+
+## 1.1 证据可追溯性
+
+- 实际应用代码快照：`ea30d7c`；
+- 实际执行联调脚本：`46e190d:scripts/check_stage3_backend_live.py`；
+- 脚本 Git blob：`9a86733dd68b83c447facc61662f30605b7517f7`；
+- 脚本 SHA-256：`873723dfbeb8b053f0243f06ff4dd818b94a450faaf8f4647fcff3586bf4eb00`；
+- 测试时工作区不是 clean，但未提交内容仅为后来进入 `46e190d` 的 Stage 3
+  harness、报告和证据，不包含生产 Runtime、QwenClient、AgentWorkflow、
+  业务规则、Retriever 或公共契约修改；
+- 付费运行后仅调整 Git 元数据采集时机和缺失降级，未改变模型调用或断言逻辑，
+  因此没有重复付费调用。
+
+完整追溯信息见
+[stage3-final-provenance.txt](evidence/stage3-final-provenance.txt)。
 
 ## 2. Qwen 配置与运行环境
 
@@ -131,25 +148,40 @@ E1-43e561afe3be453092ae5b14865975a2
 定向结果：`7 passed, 37 subtests passed`。记录见
 [stage3-final-error-tests.txt](evidence/stage3-final-error-tests.txt)。
 
-## 6. 正式资料门禁
+## 6. 正式知识库状态
 
-`knowledge_base/processed/alpha/approved/` 当前没有正式资料包。9 份候选资料
-共 514 个片段仍全部为 `blocked`；其中 9 份虽已登记限定范围
-`human_approved=true`，但 retrieval 仍关闭。四领域正式检索命中数均为 0。
+### 6.1 技术验收执行时（#81 放行前）
 
-验证结果：
+当时 `approved/` 只有 README。正式目录缺失/为空时 `/api/v1/ask` 返回
+HTTP 503 `KNOWLEDGE_BASE_UNAVAILABLE`，没有读取候选政策作为正式回答证据。
 
-- 正式目录缺失/为空时 `/api/v1/ask` 返回 HTTP 503
-  `KNOWLEDGE_BASE_UNAVAILABLE`；
-- 不读取候选政策作为正式回答证据；
-- 未执行真实模型 + 正式政策四领域正向 E2E。
-
-证据：
+历史门禁记录保持原样：
 
 - [stage3-final-formal-guard.txt](evidence/stage3-final-formal-guard.txt)
 - [stage3-final-blocked-isolation.txt](evidence/stage3-final-blocked-isolation.txt)
 
-## 7. 回归结果
+### 6.2 当前 main（#81 放行后）
+
+#81 已正式启用 `beta-batch-1`：
+
+- 7 个正式资料包、466 个索引片段；
+- S1：310 片段；
+- S2：127 片段；
+- S3：29 片段；
+- S4：0 片段，青禾 R3/R4 仍未放行；
+- 7 个包的 Citation 字段与原文定位验证通过；
+- 9 个 pending-review 候选包、514 片段继续保持 `blocked`；
+- S4 两个检索探针命中数均为 0。
+
+当前状态验证：
+
+- [stage3-final-current-kb-release.txt](evidence/stage3-final-current-kb-release.txt)
+- [stage3-final-current-kb-isolation.txt](evidence/stage3-final-current-kb-isolation.txt)
+
+本次没有在 #81 放行后的 7 包正式资料上重复调用真实 Qwen。当前正式 S1-S3
+正向和 S4 负向 E2E 仍需在下一独立 PR 中完成。
+
+## 7. #81 放行前回归结果
 
 | 测试 | 结果 |
 | --- | --- |
@@ -169,7 +201,7 @@ E1-43e561afe3be453092ae5b14865975a2
 - [stage3-final-upstream-integration.json](evidence/stage3-final-upstream-integration.json)
 - [stage3-final-guard-tests.txt](evidence/stage3-final-guard-tests.txt)
 
-跳过的 3 项：
+执行时快照跳过的 3 项：
 
 1. 需正式审核资料与显式开关的真实 Qwen 验收；
 2. `RUN_LIVE_QWEN_TESTS=1` 的正式政策 E2E；
@@ -177,9 +209,11 @@ E1-43e561afe3be453092ae5b14865975a2
 
 4 个 `xfail` 是测试套件既有预期失败，不计入通过，也不影响本次真实 API 结果。
 
-## 8. 已知限制与后续步骤
+## 8. 后续正式 E2E 安排
 
-1. 等待正式资料人工签核并放入 `approved/`，且 `retrieval_status=enabled`；
-2. 由吴诗莹配合完成 S1-S4 四领域真实 Qwen 正式资料 E2E；
-3. 正式 E2E 必须重新记录请求、模型响应、token、Citation 和来源核验；
-4. 在此之前，所有合成资料结果不得表述为正式政策问答验收。
+1. 与洪添军、吴诗莹另开独立 PR，在 #81 已放行的 7 包正式资料上执行真实
+   Qwen E2E；
+2. S1-S3 覆盖正式正向、追问、证据不足和安全拒答；
+3. S4 在 R3/R4 未正式放行前仅验证隔离与安全拒答，不执行正式正向验收；
+4. 正式 E2E 重新记录请求编号、模型响应、token、Citation 与来源核验；
+5. 本报告的合成资料结果不得复用为正式政策问答验收结果。

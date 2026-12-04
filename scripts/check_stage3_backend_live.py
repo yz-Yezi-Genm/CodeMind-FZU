@@ -39,6 +39,23 @@ def _git_revision(ref: str) -> str:
     ).strip()
 
 
+def _git_metadata() -> dict:
+    try:
+        return {
+            "git_metadata_available": True,
+            "repository_head": _git_revision("HEAD"),
+            "main_commit": _git_revision("origin/main"),
+            "git_metadata_error": None,
+        }
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return {
+            "git_metadata_available": False,
+            "repository_head": None,
+            "main_commit": None,
+            "git_metadata_error": type(exc).__name__,
+        }
+
+
 class RecordingLLM:
     """Delegate to the real adapter and retain response metadata."""
 
@@ -170,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             "Add --live to explicitly run the paid Stage 3 check; "
             "no request was sent"
         )
+    git_metadata = _git_metadata()
 
     if args.env_file is not None:
         from dotenv import load_dotenv
@@ -317,8 +335,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Stage 3 real FastAPI uvicorn TCP HTTP with real Qwen and "
                     "isolated synthetic corpus; no formal policy acceptance"
                 ),
-                "repository_head": _git_revision("HEAD"),
-                "main_commit": _git_revision("origin/main"),
+                **git_metadata,
                 "data": str(SYNTHETIC_CORPUS.relative_to(ROOT)),
                 "model": os.getenv("QWEN_MODEL", "qwen-flash"),
                 "elapsed_ms": elapsed_ms,
