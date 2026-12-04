@@ -1,8 +1,8 @@
 # Beta 候选资料技术交接
 
-**2026-12-04状态核对：九个交接包、514片段均已完成限定范围人工签核，包级及manifest对应标记全部为严格布尔true；全部仍blocked，enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有登记，R3/R4依据台账第08、09节；#76已合并。本次仅统一文档和核对状态，不增加签核范围或正式放行。R3/R4的`technical_review_status`仍为`pending_group_lead_recheck_after_email_link_repair`，待组长确认关闭；链接已修复不等于此标记已关闭。
+**2026-12-04 第一批正式放行状态同步：经组长授权，第一批 7 个资料包（466 片段：`competition`、`innovation`、`scholarship`、`college-scholarship`、`xinghuo`、`recommendation`、`retest`）已正式放行至 `knowledge_base/processed/alpha/approved/`（`enabled_packages=7`、`approved_packages=7`，正式检索范围仅限第一批 7 包，S4 正式检索命中为 0）。`pending-review/` 原件保持原样且全部 `blocked`；青禾 R3/R4（48 片段）本轮不放行、继续 `blocked`；旧青禾 35 片段混合包继续 `blocked` 且 `human_approved=false`，未进入 `approved/`。**
 
-核对基线：`main@8a52a1b52468b805dd634e71e6037c5569492f6c`（含#75、#79、#78、#80）。本轮最新入口为[审核清单](beta-policy-approval-checklist.md)、[台账当前统计节](beta-human-review-ledger.md#10-2026-12-04状态核对与当前交接口径)、[交接验证报告](beta-policy-handoff-validation.json)。旧签核快照中的7/9同步、包级false仅代表当时记录，不覆盖本轮核对结果。
+同步基线：`main@ea30d7c`（含 #75、#76、#77、#78、#79、#80）。最新入口：[正式放行 manifest](../../../knowledge_base/processed/alpha/approved/manifest.json)、[第一批正式放行验收报告](kb-batch1-release-report.md)、[审核清单](beta-policy-approval-checklist.md)、[台账第11节正式放行记录](beta-human-review-ledger.md#11-2026-12-04第一批正式放行记录7包466片段)；放行前历史快照见 [#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)。
 
 ## 1. 审核入口及唯一统计
 
@@ -22,7 +22,7 @@
 | 仍被引用的ZIP/RAR及隐私证据 | `knowledge_base/processing/policy-review/2026-11-19/` | 原同哈希附件及补查记录；不是重新下载或正式政策转换 |
 | 处理/构建/检查/测试源码 | `knowledge_base/processing/` | 代码留项目原目录，不放docs |
 | 本轮清单、交接及测试记录 | `docs/assignment-03/beta/` | Beta文档留本目录 |
-| 正式库 | `knowledge_base/processed/alpha/approved/` | 本轮不写入；仍无正式包 |
+| 正式库 | `knowledge_base/processed/alpha/approved/` | 第一批已正式放行 7 包 / 466 片段（`enabled`），入口为 `approved/manifest.json`；不含 R3/R4 与旧青禾 |
 
 不要只复制JSON：ParsedFile的storage_key均相对仓库根，原件和转换稿也必须保留。旧8包manifest仍用于501基线复验，**不能整份当作本轮9包名单**；9包唯一名单见审核清单及[机器可核对报告](beta-policy-handoff-validation.json)的index_results。
 
