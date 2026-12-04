@@ -12,6 +12,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from backend.contracts import DocumentMetadata, DocumentPackage, RetrievalRequest
 from backend.document_processing import TextDocumentParser
@@ -268,11 +269,14 @@ def link_audit_for(prepared):
             "original_modified": False, "links_visited": False, "counts": counts, "repairs": repairs}
 
 
-def package_for(category, data):
+def package_for(category, data, *, storage_root=None):
+    # Builds parse their staged Markdown at the SAME repository-relative key.
+    # check() still reads the committed Markdown under ROOT without staging.
+    storage_root = ROOT if storage_root is None else Path(storage_root)
     path = OUTPUT / "texts" / f"qinghe-{category.lower()}.md"
-    if (ROOT / path).read_text(encoding="utf-8") != data["text"]:
+    if (storage_root / path).read_text(encoding="utf-8") != data["text"]:
         raise ValueError("B8 Markdown differs from freshly extracted raw fields")
-    package = TextDocumentParser(ROOT, max_chunk_chars=MAX_CHARS, file_role="curated").parse_document(path, data["metadata"])
+    package = TextDocumentParser(storage_root, max_chunk_chars=MAX_CHARS, file_role="curated").parse_document(path, data["metadata"])
     if len(package.chunks) != 24:
         raise ValueError("B8 requires exactly one complete chunk for each of the 24 labs")
     package.files.extend(data["originals"])
@@ -311,17 +315,36 @@ def build():
     prepared = prepare()  # all raw/metadata/source preflight happens before writes
     audit = link_audit_for(prepared)
     packages, mapping = {}, []
-    for category, data in prepared.items():
-        path = ROOT / OUTPUT / "texts" / f"qinghe-{category.lower()}.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(data["text"], encoding="utf-8", newline="\n")
-        package, rows = package_for(category, data)
-        packages[category] = package
-        mapping.extend(rows)
-        dump(OUTPUT / f"qinghe-{category.lower()}.json", package.model_dump(mode="json"))
-    dump(MAPPING, mapping)
-    dump(LINK_AUDIT, audit)
-    dump(OUTPUT / "manifest.json", manifest_for(packages))
+    artifacts = {}
+    with TemporaryDirectory(prefix="qinghe-b8-build-") as directory:
+        staging = Path(directory)
+        for category, data in prepared.items():
+            relative = OUTPUT / "texts" / f"qinghe-{category.lower()}.md"
+            path = staging / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(data["text"], encoding="utf-8", newline="\n")
+            package, rows = package_for(category, data, storage_root=staging)
+            packages[category] = package
+            mapping.extend(rows)
+            artifacts[relative] = path.read_bytes()
+        if set(packages) != set(CATEGORIES) or len(mapping) != 48:
+            raise ValueError("B8 staged generation must contain both packages and all 48 mappings")
+        # Serialize every output BEFORE touching the existing artifacts. A late
+        # R4 parse/validation or manifest/serialization failure cannot overwrite
+        # a good R3 package, Markdown, source map, audit or manifest.
+        generated = {OUTPUT / f"qinghe-{c.lower()}.json": p.model_dump(mode="json")
+                     for c, p in packages.items()}
+        generated.update({MAPPING: mapping, LINK_AUDIT: audit,
+                          OUTPUT / "manifest.json": manifest_for(packages)})
+        for relative, value in generated.items():
+            artifacts[relative] = (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    # Publication starts only after every staged package and serialized output
+    # passed. This is generation-failure isolation, not a filesystem transaction
+    # across multiple files if the OS fails during the following writes.
+    for relative, content in artifacts.items():
+        target = ROOT / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
 
 
 def check():

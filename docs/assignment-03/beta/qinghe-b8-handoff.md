@@ -1,6 +1,6 @@
 # 青禾 R3/R4 最后一轮技术交接
 
-更新日期：2026-12-04。开发基线：`main@ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`。#76的邮箱修复和限定范围签核沿用；组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步技术状态为passed。**R3/R4均为blocked，未进入approved、未启用正式检索。人工签核标记true不等于正式放行。**
+更新日期：2026-12-04。开发基线已同步：`main@809d5c8a31f0edb645a6b0aeb4755d9f04f62dbf`；独立复核对象仍固定为main@ea30d7c，不因同步变更原始复核哈希。#76的邮箱修复和限定范围签核沿用；组长已于2026-12-04确认R3/R4技术复核通过，本轮依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步技术状态为passed。**R3/R4均为blocked，未进入approved、未启用正式检索。人工签核标记true不等于正式放行。**
 
 ## 1. 本轮变更与原件追溯
 
@@ -49,7 +49,7 @@ R4仅介绍2026年10月附件中的历史研究内容、成果/事迹和原始�
 
 [两包manifest](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/manifest.json)仍为pending-review，human_approved_packages=2、enabled_packages=0。旧`beta-2026-11-23/qinghe.json`的35片段混合包仍为追溯/重提取基线，签核不迁移给它，不作为本轮A4交付，不重复入库。
 
-九包交接检查沿用原7包加本两包，共514片段：S1=310、S2=127、S3=29、S4=48。读取已有七包签核登记及本两包台账，不能再用旧的“全部human_approved=false”断言覆盖已存在的签核；所有包的blocked门禁保持。当前实际索引/隔离数及签核计数见[交接复验报告](beta-policy-handoff-validation.json)，不是正式A4验收。
+九包交接检查沿用原7包加本两包，共514片段：S1=310、S2=127、S3=29、S4=48。读取已有七包签核登记及本两包台账，不能再用旧的“全部human_approved=false”断言覆盖已存在的签核；所有包的blocked门禁保持。当前实际索引/隔离数及签核计数见[交接复验报告](beta-policy-handoff-validation.json)，不是正式A4验收。第一批#81 approved副本已放行7包466片段；候选原件继续blocked，S4未放行。
 
 ## 4. 复验命令与交付记录
 
@@ -66,3 +66,5 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 组长下一步审核本轮技术状态关闭PR及重验结果；本轮实现与摘要校验详见[技术复核关闭说明](qinghe-technical-review-closeout.md)。**本轮没有正式放行PR、approved写入、真实Qwen或正式A4正向问答验收。**
 
 #76历史实测：指定三条命令全部成功，B8专项17/17通过；资料处理/原件重提取/隐私回归67/67通过。补充回归初次发现两处旧测试夹具缺少人工登记依赖（1失败、1错误），只补齐临时目录登记文件及允许构建前登记读取后重跑通过；初次日志[保留](qinghe-final-regression-before-fixture-fix.txt)，不隐藏失败记录。没有重跑后端全量pytest或真实模型，不计入本轮通过数。
+
+本轮同步main后的写入顺序整改、失败保护测试与状态核对见[收尾记录](qinghe-technical-review-main-sync.md)。#79历史快照恢复为#81合并版本，#84独立技术验收由王智洋另建报告及JSON。

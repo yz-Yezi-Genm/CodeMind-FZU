@@ -1,6 +1,8 @@
 # 青禾 R3/R4 技术复核标记关闭
 
-日期：2026-12-04。开发基线：`main@ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`。本次依据组长明确确认，将两包技术复核状态从 `pending_group_lead_recheck_after_email_link_repair` 同步为 `passed`，通过独立 PR 复审。**技术复核通过不等于正式检索放行。**
+> 本文第1—4节描述main@ea30d7c时点的技术关闭实现和测试，末节为e286951协作复核历史；其中全局0包为当时快照。**当前已同步#81：正式库7包466片段启用，R3/R4仍未放行。最新构建顺序、状态及本轮测试见[同步main收尾记录](qinghe-technical-review-main-sync.md)。**
+
+日期：2026-12-04。原始开发基线：`main@ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0`。本次依据组长明确确认，将两包技术复核状态从 `pending_group_lead_recheck_after_email_link_repair` 同步为 `passed`，通过独立 PR 复审。**技术复核通过不等于正式检索放行。**
 
 ## 1. 独立决定与原签核分开保存
 

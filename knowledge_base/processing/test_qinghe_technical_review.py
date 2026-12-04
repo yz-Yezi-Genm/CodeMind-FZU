@@ -192,5 +192,110 @@ class QingheTechnicalReviewTests(unittest.TestCase):
         self.assertEqual(legacy["metadata"]["retrieval_status"], "blocked")
 
 
+class QingheStagedBuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.prepared = b8.prepare()
+
+    def snapshot(self):
+        areas = [b8.OUTPUT, baseline.OUTPUT, baseline.REVIEW,
+                 Path("knowledge_base/processed/alpha/approved")]
+        return {p.relative_to(b8.ROOT).as_posix(): sha256(p.read_bytes()).hexdigest()
+                for area in areas for p in (b8.ROOT / area).rglob("*") if p.is_file()}
+
+    def assert_generation_failure_preserves_outputs(self, trigger, message):
+        before = self.snapshot()
+        original_text, original_bytes = Path.write_text, Path.write_bytes
+        writes = []
+
+        def guard(method):
+            def write(path, *args, **kwargs):
+                if path.is_relative_to(b8.ROOT):
+                    writes.append(path.relative_to(b8.ROOT).as_posix())
+                return method(path, *args, **kwargs)
+            return write
+
+        with patch.object(b8, "prepare", return_value=self.prepared), trigger, \
+                patch.object(Path, "write_text", guard(original_text)), \
+                patch.object(Path, "write_bytes", guard(original_bytes)):
+            with self.assertRaisesRegex(ValueError, message):
+                b8.build()
+        self.assertEqual(writes, [], "generation failed after writing repository artifacts")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_second_package_parser_failure_does_not_publish_first_package(self):
+        original = b8.TextDocumentParser.parse_document
+        parsed = []
+
+        def fail_r4(parser, path, metadata):
+            parsed.append(path.name)
+            if path.name == "qinghe-r4.md":
+                raise ValueError("R4 staged parser failed")
+            return original(parser, path, metadata)
+
+        self.assert_generation_failure_preserves_outputs(
+            patch.object(b8.TextDocumentParser, "parse_document", fail_r4), "R4 staged parser failed")
+        self.assertEqual(parsed, ["qinghe-r3.md", "qinghe-r4.md"])
+
+    def test_second_package_digest_failure_does_not_publish_any_artifact(self):
+        original = b8.verify_technical_content
+
+        def fail_r4(category, package):
+            if category == "R4":
+                raise ValueError("R4 generated digest failed")
+            return original(category, package)
+
+        self.assert_generation_failure_preserves_outputs(
+            patch.object(b8, "verify_technical_content", side_effect=fail_r4), "R4 generated digest failed")
+
+    def test_manifest_generation_failure_does_not_publish_either_package(self):
+        self.assert_generation_failure_preserves_outputs(
+            patch.object(b8, "manifest_for", side_effect=ValueError("staged manifest failed")),
+            "staged manifest failed")
+
+    def test_final_json_serialization_failure_does_not_write_outputs(self):
+        original = json.dumps
+
+        def fail_manifest(value, *args, **kwargs):
+            if isinstance(value, dict) and value.get("stage") == "pending-review":
+                raise ValueError("manifest serialization failed")
+            return original(value, *args, **kwargs)
+
+        self.assert_generation_failure_preserves_outputs(
+            patch.object(b8.json, "dumps", side_effect=fail_manifest), "manifest serialization failed")
+
+    def test_missing_second_generation_is_rejected_without_partial_publication(self):
+        before = self.snapshot()
+        with patch.object(b8, "prepare", return_value={"R3": self.prepared["R3"]}):
+            with self.assertRaisesRegex(ValueError, "both packages"):
+                b8.build()
+        self.assertEqual(self.snapshot(), before)
+
+    def test_staged_generation_preserves_storage_keys_and_all_published_bytes(self):
+        before = self.snapshot()
+        original = b8.TextDocumentParser.parse_document
+        roots = []
+
+        def capture(parser, path, metadata):
+            roots.append(parser.storage_root)
+            self.assertFalse(parser.storage_root.is_relative_to(b8.ROOT))
+            self.assertEqual(path, b8.OUTPUT / "texts" / path.name)
+            return original(parser, path, metadata)
+
+        with patch.object(b8, "prepare", return_value=self.prepared), \
+                patch.object(b8.TextDocumentParser, "parse_document", capture):
+            b8.build()
+        self.assertEqual(len(roots), 2)
+        self.assertTrue(all(not path.exists() for path in roots))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_main_batch1_ledger_section_11_is_preserved_exactly(self):
+        path = b8.APPROVAL_LEDGER.as_posix()
+        baseline_text = subprocess.check_output(
+            ["git", "show", f"809d5c8:{path}"], cwd=b8.ROOT).decode("utf-8-sig").replace("\r\n", "\n")
+        current = (b8.ROOT / b8.APPROVAL_LEDGER).read_text(encoding="utf-8-sig")
+        self.assertEqual(current.split("## 11 ", 1)[1], baseline_text.split("## 11 ", 1)[1])
+
+
 if __name__ == "__main__":
     unittest.main()
