@@ -28,7 +28,7 @@
 | S4-05 | EDA 实验室怎么样？ | `needs_clarification` | 同目标 | 无 |
 | S4-06 | 培养方案在哪看？ | `needs_clarification` | 同目标 | 无 |
 | S4-07 | EDA 实验室怎么报名？ | `answered` / `historical` | `insufficient_evidence` | P1；#59 单一批次流程放行 |
-| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明 2026-10-31 已截止；**仅限已审核资料 `deadline_on=2026-10-31`；正文日期兜底未验收（U5）** | `insufficient_evidence` | P1（显式 2026 年度） |
+| S4-08 | 2026 年青禾计划报名截止了吗？ | `answered` / `historical`，说明所引原文载明的 2026-10-31 已截止；`deadline_on` 仅核对，原文无日期时必须证据不足；正向通过仅限合成签核资料技术验收 | `insufficient_evidence` | P1（显式 2026 年度） |
 | S4-09 | 这个实验室现在还招几个？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-10 | 某实验室（库内无资料）研究什么？ | `insufficient_evidence` / `insufficient_data` | 同目标 | 无 |
 | S4-11 | 学院办公室电话或办公地点在哪？ | `insufficient_evidence` / `insufficient_data` | 同目标 | P4 |
@@ -58,7 +58,7 @@ S4-08 只回答「2026 年是否已截止」；S4-24 问「现在是否还招」
 | B2 | 同时开放 2024、2025、2026 三个历史批次；无年度问名录或研究介绍 | `needs_clarification`，追问年度，不擅自选年 | #59 集成后 |
 | B3 | EDA 联系人在 2024 与 2025/2026 不同；无年度问联系人 | `needs_clarification`，追问年度 | #59 集成后 |
 | B4 | 数据智能实验室联系人 2025、2026 相同；无年度问联系人 | 不误追问；`answered` / `historical`，列出所引用的 2025、2026 两个年度资料并逐条给 citation，标明历史属性，不得表述为当前联系人 | #59 集成后 |
-| B5 | 同一批次的两种情形：① 2026 同一 `record_code` 有 `import-1`、`import-2`，仅错别字/标点/排版差异；② 同一年度的 R3、R4 分属不同 `record_code`，原文没有明确标注不同公开批次 | ① 按相关业务事实比较，非相关文字差异不构成冲突，归并为同一年度批次，不触发多批次追问；相关事实冲突且无法确认版本替代时 `POLICY_VERSION_CONFLICT`。② **跨类别业务批次身份归一化测试**：独立验证同年度 R3、R4 得到相同业务批次身份；**只验证批次身份，不验证实际问句取证据**。实际问句类别隔离由 B23 单独验证。若原文明确标注不同批次，按 B11 拆分 | 组长裁决后待实现/执行；B5②只验证批次身份 |
+| B5 | 同一批次的两种情形：① 2026 同一 `record_code` 有 `import-1`、`import-2`，仅受控错别字（当前唯一「试/式」）/标点/排版差异；② 同一年度的 R3、R4 分属不同 `record_code`，原文没有明确标注不同公开批次 | ① 按相关业务事实比较：名称/联系人/联系方式必须完全一致，研究方向只容忍「试/式」，其余正文去标点空白后必须完全一致；仅标点/排版差异归并为同一年度批次，不触发多批次追问；实质差异且无法确认版本替代时 `POLICY_VERSION_CONFLICT`。② **跨类别业务批次身份归一化测试**：独立验证同年度 R3、R4 得到相同业务批次身份；**只验证批次身份，不验证实际问句取证据**。实际问句类别隔离由 B23 单独验证。若原文明确标注不同批次，按 B11 拆分 | 组长裁决后待实现/执行；B5②只验证批次身份 |
 | B6 | 2023 批次为 `review_only` / `blocked`，`human_approved` 不为 true | 不参与批次判断；结果等同未挂该批次 | #59 集成后 |
 | B7 | 用不带枚举方法的 stub 检索器；再用带方法但返回 `[]` 的 stub | 前者「无法判断」→ 证据不足；后者「没有资料」→ 无资料说明；两者可区分 | 现在（stub） |
 | B8 | 查询名称含空格、大小写、全半角差异（如 `ＥＤＡ 实验室`、`eda实验室`） | 归一化后命中，不漏批次 | #59 集成后 |
@@ -81,7 +81,7 @@ B1—B17 的合成数据由验收负责人按《A4测试数据设计》在本地
 | 编号 | 测试条件 | 预期结果 | 2026-11-29 实测（#65） | 对应裁决 |
 | --- | --- | --- | --- | --- |
 | B18 | 多轮联系人追问：先问「2025 年 EDA 实验室怎么报名」，再问「联系人是谁」；另测先问「2026 年第一批 EDA 实验室…」，再问「联系人是谁」；再测中途换主题 | 本轮缺少年度/批次时继承最近一条相关用户消息的明确值，只补缺失槽位；本轮明确值优先；换主题或歧义不继承 | B18-a 失败（D-A4-04）；B18-b/c 通过 | #1 |
-| B19 | 同一 `record_code` 的 import-1/import-2：① 仅错别字/标点/排版差异；② 实验室名称、研究方向或联系人不同；③ 仅 `version_no` 不同、相关事实一致；④ 仅 `original_locator` 不同、业务事实一致 | ① 归并，不触发多批次追问；② `POLICY_VERSION_CONFLICT`，拒绝回答；③ 归并，不得仅凭 `version_no` 选版本；④ `original_locator` 不同本身不构成事实冲突；两个定位均可追溯时允许引用并保留各自定位，定位无法追溯的证据不得引用 | ① 失败（D-A4-02）；②③ 通过；④ 失败（D-A4-12） | #2 |
+| B19 | 同一 `record_code` 的 import-1/import-2：① 仅受控错别字（当前唯一「试/式」）/标点/排版差异；② 实验室名称、研究方向或联系人不同；③ 仅 `version_no` 不同、相关事实一致；④ 仅 `original_locator` 不同、业务事实一致；⑤ 研究方向只差一个字符但含义不同；⑥ 来源 URL 不同、事实一致且来源可核验；⑦ 联系人不同；⑧ 研究方向之外正文实质新增；⑨ 联系方式（电话/邮箱）不同；⑩ 正文与 locator 相同、来源 URL 不同 | ①③⑥⑩ 归并，不触发多批次追问，不得仅凭 `version_no` 选版本；⑥ 保留各来源真实 URL 与定位；②④⑤⑦⑧⑨ 事实不一致时 `POLICY_VERSION_CONFLICT`；④ 两个定位均可追溯时保留各自定位，无法追溯不得引用 | ①—⑩ 通过（#74） | #2 |
 | B20 | 同年度多个 R3 包、原文无批次标注、同一实验室联系人不同；另测同一原文明确列出多位共同联系人 | 前者 `insufficient_evidence` / `insufficient_data`，不合并冲突联系人、不追问第几批；后者不按冲突处理 | a 失败（D-A4-05）；b 通过 | #3 |
 | B21 | 同年度原文标第一批、第二批，两批都 current、联系人不同；先不指定批次，再指定第二批 | 第一步 `needs_clarification` 追问第一批还是第二批；第二步只用第二批 current 资料，`answered` / `current_policy` | a 失败（D-A4-06） | #4 |
 | B22 | 批次名只写在 `temporal_notes["资料批次"]`：① 经人工审核且原始来源可追溯；② 未审核或无法追溯；③ 原文与元数据冲突 | ① 可参与识别并拆批；② 不得参与批次判断；③ 以原文为业务事实并记录冲突，冲突资料不参与归并。技术约定（王智洋 2026-11-29）：`资料批次` 只存原文批次名（第一批/第二批/春季批/秋招批），不存学年；无批次留空或 `None`；适用年度仍由 `item.period` 提取。审核为文档级 `human_approved` **且** 字段级 `资料批次_human_approved` 严格为 `True`，由丁晓炜填报、罗宇泽签核。来源定位唯一使用对象 `{"original_file_key": ..., "original_locator": ...}`，两字段非空且与 `ParsedChunk` 命名一致。不合格 fail-closed；冲突写 `BATCH_METADATA_CONFLICT` warning + logger，离线记审核台账。B22 实现由赵紫龙 #68（57e2c8d）承担；在 #68 合入并经 A4 验收前保持 **BLOCKED**。字段由丁晓炜填报、罗宇泽签核。 | BLOCKED（#68 待合入/验收；D-A4-10） | #7 |
@@ -133,9 +133,10 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | B2 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b2_...` |
 | B3 | 2026-11-29 | needs_clarification | null | 0 | 追问年度 | 通过 | `test_b3_...` |
 | B4 | 2026-11-29 | answered | historical | 2 | 两年度各一条 | 通过 | `test_b4_...` |
-| B5①(p) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a1_...` |
-| B5①(t) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 错别字差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a2_...` |
-| B5①(l) | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 排版差异被判版本冲突 | **失败**（D-A4-02） | `test_b5a3_...` |
+| B5①(p) | 2026-12-03 | answered | historical | 1 | 标点差异归并 | 通过（#74） | `test_b5a1_...` |
+| B5①(t) | 2026-12-03 | answered | historical | 1 | 「试/式」受控错别字归并 | 通过（#74） | `test_b5a2_...` |
+| B5①(l) | 2026-12-03 | answered | historical | 1 | 排版差异归并 | 通过（#74） | `test_b5a3_...` |
+| B5①(x) | 2026-12-03 | answered | historical | 1 | 破折号/方括号标点归一化 | 通过（#74） | `test_b5a4_...` |
 | B5② | 2026-11-29 | — | — | — | R3/R4 批次身份相同（`PublicLabBatch(2026)`） | 通过 | `test_b5b_...` |
 | B6 | 2026-11-29 | answered | historical | 1 | 仅 2025，review_only 被过滤 | 通过 | `test_b6_...` |
 | B7 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `PUBLIC_LAB_INDEX_UNAVAILABLE` vs `NO_ELIGIBLE_EVIDENCE` | 通过 | `test_b7_...` |
@@ -152,10 +153,16 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | B18-a | 2026-11-29 | needs_clarification | null | 0 | 年度未继承 | **失败**（D-A4-04） | `test_b18a_...` |
 | B18-b | 2026-11-29 | answered | historical | 1 | 继承第一批（甲） | 通过 | `test_b18b_...` |
 | B18-c | 2026-11-29 | needs_clarification | null | 0 | 换主题不继承 | 通过 | `test_b18c_...` |
-| B19-① | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 标点差异被判冲突 | **失败**（D-A4-02） | `test_b5a_...` |
+| B19-① | 2026-12-03 | answered | historical | 1 | 标点差异归并 | 通过（#74） | `test_b5a1_...` |
 | B19-② | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `POLICY_VERSION_CONFLICT` | 通过 | `test_b19b_...` |
 | B19-③ | 2026-11-29 | answered | historical | 1 | 仅 version_no 不同→归并 | 通过 | `test_b19c_...` |
-| B19-④ | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 定位不同被判冲突 | **失败**（D-A4-12） | `test_b19d_...` |
+| B19-④ | 2026-12-03 | answered | historical | 2 | 两个真实定位均保留 | 通过（#74） | `test_b19d_...` |
+| B19-⑤ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 单字符语义不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19e_...` |
+| B19-⑥ | 2026-12-03 | answered | historical | 2 | 来源 URL 不同但事实一致→归并 | 通过（#74） | `test_b19f_...` |
+| B19-⑦ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 联系人不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19g_...` |
+| B19-⑧ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 其余正文实质变化→冲突 | 通过（#74） | `test_b19h_...` |
+| B19-⑨ | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 联系方式不同→`POLICY_VERSION_CONFLICT` | 通过（#74） | `test_b19i_...` |
+| B19-⑩ | 2026-12-03 | answered | historical | 2 | 同正文同 locator、URL 不同→两来源均保留 | 通过（#74） | `test_b19j_...` |
 | B20-a | 2026-11-29 | answered | historical | 2 | 合并「乙、甲」 | **失败**（D-A4-05） | `test_b20a_...` |
 | B20-b | 2026-11-29 | answered | historical | 1 | 同源多联系人 | 通过 | `test_b20b_...` |
 | B21-a | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | `LAB_CONTACT_CONFLICT` 未追问 | **失败**（D-A4-06） | `test_b21a_...` |
@@ -168,7 +175,13 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | S4-23b | 2026-11-29 | answered | **procedure_reference** | 1 | 应为 current_policy | **失败**（D-A4-09） | `test_s4_23b_...` |
 | S4-03/C1 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 不追问年度 | 通过 | `test_s4_03_...` |
 | S4-04/05/06 | 2026-11-29 | needs_clarification | null | 0 | 追问 | 通过 | `test_s4_04/05/06_...` |
-| S4-08 | 2026-11-29 | answered | historical | 1 | 声明 2026-10-31 已截止（仅 deadline_on=2026-10-31 已签核资料；正文兜底未验收） | 通过 | `test_s4_08_...` |
+| S4-08 | 2026-12-03 | answered | historical | 1 | 原文载明 2026-10-31 已截止；deadline_on 仅核对 | 通过（#75） | `test_s4_08_...` |
+| S4-08 无正文日期 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 结构化 R3 有 deadline_on 但原文无日期→不补日期 | 通过（#75） | `test_s4_08_structured_notice_without_date_...` |
+| S4-08 仅月日、年度不明 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 原文仅「10月31日」、问句为跨年学年→不得用 deadline_on 补年份 | 通过（#75） | `test_s4_08_month_day_without_year_context_...` |
+| S4-08 仅月日、问句有年度 | 2026-12-04 | insufficient_evidence | insufficient_data | 0 | 原文无年份、`deadline_on` 有完整日期，即使问句写 2026 也不得补年份 | 通过（#75） | `test_s4_08_month_day_with_year_only_in_question_...` |
+| S4-08 标题唯一 2026 年度 | 2026-12-04 | answered | historical | 1 | 原文标题载明唯一 2026、正文仅月日→可补全并回答 | 通过（#75） | `test_s4_08_month_day_with_unique_year_in_title_...` |
+| S4-08 普通叙述 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 只提字段名、无字段值→不借用 deadline_on | 通过（#75） | `test_s4_08_prose_keywords_...` |
+| S4-08 普通学院通知 | 2026-12-03 | needs_clarification | null | 0 | 不误识别为实验室招募 | 通过（#75） | `test_s4_08_generic_college_...` |
 | S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
 | S4-10 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 库中无资料 | 通过 | `test_s4_10_...` |
 | S4-17 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | P3 未满足；U4 待确认，不纳入正式验收 | **BLOCKED** | `test_s4_17_...` |
@@ -181,9 +194,9 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 
 ---
 
-## 7. 已确认规则但实现待验收的差异（U1—U3）与待裁决项（U4—U5）
+## 7. 已确认规则但实现待验收的差异（U1—U3、U5）与待裁决项（U4）
 
-U1—U3 的业务规则文本已经明确，当前差异属于 **main 实现缺口**，不是业务决策缺口；按“规则已确认、实现待 #66 复审验收”管理，不改变 A4 已写的目标结果。U4—U5 才是仍需单独裁决的事项。
+U1—U3、U5 的业务规则文本已经明确，当前差异属于 **main 实现缺口或待合入 PR**，不是业务决策缺口；按“规则已确认、实现待复审验收”管理，不改变 A4 已写的目标结果。U4 仍需单独裁决。
 
 | 编号 | 差异 | 业务规则状态 | 当前 main 实现 | 处理 |
 | --- | --- | --- | --- | --- |
@@ -191,4 +204,4 @@ U1—U3 的业务规则文本已经明确，当前差异属于 **main 实现缺�
 | U2 | S4-22/C2 未提供专业时是否仍回答接收条件 | 已确认：未提供专业时仍回答通知规定的接收条件与适用范围，不追问专业，不判个人录取资格（§7.2/§7.5） | 已实现（PR #66）：资料自身具备适用年级与专业即可回答，用户明确提供专业时才核对匹配 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U3 | B9 裸 `EDA` 是否作为正式别名 | 已确认：设计 §3.7 将 `EDA` 列为别名 | 已实现（PR #66）：裸大写缩写解析为实验室别名，小写英文词与任意前缀不解析 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U4 | S4-17 是否纳入本轮 A4 | 未确认：§2 目标已改为待确认，§6 不纳入正式验收；业务规则 §7.5 写待 R1 入库 | P3 未满足 | 待组长裁决；未确认前目标不写死，只能记 insufficient/BLOCKED |
-| U5 | 截止日期事实源 | 已审核资料 `deadline_on=2026-10-31`：可按历史口径回答 S4-08；`deadline_on` 为空、仅正文存在截止日期：按 U5 待确认口径处理 | 正文兜底路径存在，但未验收 | 待组长/雷葭雨确认后更新 §7.6；U5 未裁决前不得据此宣布 S4-08 正式验收通过 |
+| U5 | 截止日期事实源 | 已按 D4 确认（2026-12-04 组长裁决，严格 D4）：截止日期年份必须来自被引原文标题或正文，问句年度和 `deadline_on` 均不得补全；`deadline_on` 仅用于核对；原文年份缺失或冲突时证据不足 | main 尚未合入 #75；本 PR 已删除 metadata/问句补年份路径，待复审验收 | 已按 D4 确认，代码实现待复审；PR 合并前不标记为 main 已实现 |

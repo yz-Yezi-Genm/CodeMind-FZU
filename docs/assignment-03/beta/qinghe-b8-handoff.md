@@ -1,84 +1,67 @@
-# 青禾计划 B8 两包待审核交接
+# 青禾 R3/R4 最后一轮技术交接
 
-本次按组长要求和林彦翔确认的B8结论，交付**R3、R4两个独立DocumentPackage，每包24片段，共48片段**。资料为2026—2027学年青禾计划原件的分类派生，不是新增48份官方资料。两包全部`blocked`、`temporal_notes.human_approved=false`，未写approved，不代表A4正式验收已通过。
+更新日期：2026-12-02。开发基线：`main@fa7128ac65544e59014e7309849e4536037d6dcd`。本轮修复R3四处错误邮箱href，并镜像组长2026-11-25已完成的限定范围历史签核；修复后仍待组长复核。**R3/R4均为blocked，未进入approved、未启用正式检索。人工签核标记true不等于正式放行。**
 
-B8依据：[已合并PR #45 的S4对接确认及业务规则](https://github.com/yz-Yezi-Genm/CodeMind-FZU/pull/45/files)，最新核对main@a3ffdd0（含#45/#51/#49），确认单第9节B8及六类分类：R3/R4按`category_name`双向隔离；原表序号作唯一标识、保留行号，同名不合并，“无”按缺失处理。本次仅使用该确认结论，已同步已合并main，不引入未合并分支或修改公共接口。
+## 1. 本轮变更与原件追溯
 
-**2026-11-24：本页是青禾两包子集说明。全四领域9包514片段及逐包签核入口见[统一人工审核清单](beta-policy-approval-checklist.md)，S4-01/02/03与真实资料时效差异见该表第4节。#41先完成候选技术交付合并，后续另PR正式放行。**
+| 原件定位 | 邮箱纯文本（不变） | 原始href（留在审计/映射） | 派生稿有效href |
+|---|---|---|---|
+| Sheet1!F11，序号9 | lzc@fzu.edu.cn | `http://lzc@fzu.edu.cn` | `mailto:lzc@fzu.edu.cn` |
+| Sheet1!F12，序号10 | rcheng@fzu.edu.cn | `http://rcheng@fzu.edu.cn` | `mailto:rcheng@fzu.edu.cn` |
+| Sheet1!F23，序号21 | qinqinzhou@fzu.edu.cn | `http://qinqinzhou@fzu.edu.cn` | `mailto:qinqinzhou@fzu.edu.cn` |
+| Sheet1!F26，序号24 | 309568144@qq.com | `http://309568144@qq.com` | `mailto:309568144@qq.com` |
 
-## 1. 青禾子集接收入口
+仅替换上述四个经过确认的href，R3 Markdown显示为`[原邮箱](mailto:原邮箱)`，不把原始错误href继续注入检索片段。没有给联系人发送消息、测试邮箱可达性或访问成果链接。R3其余18处链接、R4全部34处嵌入链接保持原样；正常HTTP教师主页也不会自动升级HTTPS或误转邮箱。R4正文（含纯文本成果URL）逐字未改，SHA仍为`e7ec791d3b1696a8cd9048bef4e0f853506598d1dd93e2562b1342c6a8fb0a4b`。
 
-[待审核manifest](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/manifest.json)
+- [修复审计](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-b8-link-repairs.json)：逐项记录original_href、corrected_href、修复理由、原件key、单元格定位；记录全部链接发生次数和变更计数。
+- [48片段映射](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-b8-source-map.json)：原字段raw_value/hyperlinks继续保持原件值，四个修复字段另加rendered_hyperlinks/link_repairs；R3变长后的字符区间重新计算。不能把映射中的原始href误当成当前可点击链接。
+- 原始XLSX**未修改**，SHA-256仍为`233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed`；原件位于[需求一览表](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx)。
+- 官方来源：[2026-10-16青禾通知](https://ccds.fzu.edu.cn/info/1160/12008.htm)，发布单位为福州大学计算机与大数据学院（软件学院）。原通知、XLSX、空白报名DOCX均保持ParsedFile来源/原名/SHA关联。
+
+## 2. 两包状态及签核依据
 
 | 项目 | R3 | R4 |
 |---|---|---|
-| 文件 | [qinghe-r3.json](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json) | [qinghe-r4.json](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json) |
-| `category_name` | 实验室与科研团队 | 研究方向与公开介绍 |
-| `record_code` | 计算机学院-2026-青禾计划-R3 | 计算机学院-2026-青禾计划-R4 |
-| `version_no` | beta-b8-2026-11-23-1 | beta-b8-2026-11-23-1 |
-| `business_direction_codes` | 仅COLLEGE_RESOURCES | 仅COLLEGE_RESOURCES |
-| 片段 | 24，原序号1—24 | 24，原序号1—24 |
-| 原字段 | A序号、B名称、D地点、E联系人、F电话/邮箱、G人数/接收条件、H考核方式 | A序号、B名称、C简介/研究方向、I成果/学生典型事迹/主页 |
-| 招募流程 | 每行带原通知的本批报名、初选及面试/笔试流程，附通知XPath | 不注入报名流程，不承担招募资格判断 |
-| `deadline_on` | 2026-10-31，原文“10月31日前”未给时刻 | null，本包不是报名通知 |
-| 时效 | expired：该批次已截止 | historical：保留2026-10发布时的介绍，不推定现在仍相同 |
-| 开放/人工审核 | blocked / false | blocked / false |
+| 资料包 | [qinghe-r3.json](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json) | [qinghe-r4.json](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json) |
+| 分类 | 实验室与科研团队 | 研究方向与公开介绍 |
+| record_code | 计算机学院-2026-青禾计划-R3 | 计算机学院-2026-青禾计划-R4 |
+| version_no | beta-b8-2026-11-23-1 | beta-b8-2026-11-23-1 |
+| version_id | 971a0297-6295-52d5-8efe-4cfd3e2f72db | 97e81dbb-1972-5798-90d6-fef650abd223 |
+| 片段 | 24 | 24 |
+| 业务方向 | 仅COLLEGE_RESOURCES（S4） | 仅COLLEGE_RESOURCES（S4） |
+| 时效 | expired | historical |
+| deadline_on | 2026-10-31，报名已截止 | null，不承担报名条件判断 |
+| human_approved | true，仅镜像已存在限定范围签核 | true，仅镜像已存在限定范围历史签核 |
+| retrieval_status | blocked | blocked |
 
-每行一个片段，不为了长度任意截掉字段。原序号14、15、24中的EDA记录独立保留，序号8、18的空间数据挖掘记录也不合并。电话/邮箱只是原官方公开联系渠道，未测试当前可达；人数为当时计划，不是实时余量。R4中的成果/去向是原表陈述，不保证个人未来结果。
+依据为组长维护的[人工审核台账第08、09节](beta-human-review-ledger.md)。本次未代替组长新增签核或修改台账/八包审核登记表；仅将已记录的2026-11-25决定、reviewer=组长、reviewed_on、scope_limitations及原台账章节哈希同步到两包temporal_notes。构建器固定已核对章节哈希，台账变化时失败并要求复核，不凭新文本自动推导新批准。两包另标技术修复待复核，继续blocked。
 
-原8包/501片段批次继续作为核验基线，保持原样。其中旧`beta-2026-11-23/qinghe.json`的35片段混合包**不再作为S4 A4的交接包**；后续组长审核S4时使用本页的两包，不同时开放旧混合包与这两包。其他7份资料不受本次派生影响。全局业务方向字典、44条原登记不修改。
+R3范围仅为2026—2027学年附件中的24条历史名单：当时的名称、地点、公开联系人/联系信息、计划人数、原行条件、考核方式和10月31日前报名流程。不能证明当前仍招募、个人当前接收资格、实时名额或联系方式有效，不能扩大至全校本科生、补全缺失字段、保证进入或提供未审核表格填写指导。
 
-## 2. R3适用范围及缺失规则
+R4仅介绍2026年10月附件中的历史研究内容、成果/事迹和原始链接状态，不能证明当前方向未变、当前成员、招募或个人资格，也不保证学生成果/发展。完整限制保留台账原文，并镜像第08条I列个人履历、第16/17条共用主页、第18条外部链接、第22条ROIS兴趣团队与旧名称、第23条医工交叉属性等特殊说明；不把这些异常扩成整体不予签核，也不改写原始历史正文。
 
-`applicability_raw`采用已确认中文五键：
+`applicability_raw`继续沿用中文五键；本院本科生仍须符合各原行条件，适用专业/届别未明确则null。`source_academic_year`只是学年；原文没有第一批/第二批等分批名，**没有新增资料批次或批次审核字段**，不为B22编造批次。
 
-```json
-{
-  "适用年级": "全体本科生；具体实验室另有接收条件",
-  "适用专业": null,
-  "适用对象": "计算机与大数据学院（软件学院）本科生；具体实验室按原行条件",
-  "学院": "福州大学计算机与大数据学院（软件学院）",
-  "适用届别": null
-}
-```
+## 3. 48片段、旧包与交接边界
 
-“全体本科生”范围仅为本学院，不能覆盖外院或忽略单行条件；适用专业未独立列明，不补成“不限”；2026—2027学年是批次，不是2027届毕业生。每行原文的年级、能力等条件仍保留，不能仅凭包级范围断言“大二一定能进”。
+每包24片段，原序号N对应Sheet1第N+2行；R3字段ABDEFGH、R4字段ABCI，名称相同也按原序号独立。D26/H26原“无”仍按缺失处理。两包的原件定位、所选列、原值、修复后字符区间及R3通知XPath均重新核对。
 
-R4也保留这五键和原表背景，但其公开介绍范围不能被解释为个人准入资格。两个包的`temporal_notes`保存父资料编号/版本、S4分类、学年、缺失处理与使用限制；原始登记仍保留于`import_snapshot`，不会冒充新的审核结论。
+[两包manifest](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/manifest.json)仍为pending-review，human_approved_packages=2、enabled_packages=0。旧`beta-2026-11-23/qinghe.json`的35片段混合包仍为追溯/重提取基线，签核不迁移给它，不作为本轮A4交付，不重复入库。
 
-原表“无”或空白转为“未提供（原表为‘无’或空白；不能推断）”，不当作经核实的否定值。例：原行26的D26地点、H26考核方式为“无”，R3明确标记缺失；原值仍在映射与原件中。
+九包交接检查沿用原7包加本两包，共514片段：S1=310、S2=127、S3=29、S4=48。读取已有七包签核登记及本两包台账，不能再用旧的“全部human_approved=false”断言覆盖已存在的签核；所有包的blocked门禁保持。当前实际索引/隔离数及签核计数见[交接复验报告](beta-policy-handoff-validation.json)，不是正式A4验收。
 
-## 3. 官方来源与逐行追溯
+## 4. 复验命令与交付记录
 
-- 发布单位：福州大学计算机与大数据学院（软件学院）。
-- 发布日期：2026-10-16。
-- 官方通知：[2026—2027学年青禾计划本科生进实验室报名通知](https://ccds.fzu.edu.cn/info/1160/12008.htm)。
-- 原始XLSX：[计算机与大数据学院（软件学院）本科生进实验室需求一览表.xlsx](https://ccds.fzu.edu.cn/system/_content/download.jsp?urltype=news.DownloadAttachUrl&owner=1776636274&wbfileid=18557344)。
-- 原件SHA-256：`233ec737ae79b7b366202816211fb6ee5575b75fe241f9ef88a8d79fc0bc3fed`。
-- 原通知、XLSX、空白报名DOCX全部通过`ParsedFile`关联，文件角色/来源/原名/SHA保留；转换Markdown为`curated`，表示按已知字段分类整理，不代表审核通过。
-- [R3转换正文](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/texts/qinghe-r3.md)、[R4转换正文](../../../knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/texts/qinghe-r4.md)。
-- [48片段原件映射](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-b8-source-map.json)：每条记录原序号、Sheet1行区间、所用列、原值及SHA、缺失标志、链接、转换稿字符区间；R3另有通知原XPath及SHA。
-
-实验室序号N对应Sheet1第N+2行，每包`chunk_no=N`；`original_file_key`指向原XLSX，`original_locator=Sheet1!A行:I行`，映射另列实际所选列，不能误认为每包都含原表九列。
-
-构建前先执行原批次的完整校验/原件重提取，再直接读取XLSX与官方通知生成两包。检查时再次从原件生成预期包，逐字段对照候选JSON、全文件清单/SHA、Markdown、48条映射和manifest，不靠多个已生成文件互相比对认定真实。
-
-## 4. 复现与验收边界
-
-在现有审核环境安装`knowledge_base/processing/requirements-beta-review.txt`后，于仓库根目录执行：
+使用Python 3.10.11审核环境，保留现有公共模型和协议，原始文件不重下载或覆盖。
 
 ```powershell
-python -m knowledge_base.processing.build_qinghe_b8
 python -m knowledge_base.processing.build_qinghe_b8 --check
 python -m unittest knowledge_base.processing.test_qinghe_b8 -v
+python -m knowledge_base.processing.check_beta_policy_handoff
 ```
 
-[B8校验报告](qinghe-b8-validation-report.json)验证两包技术索引各24条，8包基线照常通过，B8真实version/chunk元数据/片段查询全部被blocked门禁隔离，正式检索为空。测试覆盖分类、截止日、中文五键、24个原序号、同名记录、字段分流、缺失标记、流程来源、篡改/丢片段、误设置人工审核、原件关联与构建前失败不写入。
+完整命令输出和退出状态见[qinghe-b8-tests.txt](qinghe-b8-tests.txt)，环境、main基线、执行时间及计数见[qinghe-b8-test-results.json](qinghe-b8-test-results.json)。[B8校验报告](qinghe-b8-validation-report.json)包含修复审计、两包技术索引数及blocked查询隔离。测试另覆盖正常链接不变、原件SHA/原值、台账或修复证据篡改、严格布尔签核标记、范围漂移、禁止虚构批次，以及构建预检失败不写入。
 
-技术测试日志见[qinghe-b8-tests.txt](qinghe-b8-tests.txt)，结果汇总见[qinghe-b8-test-results.json](qinghe-b8-test-results.json)。这些不代表A4正式问答验收；目前没有真实已审核政策的正向问答或Qwen验收记录。
+组长下一步复核本次修复及重验结果。**本轮没有正式放行PR、approved写入、真实Qwen或正式A4正向问答验收。**
 
-组长下一步逐包核对原件、切片和元数据并最终签核，再按团队流程交王智洋加载正式approved资料，供规则/Agent进行A4真实验收。本次不代替组长签核，不修改规则模块，不提前启用资料。
-
-可转发：
-
-> 青禾已按B8拆成R3“实验室与科研团队”和R4“研究方向与公开介绍”两个独立待审核包，各24片段，共48。R3已补2026-10-31截止日及中文五键适用范围，同名记录按原序号分别保留，“无”按缺失处理。入口为pending-review/qinghe-b8-2026-11-23/manifest.json，原件、行列及通知定位均有映射。两包全部blocked、human_approved=false，请核验后再最终签核；旧35片段混合包仅留作基线，不用于本轮A4交接。
+本轮实测：指定三条命令全部成功，B8专项17/17通过；资料处理/原件重提取/隐私回归67/67通过。补充回归初次发现两处旧测试夹具缺少人工登记依赖（1失败、1错误），只补齐临时目录登记文件及允许构建前登记读取后重跑通过；初次日志[保留](qinghe-final-regression-before-fixture-fix.txt)，不隐藏失败记录。没有重跑后端全量pytest或真实模型，不计入本轮通过数。

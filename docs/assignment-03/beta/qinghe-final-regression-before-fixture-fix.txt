@@ -1,0 +1,111 @@
+$ python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v
+test_all_parsed_file_metadata_fields_are_checked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_attachment_parent_and_final_url_must_remain_official (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_chunk_lookup_returns_none_for_all_stored_ids (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_blocked_real_metadata_lookup_returns_none_after_successful_indexing (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_business_codes_preserve_original_dictionary (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_failed_partial_or_zero_index_even_with_no_hits (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_checker_rejects_qinghe_s1_mapping_even_when_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_correct_complete_file_inventory_can_be_reordered (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_deleted_chunk_with_matching_manifest_and_mapping_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_each_package_exactly_matches_original_44_record_direction_mapping (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_enabled_candidate_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_expired_cohorts_and_scoped_signoffs_remain_blocked (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_extra_existing_original_entry_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_fetch_records_and_source_inputs_must_have_matching_inventory_and_sha (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_human_approval_registry_is_complete_and_fail_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_joint_fetch_and_package_url_or_name_tampering_fails_against_official_page (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_cannot_omit_duplicate_or_redirect_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_entry_approval_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_fields_must_match_package_metadata_and_counts (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_manifest_header_tampering_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_source_file_locator_note_and_transformation_tampering (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_mapping_tamper_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_locator_still_fail_source_unit_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_matching_forged_chunk_and_mapping_offsets_still_fail_text_check (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_missing_sha_is_rejected_even_when_file_exists (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_44_records_preserved_as_import_snapshots (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_original_tamper_fails_closed (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_package_human_approval_metadata_must_match_registry (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_policy_metadata_cannot_drift_from_reviewed_batch (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_cells_and_contact_fields_survive_markdown (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_qinghe_mapping_filters_s1_independently_of_blocked_gate (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_real_packages_hashes_intervals_and_four_domain_isolation (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_rebuild_does_not_change_approved_or_alpha_candidates (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_shortened_valid_slice_with_matching_offsets_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_source_unit_original_file_and_locator_must_match_chunk (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_uncited_original_and_attachment_entries_cannot_be_deleted (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_valid_dictionary_code_in_wrong_package_is_rejected (knowledge_base.processing.test_beta_policy_review.BetaCandidateTests) ... ok
+test_changed_headers_fail (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_complete_workbook_merges_and_empty_sheets (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_extra_merged_region_fails_before_cells_can_be_lost (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_formulas_require_review_instead_of_inferred_value (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_hidden_extra_content_is_not_silently_omitted (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_field_explicitly_marked (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_missing_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_replaced_title_merge_fails (knowledge_base.processing.test_qinghe_conversion.QingheWorkbookTests) ... ok
+test_each_retained_document_change_fails_against_raw_bytes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_build_and_cli_preserve_all_existing_artifact_hashes (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_failed_preflight_does_not_create_output_directory (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... FAIL
+test_pdf_table_cells_and_scores_are_reextracted_from_pdf (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_reextracts_all_originals_exactly_without_writes_or_network (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ERROR
+test_standalone_qinghe_units_or_cell_audit_tampering_fails (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_full_cells_and_rich_links_match_retained_audit (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_xlsx_original_change_with_updated_hash_still_fails_content_comparison (knowledge_base.processing.test_beta_reextraction.RawReextractionTests) ... ok
+test_ambiguous_annual_college_notice_is_blocked (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_cohort_deadline_and_import_history_preserved (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_competition_table_structure_and_page4_numeric_columns (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_real_packages_index_but_do_not_answer (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_review_checker_rejects_enabled_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_tampered_original_stops_export (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_teacher_and_student_conditions_keep_heading_context (knowledge_base.processing.test_policy_review.PolicyReviewTests) ... ok
+test_all_cells_hidden_rows_columns_and_sheets_are_scanned (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_changed_or_extra_member_requires_new_review (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_current_archives_match_full_reviewed_baseline (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_doc_converter_includes_hidden_removed_text_and_rejects_warnings (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_report_never_contains_sensitive_cell_or_property_values (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+test_unused_strings_comments_properties_and_binaries_are_not_ignored (knowledge_base.processing.test_policy_forms_privacy.FormPrivacyTests) ... ok
+
+======================================================================
+ERROR: test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original (knowledge_base.processing.test_beta_reextraction.RawReextractionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repository>\knowledge_base\processing\test_beta_reextraction.py", line 98, in test_regenerated_forged_outputs_cannot_mask_unchanged_xlsx_original
+    build.build()
+  File "<repository>\knowledge_base\processing\build_beta_policy_review.py", line 250, in build
+    load_human_approval_registry()
+  File "<repository>\knowledge_base\processing\build_beta_policy_review.py", line 55, in load_human_approval_registry
+    registry = read(APPROVAL_REGISTRY)
+  File "<repository>\knowledge_base\processing\build_beta_policy_review.py", line 45, in read
+    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+  File "<user-home>\.cache\codemind-python-3.10.11\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "<user-home>\.cache\codemind-python-3.10.11\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '<user-home>\\AppData\\Local\\Temp\\tmpu_7vfs9f\\docs\\assignment-03\\beta\\beta-human-approval-registry.json'
+
+======================================================================
+FAIL: test_failed_preflight_does_not_create_output_directory (knowledge_base.processing.test_beta_reextraction.RawReextractionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repository>\knowledge_base\processing\test_beta_reextraction.py", line 141, in test_failed_preflight_does_not_create_output_directory
+    build.build()
+  File "<repository>\knowledge_base\processing\build_beta_policy_review.py", line 250, in build
+    load_human_approval_registry()
+  File "<repository>\knowledge_base\processing\build_beta_policy_review.py", line 55, in load_human_approval_registry
+    registry = read(APPROVAL_REGISTRY)
+  File "<user-home>\.cache\codemind-python-3.10.11\lib\unittest\mock.py", line 1114, in __call__
+    return self._mock_call(*args, **kwargs)
+  File "<user-home>\.cache\codemind-python-3.10.11\lib\unittest\mock.py", line 1118, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+  File "<user-home>\.cache\codemind-python-3.10.11\lib\unittest\mock.py", line 1179, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "<repository>\knowledge_base\processing\test_beta_reextraction.py", line 137, in read_candidate
+    raise AssertionError("Build read configuration after a failed source preflight")
+AssertionError: Build read configuration after a failed source preflight
+
+----------------------------------------------------------------------
+Ran 67 tests in 73.109s
+
+FAILED (failures=1, errors=1)

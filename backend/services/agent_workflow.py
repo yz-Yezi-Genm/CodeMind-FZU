@@ -75,6 +75,7 @@ def default_clarification_rule(request: AgentRequest) -> str | None:
     return None
 
 
+
 def _insufficient(code: str, message: str) -> AgentResult:
     return AgentResult(
         status=AnswerStatus.INSUFFICIENT_EVIDENCE,
@@ -447,9 +448,12 @@ class AgentWorkflow:
         if not directory:
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "暂无可核验的实验室名称。")
         names, citations = [], []
-        for number, name, item in directory[:self.top_k]:
+        for number, name, items in directory[:self.top_k]:
             names.append(f"- {name}" + (f"（原表序号 {number}）" if number else ""))
-            citations.append(item.citation().model_copy(update={"excerpt": name}))
+            for item in items:
+                citation = item.citation().model_copy(update={"excerpt": name})
+                if citation not in citations:
+                    citations.append(citation)
         message = f"已核验 {len(directory)} 条实验室记录，以下列出 {len(names)} 条，完整资料见来源。"
         warnings = []
         if evidence[0].mode == AnswerMode.HISTORICAL:
@@ -468,16 +472,37 @@ class AgentWorkflow:
         contacts, selected = [], []
         for batch, evidence in batches.items():
             values = set()
+            per_source: list[dict[str, set[str]]] = []
             for item in evidence:
                 fields = lab_contact_values(item.chunk.content, scope.lab_contact.fields)
                 if fields - values:
                     selected.append(item)
                     values.update(fields)
+                fields_by_key: dict[str, set[str]] = {}
+                for key, value in fields:
+                    fields_by_key.setdefault(key, set()).add(value)
+                per_source.append(fields_by_key)
+            # Sources that share one business batch must agree on every contact
+            # field. A single source that lists co-contacts stays valid.
+            for index, left in enumerate(per_source):
+                for right in per_source[index + 1:]:
+                    for key in left.keys() & right.keys():
+                        if left[key] != right[key] and not left[key] <= right[key] and not right[key] <= left[key]:
+                            return _insufficient(
+                                "LAB_CONTACT_CONFLICT",
+                                "同一批次的多份招募通知所载联系人信息不一致，需核对资料后再回答。",
+                            )
             if not values:
                 return _insufficient("LAB_CONTACT_NOT_VERIFIED", "相应通知未载明可核验的联系人或联系方式。")
             contacts.append(values)
         if any(values != contacts[0] for values in contacts[1:]):
             if evidence[0].mode == AnswerMode.HISTORICAL:
+                return _lab_batch_question(scope, batches)
+            if len(batches) > 1:
+                # Several current batches are genuinely different sources: ask
+                # which one the user means before comparing their contacts.
+                # The same batch name may recur across years, so count batches,
+                # not distinct names; the helper then asks for the year.
                 return _lab_batch_question(scope, batches)
             return _insufficient("LAB_CONTACT_CONFLICT", "可用的现行招募通知所载联系方式不一致。")
         if len(selected) > self.top_k or sum(len(item.chunk.content) for item in selected) > self.max_evidence_chars:
@@ -628,6 +653,18 @@ class AgentWorkflow:
         except Exception:
             return False
 
+    @staticmethod
+    def _deadline_year_context(content: str, *titles: str) -> int | None:
+        """Use a year from the cited source only, never from the question or metadata.
+
+        Strict D4: a month-day deadline may be completed only by a unique year
+        written in the source's own title or body.  ``deadline_on`` and the
+        user's question year are cross-checks, not sources.
+        """
+        source = "\n".join(text for text in (*titles, content) if text)
+        years = {int(match) for match in re.findall(r"(?<!\d)(20\d{2})\s*年", source)}
+        return next(iter(years)) if len(years) == 1 else None
+
     def _answer_closed_recruitment(
         self, request: AgentRequest, scope: PolicyScope, notices: list[Evidence],
     ) -> AgentResult:
@@ -639,7 +676,9 @@ class AgentWorkflow:
                 if not item.period:
                     continue
                 recorded = item.metadata.deadline_on
-                default_year = recorded.year if recorded else (None if item.period.endswith("学年") else int(item.period[:4]))
+                default_year = self._deadline_year_context(
+                    item.chunk.content, item.chunk.title, item.metadata.title,
+                )
                 dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
                 if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
                     raise ValueError("Recruitment deadline disagrees with the indexed source")

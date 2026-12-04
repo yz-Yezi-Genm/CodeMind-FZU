@@ -747,7 +747,7 @@
       "line_start": 291,
       "line_end": 325,
       "char_start": 5110,
-      "char_end": 5701,
+      "char_end": 5726,
       "heading_path": [
         {
           "level": 2,
@@ -792,7 +792,19 @@
         "hyperlinks": [
           "http://lzc@fzu.edu.cn"
         ],
-        "raw_value_sha256": "c1f5246b635db9fac8df6184417061465315fe26267ab4c3ec1c5aa4fe7ed54d"
+        "raw_value_sha256": "c1f5246b635db9fac8df6184417061465315fe26267ab4c3ec1c5aa4fe7ed54d",
+        "rendered_hyperlinks": [
+          "mailto:lzc@fzu.edu.cn"
+        ],
+        "link_repairs": [
+          {
+            "original_href": "http://lzc@fzu.edu.cn",
+            "corrected_href": "mailto:lzc@fzu.edu.cn",
+            "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+            "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+            "original_locator": "Sheet1!F11"
+          }
+        ]
       },
       {
         "cell": "G11",
@@ -838,8 +850,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 327,
       "line_end": 361,
-      "char_start": 5703,
-      "char_end": 6369,
+      "char_start": 5728,
+      "char_end": 6422,
       "heading_path": [
         {
           "level": 2,
@@ -884,7 +896,19 @@
         "hyperlinks": [
           "http://rcheng@fzu.edu.cn"
         ],
-        "raw_value_sha256": "7fc9f7cf97834f7b067261e8a14581b9516fb687158561c8200745d178ed4832"
+        "raw_value_sha256": "7fc9f7cf97834f7b067261e8a14581b9516fb687158561c8200745d178ed4832",
+        "rendered_hyperlinks": [
+          "mailto:rcheng@fzu.edu.cn"
+        ],
+        "link_repairs": [
+          {
+            "original_href": "http://rcheng@fzu.edu.cn",
+            "corrected_href": "mailto:rcheng@fzu.edu.cn",
+            "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+            "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+            "original_locator": "Sheet1!F12"
+          }
+        ]
       },
       {
         "cell": "G12",
@@ -930,8 +954,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 363,
       "line_end": 395,
-      "char_start": 6371,
-      "char_end": 6895,
+      "char_start": 6424,
+      "char_end": 6948,
       "heading_path": [
         {
           "level": 2,
@@ -1020,8 +1044,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 397,
       "line_end": 438,
-      "char_start": 6897,
-      "char_end": 7590,
+      "char_start": 6950,
+      "char_end": 7643,
       "heading_path": [
         {
           "level": 2,
@@ -1113,8 +1137,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 440,
       "line_end": 476,
-      "char_start": 7592,
-      "char_end": 8223,
+      "char_start": 7645,
+      "char_end": 8276,
       "heading_path": [
         {
           "level": 2,
@@ -1205,8 +1229,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 478,
       "line_end": 513,
-      "char_start": 8225,
-      "char_end": 8815,
+      "char_start": 8278,
+      "char_end": 8868,
       "heading_path": [
         {
           "level": 2,
@@ -1297,8 +1321,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 515,
       "line_end": 549,
-      "char_start": 8817,
-      "char_end": 9398,
+      "char_start": 8870,
+      "char_end": 9451,
       "heading_path": [
         {
           "level": 2,
@@ -1389,8 +1413,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 551,
       "line_end": 585,
-      "char_start": 9400,
-      "char_end": 9977,
+      "char_start": 9453,
+      "char_end": 10030,
       "heading_path": [
         {
           "level": 2,
@@ -1481,8 +1505,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 587,
       "line_end": 621,
-      "char_start": 9979,
-      "char_end": 10552,
+      "char_start": 10032,
+      "char_end": 10605,
       "heading_path": [
         {
           "level": 2,
@@ -1573,8 +1597,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 623,
       "line_end": 657,
-      "char_start": 10554,
-      "char_end": 11183,
+      "char_start": 10607,
+      "char_end": 11236,
       "heading_path": [
         {
           "level": 2,
@@ -1665,8 +1689,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 659,
       "line_end": 694,
-      "char_start": 11185,
-      "char_end": 11800,
+      "char_start": 11238,
+      "char_end": 11853,
       "heading_path": [
         {
           "level": 2,
@@ -1757,8 +1781,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 696,
       "line_end": 730,
-      "char_start": 11802,
-      "char_end": 12371,
+      "char_start": 11855,
+      "char_end": 12424,
       "heading_path": [
         {
           "level": 2,
@@ -1849,8 +1873,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 732,
       "line_end": 766,
-      "char_start": 12373,
-      "char_end": 13029,
+      "char_start": 12426,
+      "char_end": 13114,
       "heading_path": [
         {
           "level": 2,
@@ -1895,7 +1919,19 @@
         "hyperlinks": [
           "http://qinqinzhou@fzu.edu.cn"
         ],
-        "raw_value_sha256": "80305f1be7d938e79fcb9c46a11b7312aba5c7521502e10c84aaf4cf1b453afa"
+        "raw_value_sha256": "80305f1be7d938e79fcb9c46a11b7312aba5c7521502e10c84aaf4cf1b453afa",
+        "rendered_hyperlinks": [
+          "mailto:qinqinzhou@fzu.edu.cn"
+        ],
+        "link_repairs": [
+          {
+            "original_href": "http://qinqinzhou@fzu.edu.cn",
+            "corrected_href": "mailto:qinqinzhou@fzu.edu.cn",
+            "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+            "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+            "original_locator": "Sheet1!F23"
+          }
+        ]
       },
       {
         "cell": "G23",
@@ -1941,8 +1977,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 768,
       "line_end": 802,
-      "char_start": 13031,
-      "char_end": 13598,
+      "char_start": 13116,
+      "char_end": 13683,
       "heading_path": [
         {
           "level": 2,
@@ -2033,8 +2069,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 804,
       "line_end": 836,
-      "char_start": 13600,
-      "char_end": 14134,
+      "char_start": 13685,
+      "char_end": 14219,
       "heading_path": [
         {
           "level": 2,
@@ -2123,8 +2159,8 @@
       "coordinate_system": "decoded_text_lf_bom_removed",
       "line_start": 838,
       "line_end": 873,
-      "char_start": 14136,
-      "char_end": 14717,
+      "char_start": 14221,
+      "char_end": 14829,
       "heading_path": [
         {
           "level": 2,
@@ -2169,7 +2205,19 @@
         "hyperlinks": [
           "http://309568144@qq.com"
         ],
-        "raw_value_sha256": "810dec5f5791e0f30c84f9b7978abc78b0ecf66d6ac63634155ca4f78916d5df"
+        "raw_value_sha256": "810dec5f5791e0f30c84f9b7978abc78b0ecf66d6ac63634155ca4f78916d5df",
+        "rendered_hyperlinks": [
+          "mailto:309568144@qq.com"
+        ],
+        "link_repairs": [
+          {
+            "original_href": "http://309568144@qq.com",
+            "corrected_href": "mailto:309568144@qq.com",
+            "reason": "原表将邮箱误标为HTTP；仅修复派生稿的mailto语义，邮箱文本不变",
+            "original_file_key": "knowledge_base/processing/policy-review/2026-11-23/qinghe-labs.xlsx",
+            "original_locator": "Sheet1!F26"
+          }
+        ]
       },
       {
         "cell": "G26",
