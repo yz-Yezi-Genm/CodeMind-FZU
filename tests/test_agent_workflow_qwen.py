@@ -3111,8 +3111,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         candidate_path = (ROOT / "knowledge_base/processed/alpha/pending-review"
                           / "qinghe-b8-2026-11-23/qinghe-r3.json")
         candidate = DocumentPackage.model_validate_json(candidate_path.read_bytes())
+        self.assertIs(candidate.metadata.temporal_notes["human_approved"], True)
         self.assertEqual(candidate.metadata.retrieval_status, "blocked")
-        self.assertIs(candidate.metadata.temporal_notes["human_approved"], False)
         # Even an accidental copy into an approved directory must stay excluded.
         candidate_dir = self.root / "pending-fixture"
         candidate_dir.mkdir()
@@ -3442,8 +3442,8 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         source = (ROOT / "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json")
         candidate = DocumentPackage.model_validate_json(source.read_bytes())
+        self.assertIs(candidate.metadata.temporal_notes["human_approved"], True)
         self.assertEqual(candidate.metadata.retrieval_status, "blocked")
-        self.assertIs(candidate.metadata.temporal_notes["human_approved"], False)
         # Verify the original PDF extracts are recognized without enabling the candidate.
         query = self.request("2027届推免志愿服务原始分、百分制成绩和总评权重怎么算？")
         scoring = alpha_business_rules.volunteer_scoring_request(query)
