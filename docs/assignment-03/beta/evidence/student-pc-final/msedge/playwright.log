@@ -1,0 +1,1489 @@
+2026-12-04T07:26:36.207Z pw:api => browserType.launch started
+2026-12-04T07:26:36.510Z pw:api <= browserType.launch succeeded
+2026-12-04T07:26:36.511Z pw:api => browser.newContext started
+2026-12-04T07:26:36.536Z pw:api <= browser.newContext succeeded
+2026-12-04T07:26:36.536Z pw:api => browserContext.newPage started
+2026-12-04T07:26:36.962Z pw:api <= browserContext.newPage succeeded
+2026-12-04T07:26:36.963Z pw:api => page.goto started
+2026-12-04T07:26:36.964Z pw:api navigating to "http://127.0.0.1:5197/", waiting until "load"
+2026-12-04T07:26:37.100Z pw:api   "commit" event fired
+2026-12-04T07:26:37.100Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:26:37.181Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:26:37.479Z pw:api   "load" event fired
+2026-12-04T07:26:37.481Z pw:api <= page.goto succeeded
+2026-12-04T07:26:37.484Z pw:api => page.route started
+2026-12-04T07:26:37.490Z pw:api <= page.route succeeded
+2026-12-04T07:26:37.490Z pw:api => page.route started
+2026-12-04T07:26:37.491Z pw:api <= page.route succeeded
+2026-12-04T07:26:37.492Z pw:api => page.route started
+2026-12-04T07:26:37.493Z pw:api <= page.route succeeded
+2026-12-04T07:26:37.495Z pw:api => page.goto started
+2026-12-04T07:26:37.496Z pw:api navigating to "http://127.0.0.1:5197/?preview=1", waiting until "domcontentloaded"
+2026-12-04T07:26:37.565Z pw:api   "commit" event fired
+2026-12-04T07:26:37.565Z pw:api   navigated to "http://127.0.0.1:5197/?preview=1"
+2026-12-04T07:26:37.664Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:26:37.665Z pw:api   "load" event fired
+2026-12-04T07:26:37.666Z pw:api <= page.goto succeeded
+2026-12-04T07:26:37.667Z pw:api <= page.waitForRequest succeeded
+2026-12-04T07:26:37.668Z pw:api => locator.isVisible started
+2026-12-04T07:26:37.674Z pw:api   checking visibility of locator('#student-startup')
+2026-12-04T07:26:37.710Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:26:37.710Z pw:api => locator.isVisible started
+2026-12-04T07:26:37.711Z pw:api   checking visibility of locator('#demo-entry')
+2026-12-04T07:26:37.714Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:26:37.714Z pw:api => locator.waitFor started
+2026-12-04T07:26:37.715Z pw:api => route.continue started
+2026-12-04T07:26:37.716Z pw:api waiting for getByLabel('用户名') to be visible
+2026-12-04T07:26:37.729Z pw:api <= route.continue succeeded
+2026-12-04T07:26:37.731Z pw:api   locator resolved to hidden <input required="" id="demo-account" placeholder="请输入用户名" aria-describedby="demo-feedback"/>
+2026-12-04T07:26:37.769Z pw:api   locator resolved to visible <input required="" id="demo-account" placeholder="请输入用户名" aria-describedby="demo-feedback"/>
+2026-12-04T07:26:37.770Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:37.771Z pw:api => page.screenshot started
+2026-12-04T07:26:37.771Z pw:api taking page screenshot
+2026-12-04T07:26:37.772Z pw:api   disabled all CSS animations
+2026-12-04T07:26:37.779Z pw:api waiting for fonts to load...
+2026-12-04T07:26:37.782Z pw:api fonts loaded
+2026-12-04T07:26:38.014Z pw:api <= page.screenshot succeeded
+2026-12-04T07:26:38.016Z pw:api => locator.fill started
+2026-12-04T07:26:38.017Z pw:api waiting for getByLabel('用户名', { exact: true })
+2026-12-04T07:26:38.020Z pw:api   locator resolved to <input required="" id="demo-account" placeholder="请输入用户名" aria-describedby="demo-feedback"/>
+2026-12-04T07:26:38.021Z pw:api   fill("demo")
+2026-12-04T07:26:38.021Z pw:api attempting fill action
+2026-12-04T07:26:38.021Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.029Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.029Z pw:api => locator.fill started
+2026-12-04T07:26:38.029Z pw:api waiting for getByLabel('密码', { exact: true })
+2026-12-04T07:26:38.035Z pw:api   locator resolved to <input required="" type="password" id="demo-password" autocomplete="off" inputmode="numeric" placeholder="请输入密码" aria-describedby="demo-feedback"/>
+2026-12-04T07:26:38.036Z pw:api   fill("123456")
+2026-12-04T07:26:38.036Z pw:api attempting fill action
+2026-12-04T07:26:38.036Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.041Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.042Z pw:api => locator.click started
+2026-12-04T07:26:38.043Z pw:api waiting for getByRole('button', { name: '登录', exact: true })
+2026-12-04T07:26:38.050Z pw:api   locator resolved to <button type="submit" id="demo-submit">…</button>
+2026-12-04T07:26:38.051Z pw:api attempting click action
+2026-12-04T07:26:38.051Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.075Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.076Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.077Z pw:api   done scrolling
+2026-12-04T07:26:38.083Z pw:api   performing click action
+2026-12-04T07:26:38.092Z pw:api   click action done
+2026-12-04T07:26:38.092Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.096Z pw:api   navigations have finished
+2026-12-04T07:26:38.097Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.097Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.098Z pw:api waiting for getByText('后端已连接', { exact: true }) to be visible
+2026-12-04T07:26:38.147Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:26:38.148Z pw:api => route.fulfill started
+2026-12-04T07:26:38.152Z pw:api <= route.fulfill succeeded
+2026-12-04T07:26:38.213Z pw:api   locator resolved to visible <span id="health-text">后端已连接</span>
+2026-12-04T07:26:38.214Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.215Z pw:api => locator.fill started
+2026-12-04T07:26:38.216Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.219Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.220Z pw:api   fill("   ")
+2026-12-04T07:26:38.220Z pw:api attempting fill action
+2026-12-04T07:26:38.220Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.224Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.224Z pw:api => locator.press started
+2026-12-04T07:26:38.225Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.229Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.230Z pw:api elementHandle.press("Enter")
+2026-12-04T07:26:38.239Z pw:api <= locator.press succeeded
+2026-12-04T07:26:38.239Z pw:api => locator.fill started
+2026-12-04T07:26:38.240Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.244Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.245Z pw:api   fill("字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字")
+2026-12-04T07:26:38.245Z pw:api attempting fill action
+2026-12-04T07:26:38.245Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.252Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.252Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.253Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.255Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.255Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.256Z pw:api => locator.fill started
+2026-12-04T07:26:38.256Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.260Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.261Z pw:api   fill("")
+2026-12-04T07:26:38.261Z pw:api attempting fill action
+2026-12-04T07:26:38.261Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.265Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.265Z pw:api => locator.press started
+2026-12-04T07:26:38.266Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.268Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.269Z pw:api elementHandle.press("Enter")
+2026-12-04T07:26:38.272Z pw:api <= locator.press succeeded
+2026-12-04T07:26:38.273Z pw:api => page.screenshot started
+2026-12-04T07:26:38.273Z pw:api taking page screenshot
+2026-12-04T07:26:38.273Z pw:api   disabled all CSS animations
+2026-12-04T07:26:38.274Z pw:api waiting for fonts to load...
+2026-12-04T07:26:38.276Z pw:api fonts loaded
+2026-12-04T07:26:38.339Z pw:api <= page.screenshot succeeded
+2026-12-04T07:26:38.342Z pw:api => page.evaluate started
+2026-12-04T07:26:38.346Z pw:api <= page.evaluate succeeded
+2026-12-04T07:26:38.346Z pw:api => locator.click started
+2026-12-04T07:26:38.346Z pw:api waiting for getByRole('button', { name: /竞赛认定/ })
+2026-12-04T07:26:38.349Z pw:api   locator resolved to <button type="button" data-query="我参加的竞赛可以认定创新学分吗？">…</button>
+2026-12-04T07:26:38.349Z pw:api attempting click action
+2026-12-04T07:26:38.350Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.358Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.359Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.359Z pw:api   done scrolling
+2026-12-04T07:26:38.362Z pw:api   performing click action
+2026-12-04T07:26:38.367Z pw:api   click action done
+2026-12-04T07:26:38.367Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.367Z pw:api   navigations have finished
+2026-12-04T07:26:38.367Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.367Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.368Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.369Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.369Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.369Z pw:api => locator.click started
+2026-12-04T07:26:38.369Z pw:api waiting for getByRole('button', { name: /奖学金申请/ })
+2026-12-04T07:26:38.372Z pw:api   locator resolved to <button type="button" data-query="申请校级奖学金需要满足什么条件？">…</button>
+2026-12-04T07:26:38.372Z pw:api attempting click action
+2026-12-04T07:26:38.372Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.393Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.393Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.394Z pw:api   done scrolling
+2026-12-04T07:26:38.397Z pw:api   performing click action
+2026-12-04T07:26:38.401Z pw:api   click action done
+2026-12-04T07:26:38.401Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.402Z pw:api   navigations have finished
+2026-12-04T07:26:38.402Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.402Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.402Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.403Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.403Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.404Z pw:api => locator.click started
+2026-12-04T07:26:38.404Z pw:api waiting for getByRole('button', { name: /推免条件咨询/ })
+2026-12-04T07:26:38.406Z pw:api   locator resolved to <button type="button" data-query="申请推免需要满足哪些基本条件？">…</button>
+2026-12-04T07:26:38.407Z pw:api attempting click action
+2026-12-04T07:26:38.407Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.426Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.426Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.426Z pw:api   done scrolling
+2026-12-04T07:26:38.428Z pw:api   performing click action
+2026-12-04T07:26:38.431Z pw:api   click action done
+2026-12-04T07:26:38.432Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.432Z pw:api   navigations have finished
+2026-12-04T07:26:38.432Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.432Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.432Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.433Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.434Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.434Z pw:api => locator.click started
+2026-12-04T07:26:38.434Z pw:api waiting for getByRole('button', { name: /学院资源导航/ })
+2026-12-04T07:26:38.437Z pw:api   locator resolved to <button type="button" data-query="学院有哪些可以参与科研实践的实验室？">…</button>
+2026-12-04T07:26:38.438Z pw:api attempting click action
+2026-12-04T07:26:38.438Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.459Z pw:api   element is not stable
+2026-12-04T07:26:38.459Z pw:api retrying click action
+2026-12-04T07:26:38.459Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.493Z pw:api   element is not stable
+2026-12-04T07:26:38.493Z pw:api retrying click action
+2026-12-04T07:26:38.493Z pw:api   waiting 20ms
+2026-12-04T07:26:38.518Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.543Z pw:api   element is not stable
+2026-12-04T07:26:38.543Z pw:api retrying click action
+2026-12-04T07:26:38.543Z pw:api   waiting 100ms
+2026-12-04T07:26:38.650Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.675Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.675Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.675Z pw:api   "networkidle" event fired
+2026-12-04T07:26:38.677Z pw:api   done scrolling
+2026-12-04T07:26:38.678Z pw:api   performing click action
+2026-12-04T07:26:38.682Z pw:api   click action done
+2026-12-04T07:26:38.682Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.682Z pw:api   navigations have finished
+2026-12-04T07:26:38.683Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.683Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.683Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.684Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.684Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.684Z pw:api => locator.fill started
+2026-12-04T07:26:38.684Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.686Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.686Z pw:api   fill("奖学金怎么申请？")
+2026-12-04T07:26:38.686Z pw:api attempting fill action
+2026-12-04T07:26:38.686Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.688Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.688Z pw:api => locator.press started
+2026-12-04T07:26:38.688Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.689Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.689Z pw:api elementHandle.press("Shift+Enter")
+2026-12-04T07:26:38.695Z pw:api <= locator.press succeeded
+2026-12-04T07:26:38.695Z pw:api => locator.inputValue started
+2026-12-04T07:26:38.696Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.698Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.698Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:26:38.698Z pw:api => locator.press started
+2026-12-04T07:26:38.698Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.700Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.700Z pw:api elementHandle.press("Enter")
+2026-12-04T07:26:38.703Z pw:api <= page.waitForRequest succeeded
+2026-12-04T07:26:38.704Z pw:api <= locator.press succeeded
+2026-12-04T07:26:38.704Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.705Z pw:api waiting for getByText('正在请求回答…', { exact: true }) to be visible
+2026-12-04T07:26:38.706Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">正在请求回答…</p>
+2026-12-04T07:26:38.706Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.707Z pw:api => locator.isDisabled started
+2026-12-04T07:26:38.707Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:26:38.709Z pw:api   locator resolved to <button disabled type="submit" id="ask-button">发送</button>
+2026-12-04T07:26:38.710Z pw:api <= locator.isDisabled succeeded
+2026-12-04T07:26:38.710Z pw:api => locator.isDisabled started
+2026-12-04T07:26:38.710Z pw:api waiting for getByRole('button', { name: /新建对话/ })
+2026-12-04T07:26:38.713Z pw:api   locator resolved to <button disabled id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:26:38.714Z pw:api <= locator.isDisabled succeeded
+2026-12-04T07:26:38.714Z pw:api => page.screenshot started
+2026-12-04T07:26:38.714Z pw:api taking page screenshot
+2026-12-04T07:26:38.714Z pw:api   disabled all CSS animations
+2026-12-04T07:26:38.716Z pw:api waiting for fonts to load...
+2026-12-04T07:26:38.716Z pw:api fonts loaded
+2026-12-04T07:26:38.759Z pw:api <= page.screenshot succeeded
+2026-12-04T07:26:38.761Z pw:api => locator.press started
+2026-12-04T07:26:38.762Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.763Z pw:api   locator resolved to <textarea rows="1" readonly id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:26:38.764Z pw:api elementHandle.press("Enter")
+2026-12-04T07:26:38.765Z pw:api <= locator.press succeeded
+2026-12-04T07:26:38.766Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.766Z pw:api => route.fulfill started
+2026-12-04T07:26:38.766Z pw:api waiting for getByText('请问你咨询的是哪一学年的评定？', { exact: true }) to be visible
+2026-12-04T07:26:38.767Z pw:api <= route.fulfill succeeded
+2026-12-04T07:26:38.791Z pw:api   locator resolved to visible <p>请问你咨询的是哪一学年的评定？</p>
+2026-12-04T07:26:38.792Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.792Z pw:api => locator.fill started
+2026-12-04T07:26:38.792Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:26:38.795Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:26:38.796Z pw:api   fill("2026 学年")
+2026-12-04T07:26:38.796Z pw:api attempting fill action
+2026-12-04T07:26:38.796Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:26:38.799Z pw:api <= locator.fill succeeded
+2026-12-04T07:26:38.799Z pw:api => locator.click started
+2026-12-04T07:26:38.800Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:26:38.803Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:26:38.805Z pw:api attempting click action
+2026-12-04T07:26:38.805Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.826Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.826Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.827Z pw:api   done scrolling
+2026-12-04T07:26:38.829Z pw:api   performing click action
+2026-12-04T07:26:38.833Z pw:api => route.fulfill started
+2026-12-04T07:26:38.834Z pw:api   click action done
+2026-12-04T07:26:38.834Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.835Z pw:api <= route.fulfill succeeded
+2026-12-04T07:26:38.835Z pw:api   navigations have finished
+2026-12-04T07:26:38.835Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.835Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.835Z pw:api waiting for getByRole('heading', { name: '已回答', exact: true }) to be visible
+2026-12-04T07:26:38.869Z pw:api   locator resolved to visible <h2>已回答</h2>
+2026-12-04T07:26:38.869Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.870Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.870Z pw:api waiting for getByText(/历史资料参考/) to be visible
+2026-12-04T07:26:38.873Z pw:api   locator resolved to visible <p class="student-answer-mode">回答依据：历史资料参考，请以当前年度官方通知为准。</p>
+2026-12-04T07:26:38.873Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.873Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.875Z pw:api waiting for locator('.student-turn').last().getByText('当前联系方式尚未核实。', { exact: true }) to be visible
+2026-12-04T07:26:38.879Z pw:api   locator resolved to visible <li>当前联系方式尚未核实。</li>
+2026-12-04T07:26:38.879Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.879Z pw:api => locator.textContent started
+2026-12-04T07:26:38.880Z pw:api waiting for locator('.student-turn').last()
+2026-12-04T07:26:38.882Z pw:api   locator resolved to <article class="student-turn">…</article>
+2026-12-04T07:26:38.882Z pw:api <= locator.textContent succeeded
+2026-12-04T07:26:38.882Z pw:api => locator.click started
+2026-12-04T07:26:38.883Z pw:api waiting for getByRole('region', { name: '引用来源' }).locator('details').filter({ hasText: '测试政策文件' }).getByText('测试政策文件', { exact: true })
+2026-12-04T07:26:38.885Z pw:api   locator resolved to <summary>测试政策文件</summary>
+2026-12-04T07:26:38.886Z pw:api attempting click action
+2026-12-04T07:26:38.886Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.892Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.893Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.894Z pw:api   done scrolling
+2026-12-04T07:26:38.896Z pw:api   performing click action
+2026-12-04T07:26:38.902Z pw:api   click action done
+2026-12-04T07:26:38.902Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:38.902Z pw:api   navigations have finished
+2026-12-04T07:26:38.903Z pw:api <= locator.click succeeded
+2026-12-04T07:26:38.903Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.903Z pw:api waiting for getByRole('region', { name: '引用来源' }).locator('details').filter({ hasText: '测试政策文件' }).getByText(/原文件第 3 页/) to be visible
+2026-12-04T07:26:38.907Z pw:api   locator resolved to visible <p class="hint">第 2 条 · 原文件第 3 页</p>
+2026-12-04T07:26:38.907Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.908Z pw:api => locator.waitFor started
+2026-12-04T07:26:38.909Z pw:api waiting for getByRole('region', { name: '引用来源' }).locator('details').filter({ hasText: '测试政策文件' }).getByText('这是一条用于验证界面展示的引用。', { exact: true }) to be visible
+2026-12-04T07:26:38.917Z pw:api   locator resolved to visible <p>这是一条用于验证界面展示的引用。</p>
+2026-12-04T07:26:38.918Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:26:38.918Z pw:api => locator.getAttribute started
+2026-12-04T07:26:38.919Z pw:api waiting for getByRole('region', { name: '引用来源' }).getByRole('link', { name: '查看原始来源' })
+2026-12-04T07:26:38.922Z pw:api   locator resolved to <a target="_blank" rel="noopener noreferrer" href="https://www.fzu.edu.cn/">查看原始来源</a>
+2026-12-04T07:26:38.922Z pw:api <= locator.getAttribute succeeded
+2026-12-04T07:26:38.923Z pw:api => locator.click started
+2026-12-04T07:26:38.923Z pw:api waiting for getByRole('region', { name: '引用来源' }).getByRole('link', { name: '查看原始来源' })
+2026-12-04T07:26:38.929Z pw:api   locator resolved to <a target="_blank" rel="noopener noreferrer" href="https://www.fzu.edu.cn/">查看原始来源</a>
+2026-12-04T07:26:38.930Z pw:api attempting click action
+2026-12-04T07:26:38.931Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:38.959Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:38.959Z pw:api   scrolling into view if needed
+2026-12-04T07:26:38.960Z pw:api   done scrolling
+2026-12-04T07:26:38.963Z pw:api   performing click action
+2026-12-04T07:26:39.035Z pw:api   click action done
+2026-12-04T07:26:39.035Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:39.040Z pw:api   navigations have finished
+2026-12-04T07:26:39.041Z pw:api <= locator.click succeeded
+2026-12-04T07:26:39.244Z pw:api   "commit" event fired
+2026-12-04T07:26:39.250Z pw:api   "commit" event fired
+2026-12-04T07:26:39.250Z pw:api   navigated to "https://www.fzu.edu.cn/"
+2026-12-04T07:26:39.251Z pw:api <= page.waitForEvent succeeded
+2026-12-04T07:26:40.320Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:26:50.069Z pw:api   "load" event fired
+2026-12-04T07:26:50.071Z pw:api <= page.waitForURL succeeded
+2026-12-04T07:26:50.072Z pw:api => page.close started
+2026-12-04T07:26:50.102Z pw:api <= page.close succeeded
+2026-12-04T07:26:50.103Z pw:api => page.screenshot started
+2026-12-04T07:26:50.103Z pw:api taking page screenshot
+2026-12-04T07:26:50.103Z pw:api   disabled all CSS animations
+2026-12-04T07:26:50.108Z pw:api waiting for fonts to load...
+2026-12-04T07:26:50.121Z pw:api fonts loaded
+2026-12-04T07:26:50.234Z pw:api <= page.screenshot succeeded
+2026-12-04T07:26:50.238Z pw:api => locator.click started
+2026-12-04T07:26:50.239Z pw:api waiting for getByRole('region', { name: '引用来源' }).getByRole('link', { name: '查看原始来源' })
+2026-12-04T07:26:50.247Z pw:api   locator resolved to <a target="_blank" rel="noopener noreferrer" href="https://www.fzu.edu.cn/">查看原始来源</a>
+2026-12-04T07:26:50.249Z pw:api attempting click action
+2026-12-04T07:26:50.249Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:26:50.276Z pw:api   element is visible, enabled and stable
+2026-12-04T07:26:50.276Z pw:api   scrolling into view if needed
+2026-12-04T07:26:50.279Z pw:api   done scrolling
+2026-12-04T07:26:50.283Z pw:api   performing click action
+2026-12-04T07:26:50.319Z pw:api   click action done
+2026-12-04T07:26:50.319Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:26:50.321Z pw:api   navigations have finished
+2026-12-04T07:26:50.321Z pw:api <= locator.click succeeded
+2026-12-04T07:26:50.391Z pw:api   "commit" event fired
+2026-12-04T07:26:50.397Z pw:api   "commit" event fired
+2026-12-04T07:26:50.397Z pw:api   navigated to "https://www.fzu.edu.cn/"
+2026-12-04T07:26:50.398Z pw:api <= page.waitForEvent succeeded
+2026-12-04T07:26:51.662Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:26:51.663Z pw:api <= page.waitForLoadState succeeded
+2026-12-04T07:26:51.663Z pw:api => page.title started
+2026-12-04T07:26:51.672Z pw:api <= page.title succeeded
+2026-12-04T07:26:51.673Z pw:api => locator.innerText started
+2026-12-04T07:26:51.674Z pw:api waiting for locator('body')
+2026-12-04T07:26:51.704Z pw:api   locator resolved to <body>…</body>
+2026-12-04T07:26:51.704Z pw:api <= locator.innerText succeeded
+2026-12-04T07:26:51.704Z pw:api => page.screenshot started
+2026-12-04T07:26:51.705Z pw:api taking page screenshot
+2026-12-04T07:26:51.705Z pw:api   disabled all CSS animations
+2026-12-04T07:26:51.710Z pw:api waiting for fonts to load...
+2026-12-04T07:27:05.106Z pw:api   "load" event fired
+2026-12-04T07:27:05.108Z pw:api fonts loaded
+2026-12-04T07:27:05.604Z pw:api   "networkidle" event fired
+2026-12-04T07:27:05.606Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:05.610Z pw:api => page.close started
+2026-12-04T07:27:05.629Z pw:api <= page.close succeeded
+2026-12-04T07:27:05.629Z pw:api => locator.click started
+2026-12-04T07:27:05.630Z pw:api waiting for getByRole('region', { name: '引用来源' }).getByText('仅用于联调的资料', { exact: true })
+2026-12-04T07:27:05.653Z pw:api   locator resolved to <summary>仅用于联调的资料</summary>
+2026-12-04T07:27:05.654Z pw:api attempting click action
+2026-12-04T07:27:05.654Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:05.662Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:05.662Z pw:api   scrolling into view if needed
+2026-12-04T07:27:05.663Z pw:api   done scrolling
+2026-12-04T07:27:05.666Z pw:api   performing click action
+2026-12-04T07:27:05.672Z pw:api   click action done
+2026-12-04T07:27:05.672Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:05.673Z pw:api   navigations have finished
+2026-12-04T07:27:05.673Z pw:api <= locator.click succeeded
+2026-12-04T07:27:05.673Z pw:api => locator.count started
+2026-12-04T07:27:05.678Z pw:api <= locator.count succeeded
+2026-12-04T07:27:05.679Z pw:api => locator.textContent started
+2026-12-04T07:27:05.679Z pw:api waiting for getByRole('region', { name: '引用来源' })
+2026-12-04T07:27:05.683Z pw:api   locator resolved to <section aria-label="引用来源" class="student-sources">…</section>
+2026-12-04T07:27:05.683Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:05.683Z pw:api => locator.fill started
+2026-12-04T07:27:05.683Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:05.689Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:05.690Z pw:api   fill("2099 年推免政策是什么？")
+2026-12-04T07:27:05.690Z pw:api attempting fill action
+2026-12-04T07:27:05.690Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:05.702Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:05.703Z pw:api => locator.click started
+2026-12-04T07:27:05.703Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:05.710Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:05.711Z pw:api attempting click action
+2026-12-04T07:27:05.711Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:05.731Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:05.731Z pw:api   scrolling into view if needed
+2026-12-04T07:27:05.736Z pw:api   done scrolling
+2026-12-04T07:27:05.744Z pw:api   performing click action
+2026-12-04T07:27:05.752Z pw:api => route.fulfill started
+2026-12-04T07:27:05.752Z pw:api   click action done
+2026-12-04T07:27:05.752Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:05.753Z pw:api   navigations have finished
+2026-12-04T07:27:05.754Z pw:api <= locator.click succeeded
+2026-12-04T07:27:05.754Z pw:api => locator.waitFor started
+2026-12-04T07:27:05.755Z pw:api waiting for getByRole('heading', { name: '证据不足', exact: true }) to be visible
+2026-12-04T07:27:05.755Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:05.789Z pw:api   locator resolved to visible <h2>证据不足</h2>
+2026-12-04T07:27:05.789Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:05.789Z pw:api => locator.waitFor started
+2026-12-04T07:27:05.790Z pw:api waiting for getByText('目前没有足够的资料确认这一点。', { exact: true }) to be visible
+2026-12-04T07:27:05.798Z pw:api   locator resolved to visible <li>目前没有足够的资料确认这一点。</li>
+2026-12-04T07:27:05.798Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:05.799Z pw:api => locator.count started
+2026-12-04T07:27:05.802Z pw:api <= locator.count succeeded
+2026-12-04T07:27:05.802Z pw:api => locator.fill started
+2026-12-04T07:27:05.802Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:05.806Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:05.808Z pw:api   fill("发送失败后保留这个问题")
+2026-12-04T07:27:05.808Z pw:api attempting fill action
+2026-12-04T07:27:05.808Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:05.816Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:05.816Z pw:api => locator.click started
+2026-12-04T07:27:05.816Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:05.820Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:05.821Z pw:api attempting click action
+2026-12-04T07:27:05.822Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:05.842Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:05.843Z pw:api   scrolling into view if needed
+2026-12-04T07:27:05.844Z pw:api   done scrolling
+2026-12-04T07:27:05.847Z pw:api   performing click action
+2026-12-04T07:27:05.851Z pw:api => route.fulfill started
+2026-12-04T07:27:05.852Z pw:api   click action done
+2026-12-04T07:27:05.852Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:05.853Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:05.853Z pw:api   navigations have finished
+2026-12-04T07:27:05.853Z pw:api <= locator.click succeeded
+2026-12-04T07:27:05.854Z pw:api => locator.waitFor started
+2026-12-04T07:27:05.854Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:05.881Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问题格式有误，请检查后重新发送。</p>
+2026-12-04T07:27:05.882Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:05.882Z pw:api => locator.inputValue started
+2026-12-04T07:27:05.882Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:05.884Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:05.884Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:05.884Z pw:api => locator.isEnabled started
+2026-12-04T07:27:05.885Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:05.888Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:05.889Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:05.889Z pw:api => locator.count started
+2026-12-04T07:27:05.892Z pw:api <= locator.count succeeded
+2026-12-04T07:27:05.893Z pw:api => locator.textContent started
+2026-12-04T07:27:05.893Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:05.895Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问题格式有误，请检查后重新发送。</p>
+2026-12-04T07:27:05.895Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:05.895Z pw:api => page.screenshot started
+2026-12-04T07:27:05.896Z pw:api taking page screenshot
+2026-12-04T07:27:05.896Z pw:api   disabled all CSS animations
+2026-12-04T07:27:05.897Z pw:api waiting for fonts to load...
+2026-12-04T07:27:05.898Z pw:api fonts loaded
+2026-12-04T07:27:05.952Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:05.954Z pw:api => locator.click started
+2026-12-04T07:27:05.955Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:05.958Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:05.960Z pw:api attempting click action
+2026-12-04T07:27:05.960Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:05.975Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:05.975Z pw:api   scrolling into view if needed
+2026-12-04T07:27:05.976Z pw:api   done scrolling
+2026-12-04T07:27:05.978Z pw:api   performing click action
+2026-12-04T07:27:05.984Z pw:api => route.fulfill started
+2026-12-04T07:27:05.985Z pw:api   click action done
+2026-12-04T07:27:05.985Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:05.986Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:05.986Z pw:api   navigations have finished
+2026-12-04T07:27:05.987Z pw:api <= locator.click succeeded
+2026-12-04T07:27:05.987Z pw:api => locator.waitFor started
+2026-12-04T07:27:05.988Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.023Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">请求过于频繁，请稍等一会儿再发送。</p>
+2026-12-04T07:27:06.023Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.023Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.024Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.026Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.026Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.027Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.027Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.029Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.029Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.030Z pw:api => locator.count started
+2026-12-04T07:27:06.033Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.033Z pw:api => locator.textContent started
+2026-12-04T07:27:06.033Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.035Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">请求过于频繁，请稍等一会儿再发送。</p>
+2026-12-04T07:27:06.035Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.035Z pw:api => page.screenshot started
+2026-12-04T07:27:06.035Z pw:api taking page screenshot
+2026-12-04T07:27:06.036Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.038Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.040Z pw:api fonts loaded
+2026-12-04T07:27:06.119Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.122Z pw:api => locator.click started
+2026-12-04T07:27:06.122Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.128Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.130Z pw:api attempting click action
+2026-12-04T07:27:06.130Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.159Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.159Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.161Z pw:api   done scrolling
+2026-12-04T07:27:06.166Z pw:api   performing click action
+2026-12-04T07:27:06.174Z pw:api => route.fulfill started
+2026-12-04T07:27:06.176Z pw:api   click action done
+2026-12-04T07:27:06.176Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.178Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.179Z pw:api   navigations have finished
+2026-12-04T07:27:06.180Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.181Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.181Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.186Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问答服务暂时遇到问题，请稍后重试。</p>
+2026-12-04T07:27:06.186Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.186Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.186Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.188Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.188Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.188Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.188Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.190Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.190Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.190Z pw:api => locator.count started
+2026-12-04T07:27:06.191Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.191Z pw:api => locator.textContent started
+2026-12-04T07:27:06.192Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.194Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问答服务暂时遇到问题，请稍后重试。</p>
+2026-12-04T07:27:06.194Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.194Z pw:api => page.screenshot started
+2026-12-04T07:27:06.194Z pw:api taking page screenshot
+2026-12-04T07:27:06.194Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.196Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.197Z pw:api fonts loaded
+2026-12-04T07:27:06.294Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.298Z pw:api => locator.click started
+2026-12-04T07:27:06.298Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.302Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.303Z pw:api attempting click action
+2026-12-04T07:27:06.303Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.326Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.326Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.327Z pw:api   done scrolling
+2026-12-04T07:27:06.330Z pw:api   performing click action
+2026-12-04T07:27:06.334Z pw:api => route.fulfill started
+2026-12-04T07:27:06.334Z pw:api   click action done
+2026-12-04T07:27:06.334Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.335Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.335Z pw:api   navigations have finished
+2026-12-04T07:27:06.335Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.335Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.335Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.364Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问答模型暂时不可用，请稍后重试。</p>
+2026-12-04T07:27:06.364Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.365Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.365Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.367Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.367Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.367Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.368Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.370Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.370Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.370Z pw:api => locator.count started
+2026-12-04T07:27:06.372Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.372Z pw:api => locator.textContent started
+2026-12-04T07:27:06.373Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.374Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问答模型暂时不可用，请稍后重试。</p>
+2026-12-04T07:27:06.374Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.375Z pw:api => page.screenshot started
+2026-12-04T07:27:06.375Z pw:api taking page screenshot
+2026-12-04T07:27:06.375Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.377Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.377Z pw:api fonts loaded
+2026-12-04T07:27:06.446Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.450Z pw:api => locator.click started
+2026-12-04T07:27:06.450Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.454Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.455Z pw:api attempting click action
+2026-12-04T07:27:06.455Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.476Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.476Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.477Z pw:api   done scrolling
+2026-12-04T07:27:06.480Z pw:api   performing click action
+2026-12-04T07:27:06.487Z pw:api => route.fulfill started
+2026-12-04T07:27:06.488Z pw:api   click action done
+2026-12-04T07:27:06.488Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.489Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.489Z pw:api   navigations have finished
+2026-12-04T07:27:06.490Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.490Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.490Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.528Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">资料服务暂时不可用，请稍后重试。</p>
+2026-12-04T07:27:06.528Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.528Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.529Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.530Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.530Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.530Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.531Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.533Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.533Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.533Z pw:api => locator.count started
+2026-12-04T07:27:06.535Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.535Z pw:api => locator.textContent started
+2026-12-04T07:27:06.535Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.536Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">资料服务暂时不可用，请稍后重试。</p>
+2026-12-04T07:27:06.536Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.537Z pw:api => page.screenshot started
+2026-12-04T07:27:06.537Z pw:api taking page screenshot
+2026-12-04T07:27:06.537Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.538Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.539Z pw:api fonts loaded
+2026-12-04T07:27:06.591Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.594Z pw:api => locator.click started
+2026-12-04T07:27:06.595Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.599Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.600Z pw:api attempting click action
+2026-12-04T07:27:06.600Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.625Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.625Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.626Z pw:api   done scrolling
+2026-12-04T07:27:06.628Z pw:api   performing click action
+2026-12-04T07:27:06.633Z pw:api => route.fulfill started
+2026-12-04T07:27:06.633Z pw:api   click action done
+2026-12-04T07:27:06.633Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.634Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.634Z pw:api   navigations have finished
+2026-12-04T07:27:06.634Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.635Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.635Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.668Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问答服务还未就绪，请稍后重试。</p>
+2026-12-04T07:27:06.669Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.669Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.670Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.672Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.673Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.673Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.673Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.677Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.677Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.677Z pw:api => locator.count started
+2026-12-04T07:27:06.680Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.680Z pw:api => locator.textContent started
+2026-12-04T07:27:06.681Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.683Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问答服务还未就绪，请稍后重试。</p>
+2026-12-04T07:27:06.683Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.684Z pw:api => page.screenshot started
+2026-12-04T07:27:06.684Z pw:api taking page screenshot
+2026-12-04T07:27:06.684Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.687Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.688Z pw:api fonts loaded
+2026-12-04T07:27:06.783Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.788Z pw:api => locator.click started
+2026-12-04T07:27:06.788Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.794Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.796Z pw:api attempting click action
+2026-12-04T07:27:06.796Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.809Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.809Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.810Z pw:api   done scrolling
+2026-12-04T07:27:06.814Z pw:api   performing click action
+2026-12-04T07:27:06.822Z pw:api => route.fulfill started
+2026-12-04T07:27:06.822Z pw:api   click action done
+2026-12-04T07:27:06.822Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.824Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.825Z pw:api   navigations have finished
+2026-12-04T07:27:06.826Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.826Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.827Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.834Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">回答等待超时，请稍后重试。</p>
+2026-12-04T07:27:06.835Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.835Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.835Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.838Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.838Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.838Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.838Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.843Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.843Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.844Z pw:api => locator.count started
+2026-12-04T07:27:06.846Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.847Z pw:api => locator.textContent started
+2026-12-04T07:27:06.848Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.851Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">回答等待超时，请稍后重试。</p>
+2026-12-04T07:27:06.852Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.852Z pw:api => page.screenshot started
+2026-12-04T07:27:06.853Z pw:api taking page screenshot
+2026-12-04T07:27:06.853Z pw:api   disabled all CSS animations
+2026-12-04T07:27:06.855Z pw:api waiting for fonts to load...
+2026-12-04T07:27:06.855Z pw:api fonts loaded
+2026-12-04T07:27:06.902Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:06.904Z pw:api => locator.click started
+2026-12-04T07:27:06.904Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.907Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.907Z pw:api attempting click action
+2026-12-04T07:27:06.907Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:06.926Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:06.926Z pw:api   scrolling into view if needed
+2026-12-04T07:27:06.926Z pw:api   done scrolling
+2026-12-04T07:27:06.928Z pw:api   performing click action
+2026-12-04T07:27:06.934Z pw:api => route.fulfill started
+2026-12-04T07:27:06.934Z pw:api   click action done
+2026-12-04T07:27:06.934Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:06.935Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:06.935Z pw:api   navigations have finished
+2026-12-04T07:27:06.935Z pw:api <= locator.click succeeded
+2026-12-04T07:27:06.935Z pw:api => locator.waitFor started
+2026-12-04T07:27:06.936Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:06.967Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问答接口没有返回有效的会话编号，请稍后重试。</p>
+2026-12-04T07:27:06.968Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:06.968Z pw:api => locator.inputValue started
+2026-12-04T07:27:06.969Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:06.972Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:06.972Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:06.972Z pw:api => locator.isEnabled started
+2026-12-04T07:27:06.972Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.976Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.977Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:06.977Z pw:api => locator.count started
+2026-12-04T07:27:06.979Z pw:api <= locator.count succeeded
+2026-12-04T07:27:06.980Z pw:api => locator.textContent started
+2026-12-04T07:27:06.980Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:06.983Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问答接口没有返回有效的会话编号，请稍后重试。</p>
+2026-12-04T07:27:06.983Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:06.984Z pw:api => locator.click started
+2026-12-04T07:27:06.984Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:06.988Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:06.990Z pw:api attempting click action
+2026-12-04T07:27:06.991Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:07.025Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:07.025Z pw:api   scrolling into view if needed
+2026-12-04T07:27:07.026Z pw:api   done scrolling
+2026-12-04T07:27:07.027Z pw:api   performing click action
+2026-12-04T07:27:07.031Z pw:api => route.fulfill started
+2026-12-04T07:27:07.032Z pw:api   click action done
+2026-12-04T07:27:07.032Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:07.032Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:07.032Z pw:api   navigations have finished
+2026-12-04T07:27:07.032Z pw:api <= locator.click succeeded
+2026-12-04T07:27:07.033Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.033Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:07.057Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">问答接口返回了无效或空数据，请稍后重试。</p>
+2026-12-04T07:27:07.058Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.058Z pw:api => locator.inputValue started
+2026-12-04T07:27:07.058Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.060Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.060Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:07.060Z pw:api => locator.isEnabled started
+2026-12-04T07:27:07.061Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:07.064Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:07.064Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:07.064Z pw:api => locator.count started
+2026-12-04T07:27:07.066Z pw:api <= locator.count succeeded
+2026-12-04T07:27:07.066Z pw:api => locator.textContent started
+2026-12-04T07:27:07.067Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:07.069Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">问答接口返回了无效或空数据，请稍后重试。</p>
+2026-12-04T07:27:07.069Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:07.069Z pw:api => locator.click started
+2026-12-04T07:27:07.069Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:07.072Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:07.072Z pw:api attempting click action
+2026-12-04T07:27:07.072Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:07.092Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:07.092Z pw:api   scrolling into view if needed
+2026-12-04T07:27:07.093Z pw:api   done scrolling
+2026-12-04T07:27:07.095Z pw:api   performing click action
+2026-12-04T07:27:07.100Z pw:api => route.abort started
+2026-12-04T07:27:07.100Z pw:api   click action done
+2026-12-04T07:27:07.100Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:07.101Z pw:api <= route.abort succeeded
+2026-12-04T07:27:07.101Z pw:api   navigations have finished
+2026-12-04T07:27:07.101Z pw:api <= locator.click succeeded
+2026-12-04T07:27:07.101Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.101Z pw:api waiting for locator('#ask-status').filter({ hasText: /重试|重新发送|再发送|无法连接后端/ }) to be visible
+2026-12-04T07:27:07.137Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">无法连接后端，请检查网络或服务是否已启动。</p>
+2026-12-04T07:27:07.137Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.137Z pw:api => locator.inputValue started
+2026-12-04T07:27:07.137Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.139Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.139Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:07.139Z pw:api => locator.isEnabled started
+2026-12-04T07:27:07.140Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:07.143Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:07.143Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:07.144Z pw:api => locator.count started
+2026-12-04T07:27:07.146Z pw:api <= locator.count succeeded
+2026-12-04T07:27:07.146Z pw:api => locator.textContent started
+2026-12-04T07:27:07.146Z pw:api waiting for locator('#ask-status')
+2026-12-04T07:27:07.148Z pw:api   locator resolved to <p role="status" id="ask-status" class="student-request-status">无法连接后端，请检查网络或服务是否已启动。</p>
+2026-12-04T07:27:07.149Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:07.149Z pw:api => locator.click started
+2026-12-04T07:27:07.149Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:07.153Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:07.155Z pw:api attempting click action
+2026-12-04T07:27:07.155Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:07.159Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:07.159Z pw:api   scrolling into view if needed
+2026-12-04T07:27:07.160Z pw:api   done scrolling
+2026-12-04T07:27:07.163Z pw:api   performing click action
+2026-12-04T07:27:07.167Z pw:api => route.fulfill started
+2026-12-04T07:27:07.168Z pw:api   click action done
+2026-12-04T07:27:07.168Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:07.169Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:07.169Z pw:api   navigations have finished
+2026-12-04T07:27:07.169Z pw:api <= locator.click succeeded
+2026-12-04T07:27:07.170Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.170Z pw:api waiting for locator('.student-turn').nth(3).getByRole('heading', { name: '已回答', exact: true }) to be visible
+2026-12-04T07:27:07.205Z pw:api   locator resolved to visible <h2>已回答</h2>
+2026-12-04T07:27:07.206Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.206Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.207Z pw:api waiting for locator('.student-turn').nth(3).getByText('回答依据：证据不足', { exact: true }) to be visible
+2026-12-04T07:27:07.211Z pw:api   locator resolved to visible <p class="student-answer-mode">回答依据：证据不足</p>
+2026-12-04T07:27:07.212Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.212Z pw:api => page.setViewportSize started
+2026-12-04T07:27:07.214Z pw:api <= page.setViewportSize succeeded
+2026-12-04T07:27:07.214Z pw:api => locator.boundingBox started
+2026-12-04T07:27:07.215Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.218Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.242Z pw:api <= locator.boundingBox succeeded
+2026-12-04T07:27:07.242Z pw:api => page.evaluate started
+2026-12-04T07:27:07.246Z pw:api <= page.evaluate succeeded
+2026-12-04T07:27:07.247Z pw:api => locator.evaluate started
+2026-12-04T07:27:07.247Z pw:api waiting for locator('#ask-result')
+2026-12-04T07:27:07.252Z pw:api   locator resolved to visible <section role="log" id="ask-result" aria-label="问答记录" class="student-thread">…</section>
+2026-12-04T07:27:07.262Z pw:api <= locator.evaluate succeeded
+2026-12-04T07:27:07.262Z pw:api => page.screenshot started
+2026-12-04T07:27:07.263Z pw:api taking page screenshot
+2026-12-04T07:27:07.263Z pw:api   disabled all CSS animations
+2026-12-04T07:27:07.265Z pw:api waiting for fonts to load...
+2026-12-04T07:27:07.267Z pw:api fonts loaded
+2026-12-04T07:27:07.360Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:07.363Z pw:api => locator.evaluate started
+2026-12-04T07:27:07.363Z pw:api waiting for locator('#ask-result')
+2026-12-04T07:27:07.365Z pw:api   locator resolved to visible <section role="log" id="ask-result" aria-label="问答记录" class="student-thread">…</section>
+2026-12-04T07:27:07.368Z pw:api <= locator.evaluate succeeded
+2026-12-04T07:27:07.368Z pw:api => page.screenshot started
+2026-12-04T07:27:07.368Z pw:api taking page screenshot
+2026-12-04T07:27:07.368Z pw:api   disabled all CSS animations
+2026-12-04T07:27:07.369Z pw:api waiting for fonts to load...
+2026-12-04T07:27:07.370Z pw:api fonts loaded
+2026-12-04T07:27:07.413Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:07.415Z pw:api => locator.boundingBox started
+2026-12-04T07:27:07.416Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.418Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.421Z pw:api <= locator.boundingBox succeeded
+2026-12-04T07:27:07.421Z pw:api => page.evaluate started
+2026-12-04T07:27:07.422Z pw:api <= page.evaluate succeeded
+2026-12-04T07:27:07.422Z pw:api => page.setViewportSize started
+2026-12-04T07:27:07.431Z pw:api <= page.setViewportSize succeeded
+2026-12-04T07:27:07.432Z pw:api => locator.boundingBox started
+2026-12-04T07:27:07.432Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.438Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.445Z pw:api <= locator.boundingBox succeeded
+2026-12-04T07:27:07.446Z pw:api => page.evaluate started
+2026-12-04T07:27:07.448Z pw:api <= page.evaluate succeeded
+2026-12-04T07:27:07.449Z pw:api => locator.evaluate started
+2026-12-04T07:27:07.449Z pw:api waiting for locator('#ask-result')
+2026-12-04T07:27:07.452Z pw:api   locator resolved to visible <section role="log" id="ask-result" aria-label="问答记录" class="student-thread">…</section>
+2026-12-04T07:27:07.459Z pw:api <= locator.evaluate succeeded
+2026-12-04T07:27:07.461Z pw:api => page.screenshot started
+2026-12-04T07:27:07.461Z pw:api taking page screenshot
+2026-12-04T07:27:07.461Z pw:api   disabled all CSS animations
+2026-12-04T07:27:07.463Z pw:api waiting for fonts to load...
+2026-12-04T07:27:07.464Z pw:api fonts loaded
+2026-12-04T07:27:07.551Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:07.553Z pw:api => locator.evaluate started
+2026-12-04T07:27:07.553Z pw:api waiting for locator('#ask-result')
+2026-12-04T07:27:07.557Z pw:api   locator resolved to visible <section role="log" id="ask-result" aria-label="问答记录" class="student-thread">…</section>
+2026-12-04T07:27:07.561Z pw:api <= locator.evaluate succeeded
+2026-12-04T07:27:07.562Z pw:api => page.screenshot started
+2026-12-04T07:27:07.562Z pw:api taking page screenshot
+2026-12-04T07:27:07.562Z pw:api   disabled all CSS animations
+2026-12-04T07:27:07.563Z pw:api waiting for fonts to load...
+2026-12-04T07:27:07.564Z pw:api fonts loaded
+2026-12-04T07:27:07.658Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:07.661Z pw:api => locator.boundingBox started
+2026-12-04T07:27:07.661Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.664Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:07.670Z pw:api <= locator.boundingBox succeeded
+2026-12-04T07:27:07.670Z pw:api => page.evaluate started
+2026-12-04T07:27:07.673Z pw:api <= page.evaluate succeeded
+2026-12-04T07:27:07.673Z pw:api => locator.click started
+2026-12-04T07:27:07.674Z pw:api waiting for getByRole('button', { name: /新建对话/ })
+2026-12-04T07:27:07.684Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:07.686Z pw:api attempting click action
+2026-12-04T07:27:07.686Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:07.709Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:07.709Z pw:api   scrolling into view if needed
+2026-12-04T07:27:07.710Z pw:api   done scrolling
+2026-12-04T07:27:07.714Z pw:api   performing click action
+2026-12-04T07:27:07.723Z pw:api   click action done
+2026-12-04T07:27:07.723Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:07.724Z pw:api   navigations have finished
+2026-12-04T07:27:07.724Z pw:api <= locator.click succeeded
+2026-12-04T07:27:07.725Z pw:api => locator.count started
+2026-12-04T07:27:07.728Z pw:api <= locator.count succeeded
+2026-12-04T07:27:07.729Z pw:api => locator.fill started
+2026-12-04T07:27:07.729Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.733Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:07.735Z pw:api   fill("新问题")
+2026-12-04T07:27:07.735Z pw:api attempting fill action
+2026-12-04T07:27:07.735Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:07.740Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:07.741Z pw:api => locator.click started
+2026-12-04T07:27:07.742Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:07.746Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:07.748Z pw:api attempting click action
+2026-12-04T07:27:07.748Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:07.776Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:07.776Z pw:api   scrolling into view if needed
+2026-12-04T07:27:07.778Z pw:api   done scrolling
+2026-12-04T07:27:07.783Z pw:api   performing click action
+2026-12-04T07:27:07.792Z pw:api => route.fulfill started
+2026-12-04T07:27:07.792Z pw:api   click action done
+2026-12-04T07:27:07.792Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:07.793Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:07.794Z pw:api   navigations have finished
+2026-12-04T07:27:07.794Z pw:api <= locator.click succeeded
+2026-12-04T07:27:07.794Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.795Z pw:api waiting for getByRole('heading', { name: '模拟回答', exact: true }) to be visible
+2026-12-04T07:27:07.800Z pw:api   locator resolved to visible <h2>模拟回答</h2>
+2026-12-04T07:27:07.800Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.800Z pw:api => locator.count started
+2026-12-04T07:27:07.802Z pw:api <= locator.count succeeded
+2026-12-04T07:27:07.802Z pw:api => page.route started
+2026-12-04T07:27:07.802Z pw:api <= page.route succeeded
+2026-12-04T07:27:07.802Z pw:api => page.reload started
+2026-12-04T07:27:07.803Z pw:api waiting for navigation until "domcontentloaded"
+2026-12-04T07:27:07.831Z pw:api   "commit" event fired
+2026-12-04T07:27:07.831Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:27:07.831Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:27:07.877Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:27:07.877Z pw:api <= page.reload succeeded
+2026-12-04T07:27:07.879Z pw:api   "load" event fired
+2026-12-04T07:27:07.905Z pw:api <= page.waitForRequest succeeded
+2026-12-04T07:27:07.906Z pw:api => locator.isVisible started
+2026-12-04T07:27:07.907Z pw:api   checking visibility of locator('#student-startup')
+2026-12-04T07:27:07.938Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:27:07.938Z pw:api => locator.isVisible started
+2026-12-04T07:27:07.939Z pw:api   checking visibility of locator('#demo-entry')
+2026-12-04T07:27:07.940Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:27:07.941Z pw:api => locator.isVisible started
+2026-12-04T07:27:07.941Z pw:api   checking visibility of locator('#ask-input')
+2026-12-04T07:27:07.946Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:27:07.946Z pw:api => locator.waitFor started
+2026-12-04T07:27:07.947Z pw:api => route.continue started
+2026-12-04T07:27:07.947Z pw:api waiting for locator('#ask-input') to be visible
+2026-12-04T07:27:07.949Z pw:api <= route.continue succeeded
+2026-12-04T07:27:07.953Z pw:api   locator resolved to hidden <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:07.976Z pw:api => route.fulfill started
+2026-12-04T07:27:07.978Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:07.981Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:07.981Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:07.981Z pw:api => locator.isVisible started
+2026-12-04T07:27:07.982Z pw:api   checking visibility of locator('#student-startup')
+2026-12-04T07:27:07.983Z pw:api <= locator.isVisible succeeded
+2026-12-04T07:27:07.983Z pw:api => locator.count started
+2026-12-04T07:27:07.984Z pw:api <= locator.count succeeded
+2026-12-04T07:27:07.984Z pw:api => locator.fill started
+2026-12-04T07:27:07.985Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:07.987Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:07.989Z pw:api   fill("刷新后的问题")
+2026-12-04T07:27:07.989Z pw:api attempting fill action
+2026-12-04T07:27:07.989Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:07.995Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:07.995Z pw:api => locator.click started
+2026-12-04T07:27:07.995Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:08.003Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:08.004Z pw:api attempting click action
+2026-12-04T07:27:08.005Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:08.027Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:08.027Z pw:api   scrolling into view if needed
+2026-12-04T07:27:08.029Z pw:api   done scrolling
+2026-12-04T07:27:08.034Z pw:api   performing click action
+2026-12-04T07:27:08.043Z pw:api => route.fulfill started
+2026-12-04T07:27:08.045Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:08.045Z pw:api   click action done
+2026-12-04T07:27:08.045Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:08.053Z pw:api   navigations have finished
+2026-12-04T07:27:08.053Z pw:api <= locator.click succeeded
+2026-12-04T07:27:08.053Z pw:api => locator.waitFor started
+2026-12-04T07:27:08.054Z pw:api waiting for locator('.student-turn').first() to be visible
+2026-12-04T07:27:08.056Z pw:api   locator resolved to visible <article class="student-turn">…</article>
+2026-12-04T07:27:08.056Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:08.056Z pw:api => locator.click started
+2026-12-04T07:27:08.056Z pw:api waiting for getByRole('button', { name: /新建对话/ })
+2026-12-04T07:27:08.060Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:08.061Z pw:api attempting click action
+2026-12-04T07:27:08.061Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:08.093Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:08.094Z pw:api   scrolling into view if needed
+2026-12-04T07:27:08.095Z pw:api   done scrolling
+2026-12-04T07:27:08.099Z pw:api   performing click action
+2026-12-04T07:27:08.112Z pw:api   click action done
+2026-12-04T07:27:08.112Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:08.114Z pw:api   navigations have finished
+2026-12-04T07:27:08.114Z pw:api <= locator.click succeeded
+2026-12-04T07:27:08.115Z pw:api => page.screenshot started
+2026-12-04T07:27:08.115Z pw:api taking page screenshot
+2026-12-04T07:27:08.115Z pw:api   disabled all CSS animations
+2026-12-04T07:27:08.119Z pw:api waiting for fonts to load...
+2026-12-04T07:27:08.121Z pw:api fonts loaded
+2026-12-04T07:27:08.210Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:08.212Z pw:api => locator.fill started
+2026-12-04T07:27:08.213Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:08.215Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:08.216Z pw:api   fill("字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字")
+2026-12-04T07:27:08.216Z pw:api attempting fill action
+2026-12-04T07:27:08.217Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:08.224Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:08.224Z pw:api => locator.click started
+2026-12-04T07:27:08.224Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:08.235Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:08.238Z pw:api attempting click action
+2026-12-04T07:27:08.238Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:08.259Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:08.259Z pw:api   scrolling into view if needed
+2026-12-04T07:27:08.260Z pw:api   done scrolling
+2026-12-04T07:27:08.263Z pw:api   performing click action
+2026-12-04T07:27:08.276Z pw:api => route.fulfill started
+2026-12-04T07:27:08.276Z pw:api   click action done
+2026-12-04T07:27:08.276Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:08.277Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:08.278Z pw:api   navigations have finished
+2026-12-04T07:27:08.278Z pw:api <= locator.click succeeded
+2026-12-04T07:27:08.279Z pw:api => locator.waitFor started
+2026-12-04T07:27:08.279Z pw:api waiting for getByText('长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。', { exact: true }) to be visible
+2026-12-04T07:27:08.291Z pw:api   locator resolved to visible <p>长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长文本测试内容。长…</p>
+2026-12-04T07:27:08.291Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:08.291Z pw:api => page.evaluate started
+2026-12-04T07:27:08.301Z pw:api <= page.evaluate succeeded
+2026-12-04T07:27:08.301Z pw:api => page.screenshot started
+2026-12-04T07:27:08.302Z pw:api taking page screenshot
+2026-12-04T07:27:08.302Z pw:api   disabled all CSS animations
+2026-12-04T07:27:08.306Z pw:api waiting for fonts to load...
+2026-12-04T07:27:08.307Z pw:api fonts loaded
+2026-12-04T07:27:08.411Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:08.415Z pw:api => locator.fill started
+2026-12-04T07:27:08.415Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:08.418Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:08.420Z pw:api   fill("刷新中测试")
+2026-12-04T07:27:08.420Z pw:api attempting fill action
+2026-12-04T07:27:08.420Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:08.424Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:08.424Z pw:api => locator.click started
+2026-12-04T07:27:08.424Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:08.429Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:08.430Z pw:api attempting click action
+2026-12-04T07:27:08.430Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:08.459Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:08.459Z pw:api   scrolling into view if needed
+2026-12-04T07:27:08.460Z pw:api   done scrolling
+2026-12-04T07:27:08.464Z pw:api   performing click action
+2026-12-04T07:27:08.471Z pw:api   click action done
+2026-12-04T07:27:08.471Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:08.471Z pw:api   navigations have finished
+2026-12-04T07:27:08.471Z pw:api <= locator.click succeeded
+2026-12-04T07:27:08.471Z pw:api => locator.waitFor started
+2026-12-04T07:27:08.472Z pw:api waiting for getByText('正在请求回答…', { exact: true }) to be visible
+2026-12-04T07:27:08.474Z pw:api   locator resolved to visible <p role="status" id="ask-status" class="student-request-status">正在请求回答…</p>
+2026-12-04T07:27:08.474Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:08.475Z pw:api => locator.isDisabled started
+2026-12-04T07:27:08.475Z pw:api waiting for getByRole('button', { name: /新建对话/ })
+2026-12-04T07:27:08.478Z pw:api   locator resolved to <button disabled id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:08.479Z pw:api <= locator.isDisabled succeeded
+2026-12-04T07:27:08.479Z pw:api => page.reload started
+2026-12-04T07:27:08.479Z pw:api waiting for navigation until "load"
+2026-12-04T07:27:08.501Z pw:api   "commit" event fired
+2026-12-04T07:27:08.501Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:27:08.501Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:27:08.540Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:27:08.541Z pw:api   "load" event fired
+2026-12-04T07:27:08.542Z pw:api <= page.reload succeeded
+2026-12-04T07:27:08.542Z pw:api => locator.waitFor started
+2026-12-04T07:27:08.542Z pw:api => route.fulfill started
+2026-12-04T07:27:08.543Z pw:api waiting for locator('#ask-input') to be visible
+2026-12-04T07:27:08.551Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:08.573Z pw:api   locator resolved to hidden <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:08.577Z pw:api =>  started
+2026-12-04T07:27:08.578Z pw:api <=  succeeded
+2026-12-04T07:27:08.593Z pw:api => route.fulfill started
+2026-12-04T07:27:08.594Z pw:api <= route.fulfill succeeded
+2026-12-04T07:27:08.595Z pw:api   locator resolved to visible <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:08.595Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:08.596Z pw:api => locator.isEnabled started
+2026-12-04T07:27:08.596Z pw:api waiting for getByRole('button', { name: '发送', exact: true })
+2026-12-04T07:27:08.603Z pw:api   locator resolved to <button type="submit" id="ask-button">发送</button>
+2026-12-04T07:27:08.603Z pw:api <= locator.isEnabled succeeded
+2026-12-04T07:27:08.603Z pw:api => locator.count started
+2026-12-04T07:27:08.605Z pw:api <= locator.count succeeded
+2026-12-04T07:27:08.605Z pw:api => page.screenshot started
+2026-12-04T07:27:08.605Z pw:api taking page screenshot
+2026-12-04T07:27:08.605Z pw:api   disabled all CSS animations
+2026-12-04T07:27:08.606Z pw:api waiting for fonts to load...
+2026-12-04T07:27:08.607Z pw:api fonts loaded
+2026-12-04T07:27:08.698Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:08.701Z pw:api => browser.newContext started
+2026-12-04T07:27:08.713Z pw:api <= browser.newContext succeeded
+2026-12-04T07:27:08.713Z pw:api => browserContext.newPage started
+2026-12-04T07:27:09.062Z pw:api <= browserContext.newPage succeeded
+2026-12-04T07:27:09.063Z pw:api => page.goto started
+2026-12-04T07:27:09.063Z pw:api navigating to "http://127.0.0.1:5197/?preview=1", waiting until "load"
+2026-12-04T07:27:09.082Z pw:api   "commit" event fired
+2026-12-04T07:27:09.082Z pw:api   navigated to "http://127.0.0.1:5197/?preview=1"
+2026-12-04T07:27:09.098Z pw:api   "networkidle" event fired
+2026-12-04T07:27:09.117Z pw:api   "domcontentloaded" event fired
+2026-12-04T07:27:09.119Z pw:api   "load" event fired
+2026-12-04T07:27:09.119Z pw:api <= page.goto succeeded
+2026-12-04T07:27:09.121Z pw:api => locator.fill started
+2026-12-04T07:27:09.121Z pw:api waiting for getByLabel('用户名', { exact: true })
+2026-12-04T07:27:09.230Z pw:api   locator resolved to <input required="" id="demo-account" placeholder="请输入用户名" aria-describedby="demo-feedback"/>
+2026-12-04T07:27:09.231Z pw:api   fill("demo")
+2026-12-04T07:27:09.231Z pw:api attempting fill action
+2026-12-04T07:27:09.231Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.237Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.237Z pw:api => locator.fill started
+2026-12-04T07:27:09.238Z pw:api waiting for getByLabel('密码', { exact: true })
+2026-12-04T07:27:09.240Z pw:api   locator resolved to <input required="" type="password" id="demo-password" autocomplete="off" inputmode="numeric" placeholder="请输入密码" aria-describedby="demo-feedback"/>
+2026-12-04T07:27:09.241Z pw:api   fill("123456")
+2026-12-04T07:27:09.241Z pw:api attempting fill action
+2026-12-04T07:27:09.241Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.246Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.246Z pw:api => locator.click started
+2026-12-04T07:27:09.247Z pw:api waiting for getByRole('button', { name: '登录', exact: true })
+2026-12-04T07:27:09.252Z pw:api   locator resolved to <button type="submit" id="demo-submit">…</button>
+2026-12-04T07:27:09.253Z pw:api attempting click action
+2026-12-04T07:27:09.253Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.275Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.276Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.276Z pw:api   done scrolling
+2026-12-04T07:27:09.280Z pw:api   performing click action
+2026-12-04T07:27:09.285Z pw:api   click action done
+2026-12-04T07:27:09.285Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.286Z pw:api   navigations have finished
+2026-12-04T07:27:09.286Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.286Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.286Z pw:api waiting for getByText('后端已连接', { exact: true }) to be visible
+2026-12-04T07:27:09.338Z pw:api   navigated to "http://127.0.0.1:5197/"
+2026-12-04T07:27:09.400Z pw:api   locator resolved to visible <span id="health-text">后端已连接</span>
+2026-12-04T07:27:09.400Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.401Z pw:api => locator.click started
+2026-12-04T07:27:09.401Z pw:api waiting for locator('#new-chat')
+2026-12-04T07:27:09.406Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:09.407Z pw:api attempting click action
+2026-12-04T07:27:09.407Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.443Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.443Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.444Z pw:api   done scrolling
+2026-12-04T07:27:09.445Z pw:api   performing click action
+2026-12-04T07:27:09.449Z pw:api   click action done
+2026-12-04T07:27:09.449Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.450Z pw:api   navigations have finished
+2026-12-04T07:27:09.450Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.450Z pw:api => locator.click started
+2026-12-04T07:27:09.450Z pw:api waiting for getByRole('button', { name: /竞赛认定/ })
+2026-12-04T07:27:09.453Z pw:api   locator resolved to <button type="button" data-query="我参加的竞赛可以认定创新学分吗？">…</button>
+2026-12-04T07:27:09.454Z pw:api attempting click action
+2026-12-04T07:27:09.454Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.476Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.476Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.477Z pw:api   done scrolling
+2026-12-04T07:27:09.479Z pw:api   performing click action
+2026-12-04T07:27:09.483Z pw:api   click action done
+2026-12-04T07:27:09.483Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.484Z pw:api   navigations have finished
+2026-12-04T07:27:09.484Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.484Z pw:api => locator.inputValue started
+2026-12-04T07:27:09.484Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.486Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:09.486Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:09.486Z pw:api => locator.count started
+2026-12-04T07:27:09.487Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.487Z pw:api => locator.fill started
+2026-12-04T07:27:09.488Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.489Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:09.489Z pw:api   fill("我参加的竞赛可以认定创新学分吗？")
+2026-12-04T07:27:09.489Z pw:api attempting fill action
+2026-12-04T07:27:09.489Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.490Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.491Z pw:api => locator.press started
+2026-12-04T07:27:09.491Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.494Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:09.495Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:09.499Z pw:api <= locator.press succeeded
+2026-12-04T07:27:09.512Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:09.512Z pw:api => response.json started
+2026-12-04T07:27:09.515Z pw:api <= response.json succeeded
+2026-12-04T07:27:09.515Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.516Z pw:api waiting for locator('.student-turn').first().getByRole('heading', { name: '需要补充信息', exact: true }) to be visible
+2026-12-04T07:27:09.518Z pw:api   locator resolved to visible <h2>需要补充信息</h2>
+2026-12-04T07:27:09.518Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.518Z pw:api => locator.allTextContents started
+2026-12-04T07:27:09.536Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:09.536Z pw:api => locator.count started
+2026-12-04T07:27:09.537Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.537Z pw:api => page.screenshot started
+2026-12-04T07:27:09.537Z pw:api taking page screenshot
+2026-12-04T07:27:09.537Z pw:api   disabled all CSS animations
+2026-12-04T07:27:09.538Z pw:api waiting for fonts to load...
+2026-12-04T07:27:09.539Z pw:api fonts loaded
+2026-12-04T07:27:09.633Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:09.636Z pw:api => locator.count started
+2026-12-04T07:27:09.639Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.639Z pw:api => locator.fill started
+2026-12-04T07:27:09.639Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.644Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:09.646Z pw:api   fill("我的作品名称是基于多源数据的城市交通流量预测。")
+2026-12-04T07:27:09.646Z pw:api attempting fill action
+2026-12-04T07:27:09.646Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.649Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.649Z pw:api => locator.press started
+2026-12-04T07:27:09.650Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.651Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:09.652Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:09.654Z pw:api <= locator.press succeeded
+2026-12-04T07:27:09.660Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:09.660Z pw:api => response.json started
+2026-12-04T07:27:09.662Z pw:api <= response.json succeeded
+2026-12-04T07:27:09.662Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.662Z pw:api waiting for locator('.student-turn').nth(1).getByRole('heading', { name: '需要补充信息', exact: true }) to be visible
+2026-12-04T07:27:09.664Z pw:api   locator resolved to visible <h2>需要补充信息</h2>
+2026-12-04T07:27:09.664Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.664Z pw:api => locator.allTextContents started
+2026-12-04T07:27:09.666Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:09.666Z pw:api => locator.count started
+2026-12-04T07:27:09.667Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.667Z pw:api => locator.click started
+2026-12-04T07:27:09.667Z pw:api waiting for locator('#new-chat')
+2026-12-04T07:27:09.669Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:09.669Z pw:api attempting click action
+2026-12-04T07:27:09.670Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.692Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.692Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.693Z pw:api   done scrolling
+2026-12-04T07:27:09.696Z pw:api   performing click action
+2026-12-04T07:27:09.699Z pw:api   click action done
+2026-12-04T07:27:09.699Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.699Z pw:api   navigations have finished
+2026-12-04T07:27:09.699Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.699Z pw:api => locator.click started
+2026-12-04T07:27:09.700Z pw:api waiting for getByRole('button', { name: /奖学金申请/ })
+2026-12-04T07:27:09.702Z pw:api   locator resolved to <button type="button" data-query="申请校级奖学金需要满足什么条件？">…</button>
+2026-12-04T07:27:09.702Z pw:api attempting click action
+2026-12-04T07:27:09.702Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.726Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.727Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.728Z pw:api   done scrolling
+2026-12-04T07:27:09.731Z pw:api   performing click action
+2026-12-04T07:27:09.735Z pw:api   click action done
+2026-12-04T07:27:09.735Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.735Z pw:api   navigations have finished
+2026-12-04T07:27:09.735Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.736Z pw:api => locator.count started
+2026-12-04T07:27:09.737Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.737Z pw:api => locator.fill started
+2026-12-04T07:27:09.737Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.738Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:09.739Z pw:api   fill("2026年优秀学生综合奖学金申请需要提交什么材料？")
+2026-12-04T07:27:09.739Z pw:api attempting fill action
+2026-12-04T07:27:09.739Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.742Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.742Z pw:api => locator.press started
+2026-12-04T07:27:09.742Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.745Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:09.746Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:09.750Z pw:api <= locator.press succeeded
+2026-12-04T07:27:09.761Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:09.761Z pw:api => response.json started
+2026-12-04T07:27:09.766Z pw:api <= response.json succeeded
+2026-12-04T07:27:09.767Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.767Z pw:api waiting for locator('.student-turn').first().getByRole('heading', { name: '已回答', exact: true }) to be visible
+2026-12-04T07:27:09.769Z pw:api   locator resolved to visible <h2>已回答</h2>
+2026-12-04T07:27:09.769Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.769Z pw:api => locator.allTextContents started
+2026-12-04T07:27:09.771Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:09.772Z pw:api => locator.click started
+2026-12-04T07:27:09.772Z pw:api waiting for locator('.student-turn').first().locator('details').filter({ has: getByText('合成联调：2026年本科生奖学金评定管理办法', { exact: true }) }).locator('summary')
+2026-12-04T07:27:09.774Z pw:api   locator resolved to <summary>合成联调：2026年本科生奖学金评定管理办法</summary>
+2026-12-04T07:27:09.774Z pw:api attempting click action
+2026-12-04T07:27:09.774Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.810Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.810Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.811Z pw:api   done scrolling
+2026-12-04T07:27:09.814Z pw:api   performing click action
+2026-12-04T07:27:09.820Z pw:api   click action done
+2026-12-04T07:27:09.820Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:09.821Z pw:api   navigations have finished
+2026-12-04T07:27:09.821Z pw:api <= locator.click succeeded
+2026-12-04T07:27:09.821Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.821Z pw:api waiting for locator('.student-turn').first().locator('details').filter({ has: getByText('合成联调：2026年本科生奖学金评定管理办法', { exact: true }) }).getByText('2026年优秀学生综合奖学金申请需提交申请表和成绩单。', { exact: true }) to be visible
+2026-12-04T07:27:09.823Z pw:api   locator resolved to visible <p>2026年优秀学生综合奖学金申请需提交申请表和成绩单。</p>
+2026-12-04T07:27:09.823Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.823Z pw:api => locator.textContent started
+2026-12-04T07:27:09.823Z pw:api waiting for locator('.student-turn').first().locator('details').filter({ has: getByText('合成联调：2026年本科生奖学金评定管理办法', { exact: true }) })
+2026-12-04T07:27:09.825Z pw:api   locator resolved to <details open="" class="student-citation">…</details>
+2026-12-04T07:27:09.825Z pw:api <= locator.textContent succeeded
+2026-12-04T07:27:09.826Z pw:api => locator.count started
+2026-12-04T07:27:09.828Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.828Z pw:api => page.screenshot started
+2026-12-04T07:27:09.828Z pw:api taking page screenshot
+2026-12-04T07:27:09.828Z pw:api   disabled all CSS animations
+2026-12-04T07:27:09.830Z pw:api waiting for fonts to load...
+2026-12-04T07:27:09.831Z pw:api fonts loaded
+2026-12-04T07:27:09.929Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:09.931Z pw:api => locator.count started
+2026-12-04T07:27:09.933Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.933Z pw:api => locator.fill started
+2026-12-04T07:27:09.934Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.935Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:09.935Z pw:api   fill("2026年优秀学生综合奖学金金额是多少？")
+2026-12-04T07:27:09.935Z pw:api attempting fill action
+2026-12-04T07:27:09.936Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:09.938Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:09.939Z pw:api => locator.press started
+2026-12-04T07:27:09.939Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:09.941Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="继续提问，或补充当前问题的信息"></textarea>
+2026-12-04T07:27:09.941Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:09.945Z pw:api <= locator.press succeeded
+2026-12-04T07:27:09.961Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:09.961Z pw:api => response.json started
+2026-12-04T07:27:09.963Z pw:api <= response.json succeeded
+2026-12-04T07:27:09.963Z pw:api => locator.waitFor started
+2026-12-04T07:27:09.963Z pw:api waiting for locator('.student-turn').nth(1).getByRole('heading', { name: '证据不足', exact: true }) to be visible
+2026-12-04T07:27:09.966Z pw:api   locator resolved to visible <h2>证据不足</h2>
+2026-12-04T07:27:09.966Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:09.966Z pw:api => locator.allTextContents started
+2026-12-04T07:27:09.968Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:09.968Z pw:api => locator.count started
+2026-12-04T07:27:09.969Z pw:api <= locator.count succeeded
+2026-12-04T07:27:09.969Z pw:api => locator.click started
+2026-12-04T07:27:09.969Z pw:api waiting for locator('#new-chat')
+2026-12-04T07:27:09.971Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:09.971Z pw:api attempting click action
+2026-12-04T07:27:09.971Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:09.993Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:09.993Z pw:api   scrolling into view if needed
+2026-12-04T07:27:09.994Z pw:api   done scrolling
+2026-12-04T07:27:09.997Z pw:api   performing click action
+2026-12-04T07:27:10.000Z pw:api   click action done
+2026-12-04T07:27:10.000Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:10.000Z pw:api   navigations have finished
+2026-12-04T07:27:10.000Z pw:api <= locator.click succeeded
+2026-12-04T07:27:10.001Z pw:api => locator.click started
+2026-12-04T07:27:10.001Z pw:api waiting for getByRole('button', { name: /推免条件咨询/ })
+2026-12-04T07:27:10.004Z pw:api   locator resolved to <button type="button" data-query="申请推免需要满足哪些基本条件？">…</button>
+2026-12-04T07:27:10.005Z pw:api attempting click action
+2026-12-04T07:27:10.005Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:10.025Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:10.025Z pw:api   scrolling into view if needed
+2026-12-04T07:27:10.026Z pw:api   done scrolling
+2026-12-04T07:27:10.028Z pw:api   performing click action
+2026-12-04T07:27:10.031Z pw:api   click action done
+2026-12-04T07:27:10.031Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:10.031Z pw:api   navigations have finished
+2026-12-04T07:27:10.031Z pw:api <= locator.click succeeded
+2026-12-04T07:27:10.031Z pw:api => locator.inputValue started
+2026-12-04T07:27:10.032Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.033Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.033Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:10.033Z pw:api => locator.count started
+2026-12-04T07:27:10.033Z pw:api <= locator.count succeeded
+2026-12-04T07:27:10.034Z pw:api => locator.fill started
+2026-12-04T07:27:10.034Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.035Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.036Z pw:api   fill("申请推免需要满足哪些基本条件？")
+2026-12-04T07:27:10.036Z pw:api attempting fill action
+2026-12-04T07:27:10.036Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:10.037Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:10.038Z pw:api => locator.press started
+2026-12-04T07:27:10.038Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.041Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.044Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:10.048Z pw:api <= locator.press succeeded
+2026-12-04T07:27:10.061Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:10.061Z pw:api => response.json started
+2026-12-04T07:27:10.064Z pw:api <= response.json succeeded
+2026-12-04T07:27:10.065Z pw:api => locator.waitFor started
+2026-12-04T07:27:10.065Z pw:api waiting for locator('.student-turn').first().getByRole('heading', { name: '证据不足', exact: true }) to be visible
+2026-12-04T07:27:10.067Z pw:api   locator resolved to visible <h2>证据不足</h2>
+2026-12-04T07:27:10.067Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:10.067Z pw:api => locator.allTextContents started
+2026-12-04T07:27:10.069Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:10.069Z pw:api => locator.count started
+2026-12-04T07:27:10.070Z pw:api <= locator.count succeeded
+2026-12-04T07:27:10.071Z pw:api => page.screenshot started
+2026-12-04T07:27:10.071Z pw:api taking page screenshot
+2026-12-04T07:27:10.071Z pw:api   disabled all CSS animations
+2026-12-04T07:27:10.071Z pw:api waiting for fonts to load...
+2026-12-04T07:27:10.072Z pw:api fonts loaded
+2026-12-04T07:27:10.114Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:10.116Z pw:api => locator.click started
+2026-12-04T07:27:10.117Z pw:api waiting for locator('#new-chat')
+2026-12-04T07:27:10.119Z pw:api   locator resolved to <button id="new-chat" type="button" class="student-new-chat">＋ 新建对话</button>
+2026-12-04T07:27:10.120Z pw:api attempting click action
+2026-12-04T07:27:10.120Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:10.142Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:10.142Z pw:api   scrolling into view if needed
+2026-12-04T07:27:10.143Z pw:api   done scrolling
+2026-12-04T07:27:10.147Z pw:api   performing click action
+2026-12-04T07:27:10.154Z pw:api   click action done
+2026-12-04T07:27:10.154Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:10.155Z pw:api   navigations have finished
+2026-12-04T07:27:10.156Z pw:api <= locator.click succeeded
+2026-12-04T07:27:10.156Z pw:api => locator.click started
+2026-12-04T07:27:10.157Z pw:api waiting for getByRole('button', { name: /学院资源导航/ })
+2026-12-04T07:27:10.160Z pw:api   locator resolved to <button type="button" data-query="学院有哪些可以参与科研实践的实验室？">…</button>
+2026-12-04T07:27:10.161Z pw:api attempting click action
+2026-12-04T07:27:10.161Z pw:api   waiting for element to be visible, enabled and stable
+2026-12-04T07:27:10.193Z pw:api   element is visible, enabled and stable
+2026-12-04T07:27:10.193Z pw:api   scrolling into view if needed
+2026-12-04T07:27:10.194Z pw:api   done scrolling
+2026-12-04T07:27:10.198Z pw:api   performing click action
+2026-12-04T07:27:10.204Z pw:api   click action done
+2026-12-04T07:27:10.204Z pw:api   waiting for scheduled navigations to finish
+2026-12-04T07:27:10.204Z pw:api   navigations have finished
+2026-12-04T07:27:10.204Z pw:api <= locator.click succeeded
+2026-12-04T07:27:10.204Z pw:api => locator.inputValue started
+2026-12-04T07:27:10.205Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.205Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.206Z pw:api <= locator.inputValue succeeded
+2026-12-04T07:27:10.206Z pw:api => locator.count started
+2026-12-04T07:27:10.206Z pw:api <= locator.count succeeded
+2026-12-04T07:27:10.206Z pw:api => locator.fill started
+2026-12-04T07:27:10.207Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.208Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.209Z pw:api   fill("学院有哪些可以参与科研实践的实验室？")
+2026-12-04T07:27:10.209Z pw:api attempting fill action
+2026-12-04T07:27:10.209Z pw:api   waiting for element to be visible, enabled and editable
+2026-12-04T07:27:10.211Z pw:api <= locator.fill succeeded
+2026-12-04T07:27:10.212Z pw:api => locator.press started
+2026-12-04T07:27:10.212Z pw:api waiting for locator('#ask-input')
+2026-12-04T07:27:10.214Z pw:api   locator resolved to <textarea rows="1" id="ask-input" maxlength="4000" placeholder="描述你的问题，例如：学院有哪些公开科研资源？"></textarea>
+2026-12-04T07:27:10.214Z pw:api elementHandle.press("Enter")
+2026-12-04T07:27:10.217Z pw:api <= locator.press succeeded
+2026-12-04T07:27:10.227Z pw:api <= page.waitForResponse succeeded
+2026-12-04T07:27:10.227Z pw:api => response.json started
+2026-12-04T07:27:10.228Z pw:api <= response.json succeeded
+2026-12-04T07:27:10.229Z pw:api => locator.waitFor started
+2026-12-04T07:27:10.229Z pw:api waiting for locator('.student-turn').first().getByRole('heading', { name: '证据不足', exact: true }) to be visible
+2026-12-04T07:27:10.231Z pw:api   locator resolved to visible <h2>证据不足</h2>
+2026-12-04T07:27:10.231Z pw:api <= locator.waitFor succeeded
+2026-12-04T07:27:10.231Z pw:api => locator.allTextContents started
+2026-12-04T07:27:10.233Z pw:api <= locator.allTextContents succeeded
+2026-12-04T07:27:10.233Z pw:api => locator.count started
+2026-12-04T07:27:10.234Z pw:api <= locator.count succeeded
+2026-12-04T07:27:10.234Z pw:api => page.screenshot started
+2026-12-04T07:27:10.234Z pw:api taking page screenshot
+2026-12-04T07:27:10.234Z pw:api   disabled all CSS animations
+2026-12-04T07:27:10.235Z pw:api waiting for fonts to load...
+2026-12-04T07:27:10.235Z pw:api fonts loaded
+2026-12-04T07:27:10.293Z pw:api <= page.screenshot succeeded
+2026-12-04T07:27:10.296Z pw:api => browser.close started
+2026-12-04T07:27:10.709Z pw:api <= browser.close succeeded
+msedge 158.0.4370.45 [] [
+  'homeWidth',
+  'loadingAndLock',
+  'citationDestination',
+  'HTTP 400 INVALID_REQUEST',
+  'HTTP 429 RATE_LIMITED',
+  'HTTP 500 INTERNAL_ERROR',
+  'HTTP 503 MODEL_UNAVAILABLE',
+  'HTTP 503 KNOWLEDGE_BASE_UNAVAILABLE',
+  'HTTP 503 SERVICE_NOT_CONFIGURED',
+  'HTTP 504 MODEL_TIMEOUT',
+  'long-1280',
+  'long-1440',
+  'frontendRegression',
+  'fastapi'
+]

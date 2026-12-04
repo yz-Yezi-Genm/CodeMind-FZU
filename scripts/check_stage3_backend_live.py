@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 import time
 from uuid import uuid4
 
@@ -30,16 +31,51 @@ FOLLOW_UP_QUERY = "那还需要成绩单吗？"
 INSUFFICIENT_QUERY = "2026年优秀学生综合奖学金金额是多少？"
 
 
+def _git_revision(ref: str) -> str:
+    return subprocess.check_output(
+        ["git", "rev-parse", ref],
+        cwd=ROOT,
+        text=True,
+    ).strip()
+
+
+def _git_metadata() -> dict:
+    try:
+        return {
+            "git_metadata_available": True,
+            "repository_head": _git_revision("HEAD"),
+            "main_commit": _git_revision("origin/main"),
+            "git_metadata_error": None,
+        }
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return {
+            "git_metadata_available": False,
+            "repository_head": None,
+            "main_commit": None,
+            "git_metadata_error": type(exc).__name__,
+        }
+
+
 class RecordingLLM:
     """Delegate to the real adapter and retain response metadata."""
 
     def __init__(self) -> None:
         self.client = create_qwen_client_from_env()
         self.results: list[LLMResult] = []
+        self.call_details: list[dict] = []
 
     async def generate(self, request: LLMGenerateRequest) -> LLMResult:
+        started = time.monotonic()
         result = await self.client.generate(request)
         self.results.append(result)
+        self.call_details.append(
+            {
+                "model": result.model,
+                "usage": result.usage,
+                "duration_ms": round((time.monotonic() - started) * 1000),
+                "content": result.content,
+            }
+        )
         return result
 
     async def aclose(self) -> None:
@@ -151,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             "Add --live to explicitly run the paid Stage 3 check; "
             "no request was sent"
         )
+    git_metadata = _git_metadata()
 
     if args.env_file is not None:
         from dotenv import load_dotenv
@@ -278,6 +315,15 @@ def main(argv: list[str] | None = None) -> int:
         isolated=isolated,
         model_results=llm.results,
     )
+    _require(
+        len(llm.call_details) == 2,
+        "Expected exactly two model call detail records",
+    )
+    ask_request_ids = (normal["request_id"], follow_up["request_id"])
+    model_call_records = [
+        {"ask_request_id": ask_request_ids[index], **detail}
+        for index, detail in enumerate(llm.call_details)
+    ]
 
     print(
         json.dumps(
@@ -289,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Stage 3 real FastAPI uvicorn TCP HTTP with real Qwen and "
                     "isolated synthetic corpus; no formal policy acceptance"
                 ),
-                "main_commit": "081eac4",
+                **git_metadata,
                 "data": str(SYNTHETIC_CORPUS.relative_to(ROOT)),
                 "model": os.getenv("QWEN_MODEL", "qwen-flash"),
                 "elapsed_ms": elapsed_ms,
@@ -329,14 +375,7 @@ def main(argv: list[str] | None = None) -> int:
                     "body": insufficient,
                 },
                 "context": context_result,
-                "model_results": [
-                    {
-                        "model": result.model,
-                        "usage": result.usage,
-                        "content": result.content,
-                    }
-                    for result in llm.results
-                ],
+                "model_call_records": model_call_records,
             },
             ensure_ascii=False,
             indent=2,

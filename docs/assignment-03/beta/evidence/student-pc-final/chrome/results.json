@@ -1,0 +1,163 @@
+{
+  "browser": "chrome",
+  "version": "158.0.8127.89",
+  "cases": {
+    "homeWidth": [
+      1280,
+      1280
+    ],
+    "loadingAndLock": true,
+    "citationDestination": {
+      "url": "https://www.fzu.edu.cn/",
+      "title": "福州大学",
+      "text": "English\n福大新闻\n学校概况\n学院设置\n组织机构\n科学研究\n招生就业\n信息公开\n走进福大\n福大新闻\n学校概况\n学院设置\n组织机构\n科学研究\n招生就业\n信息公开\n走进福大\nPr"
+    },
+    "HTTP 400 INVALID_REQUEST": "问题格式有误，请检查后重新发送。",
+    "HTTP 429 RATE_LIMITED": "请求过于频繁，请稍等一会儿再发送。",
+    "HTTP 500 INTERNAL_ERROR": "问答服务暂时遇到问题，请稍后重试。",
+    "HTTP 503 MODEL_UNAVAILABLE": "问答模型暂时不可用，请稍后重试。",
+    "HTTP 503 KNOWLEDGE_BASE_UNAVAILABLE": "资料服务暂时不可用，请稍后重试。",
+    "HTTP 503 SERVICE_NOT_CONFIGURED": "问答服务还未就绪，请稍后重试。",
+    "HTTP 504 MODEL_TIMEOUT": "回答等待超时，请稍后重试。",
+    "long-1280": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "document": [
+        1280,
+        720
+      ],
+      "thread": [
+        1020,
+        1020
+      ],
+      "text": 3236
+    },
+    "long-1440": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "document": [
+        1440,
+        900
+      ],
+      "thread": [
+        1180,
+        1180
+      ],
+      "text": 3236
+    },
+    "frontendRegression": "passed",
+    "fastapi": [
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "b7186081-0a41-4b9c-a03a-47bbd32d077f",
+        "query": "我参加的竞赛可以认定创新学分吗？",
+        "sent_conversation_id": null,
+        "conversation_id": "dfe234f0-b460-474d-9282-e1ecea97c810",
+        "request_id": "b7186081-0a41-4b9c-a03a-47bbd32d077f",
+        "status": "needs_clarification",
+        "mode": null,
+        "citations": 0
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "2c1b3674-1277-49ce-921d-b0af16251f14",
+        "query": "我的作品名称是基于多源数据的城市交通流量预测。",
+        "sent_conversation_id": "dfe234f0-b460-474d-9282-e1ecea97c810",
+        "conversation_id": "dfe234f0-b460-474d-9282-e1ecea97c810",
+        "request_id": "2c1b3674-1277-49ce-921d-b0af16251f14",
+        "status": "needs_clarification",
+        "mode": null,
+        "citations": 0
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "8fd7784b-94d3-4c52-8c85-0c3ef61211f4",
+        "query": "2026年优秀学生综合奖学金申请需要提交什么材料？",
+        "sent_conversation_id": null,
+        "conversation_id": "5f9722f1-1d90-41dc-a7ee-3f44be8fa0ca",
+        "request_id": "8fd7784b-94d3-4c52-8c85-0c3ef61211f4",
+        "status": "answered",
+        "mode": "current_policy",
+        "citations": 1
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "09f7e8eb-037e-407b-96fb-351964ddbc06",
+        "query": "2026年优秀学生综合奖学金金额是多少？",
+        "sent_conversation_id": "5f9722f1-1d90-41dc-a7ee-3f44be8fa0ca",
+        "conversation_id": "5f9722f1-1d90-41dc-a7ee-3f44be8fa0ca",
+        "request_id": "09f7e8eb-037e-407b-96fb-351964ddbc06",
+        "status": "insufficient_evidence",
+        "mode": "insufficient_data",
+        "citations": 0
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "345ad62c-5a8c-47c2-937e-2dfd631fd289",
+        "query": "申请推免需要满足哪些基本条件？",
+        "sent_conversation_id": null,
+        "conversation_id": "0b684a5d-f90d-4011-8941-137e09176387",
+        "request_id": "345ad62c-5a8c-47c2-937e-2dfd631fd289",
+        "status": "insufficient_evidence",
+        "mode": "insufficient_data",
+        "citations": 0
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/ask",
+        "http_status": 200,
+        "x_request_id": "631db2de-b5b5-48d7-a49e-7d5370f1ac1a",
+        "query": "学院有哪些可以参与科研实践的实验室？",
+        "sent_conversation_id": null,
+        "conversation_id": "d2040828-20fd-4bc2-b5e0-1a6d0e186021",
+        "request_id": "631db2de-b5b5-48d7-a49e-7d5370f1ac1a",
+        "status": "insufficient_evidence",
+        "mode": "insufficient_data",
+        "citations": 0
+      }
+    ]
+  },
+  "issues": [],
+  "screenshots": [
+    "01-login",
+    "02-home",
+    "03-loading",
+    "04-citation",
+    "citation-destination",
+    "error-400-INVALID_REQUEST",
+    "error-429-RATE_LIMITED",
+    "error-500-INTERNAL_ERROR",
+    "error-503-MODEL_UNAVAILABLE",
+    "error-503-KNOWLEDGE_BASE_UNAVAILABLE",
+    "error-503-SERVICE_NOT_CONFIGURED",
+    "error-504-MODEL_TIMEOUT",
+    "long-bottom-1280",
+    "long-top-1280",
+    "long-bottom-1440",
+    "long-top-1440",
+    "refresh-sent",
+    "long-answer-desktop",
+    "after-refresh",
+    "api-s1",
+    "api-s2",
+    "api-s3",
+    "api-s4"
+  ],
+  "baseline": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+  "started_at": "2026-12-04T07:26:36.523Z",
+  "finished_at": "2026-12-04T07:27:07.133Z"
+}

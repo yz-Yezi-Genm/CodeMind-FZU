@@ -654,15 +654,16 @@ class AgentWorkflow:
             return False
 
     @staticmethod
-    def _deadline_year_context(content: str, *titles: str) -> int | None:
-        """Use a year from the cited source only, never from the question or metadata.
+    def _deadline_year_context(content: str) -> int | None:
+        """Use a year from the cited source body only, never from package metadata.
 
-        Strict D4: a month-day deadline may be completed only by a unique year
-        written in the source's own title or body.  ``deadline_on`` and the
-        user's question year are cross-checks, not sources.
+        Strict D4/U6: the traceable evidence is the retrieved chunk content,
+        including any heading it contains.  ``metadata.title`` (and the copy in
+        ``RetrievedChunk.title``) is an ingestion label and may be manually
+        filled, so it cannot supply a missing year.  The question year and
+        ``deadline_on`` remain cross-checks, not sources.
         """
-        source = "\n".join(text for text in (*titles, content) if text)
-        years = {int(match) for match in re.findall(r"(?<!\d)(20\d{2})\s*年", source)}
+        years = {int(match) for match in re.findall(r"(?<!\d)(20\d{2})\s*年", content)}
         return next(iter(years)) if len(years) == 1 else None
 
     def _answer_closed_recruitment(
@@ -676,9 +677,7 @@ class AgentWorkflow:
                 if not item.period:
                     continue
                 recorded = item.metadata.deadline_on
-                default_year = self._deadline_year_context(
-                    item.chunk.content, item.chunk.title, item.metadata.title,
-                )
+                default_year = self._deadline_year_context(item.chunk.content)
                 dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
                 if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
                     raise ValueError("Recruitment deadline disagrees with the indexed source")
