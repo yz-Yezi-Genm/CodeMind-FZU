@@ -1,0 +1,2 @@
+# Preserve LF bytes for reproducible package_sha256 across Windows and Linux.
+*.json text eol=lf

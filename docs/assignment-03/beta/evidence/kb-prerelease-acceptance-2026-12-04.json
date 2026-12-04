@@ -41,39 +41,6 @@
     "r4_timeliness": "historical",
     "r4_chunks": 24
   },
-  "qinghe_technical_review": {
-    "record_path": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
-    "technical_review_passed": true,
-    "formal_retrieval_release": false,
-    "packages": {
-      "R3": {
-        "category": "R3",
-        "record_path": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
-        "reviewer": "组长",
-        "reviewed_on": "2026-12-04",
-        "decision": "passed",
-        "formal_retrieval_release": false,
-        "statement": "R3、R4技术复核通过；技术复核通过不等于正式检索放行。",
-        "package_path": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
-        "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
-        "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f",
-        "technical_review_status": "passed"
-      },
-      "R4": {
-        "category": "R4",
-        "record_path": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json",
-        "reviewer": "组长",
-        "reviewed_on": "2026-12-04",
-        "decision": "passed",
-        "formal_retrieval_release": false,
-        "statement": "R3、R4技术复核通过；技术复核通过不等于正式检索放行。",
-        "package_path": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
-        "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
-        "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9",
-        "technical_review_status": "passed"
-      }
-    }
-  },
   "dry_run_summary": {
     "enumerated_packages": 9,
     "enumerated_chunks": 514,
@@ -352,7 +319,7 @@
       "version_no": "beta-review-2026-11-23-1",
       "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
       "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
-      "package_sha256": "44e80f1176518b7220e1d62fb95c7da7f5fa943bd2ac07eb98d5406d329e66ed",
+      "package_sha256": "6808b09c1c6654a4399b40f945a13b0044a7d2725611228a8829c22b9d1c1918",
       "category_name": "推免与升学",
       "business_direction_codes": [
         "EDUCATION_CAREER"
@@ -420,7 +387,7 @@
       "version_no": "beta-b8-2026-11-23-1",
       "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
       "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
-      "package_sha256": "e3a403eeae361204443e26316a185be3ca1accb8d23756a63d472098b0ab3fa4",
+      "package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
       "category_name": "实验室与科研团队",
       "business_direction_codes": [
         "COLLEGE_RESOURCES"
@@ -431,7 +398,7 @@
       "v1_inclusion_status": "included",
       "retrieval_status_on_disk": "blocked",
       "human_approved": true,
-      "technical_review_status": "passed",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
       "files_verified": 4,
       "chunks": 24,
       "chunks_with_locator": 24,
@@ -441,6 +408,7 @@
       "dry_run_enabled_schema_valid": true,
       "dry_run_indexed_chunks": 24,
       "remaining_blockers": [
+        "temporal_notes.technical_review_status=pending_group_lead_recheck_after_email_link_repair（待组长复核确认关闭）",
         "尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"
       ],
       "dry_run_bm25_rank": 1,
@@ -454,7 +422,7 @@
       "version_no": "beta-b8-2026-11-23-1",
       "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
       "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
-      "package_sha256": "a341fd0b6f6bd6b2fe335fe4c44ed4c26535ad493fe909503f95c985791d29b4",
+      "package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
       "category_name": "研究方向与公开介绍",
       "business_direction_codes": [
         "COLLEGE_RESOURCES"
@@ -465,7 +433,7 @@
       "v1_inclusion_status": "included",
       "retrieval_status_on_disk": "blocked",
       "human_approved": true,
-      "technical_review_status": "passed",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
       "files_verified": 4,
       "chunks": 24,
       "chunks_with_locator": 24,
@@ -475,6 +443,7 @@
       "dry_run_enabled_schema_valid": true,
       "dry_run_indexed_chunks": 24,
       "remaining_blockers": [
+        "temporal_notes.technical_review_status=pending_group_lead_recheck_after_email_link_repair（待组长复核确认关闭）",
         "尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"
       ],
       "dry_run_bm25_rank": 1,

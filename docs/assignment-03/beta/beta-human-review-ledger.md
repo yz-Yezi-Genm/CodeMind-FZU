@@ -184,3 +184,13 @@
 - 技术复核结论：组长2026-12-04确认R3、R4技术复核通过，依据[2026-12-04独立技术复核记录](../../../knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json)同步包内和B8 manifest的技术状态为`passed`。原始复核包SHA绑定main@ea30d7c，摘要仅排除技术状态字段；原限定范围签核与正式放行分别管理。本PR已同步更新放行前验收报告及JSON证据；#79原时点结论保留在Git历史中，原签核台账第01—09节不变。
 - 当前所有九包仍blocked，approved中正式包数0，四领域正式检索命中均0。未经组长另行授权不得enabled或移入approved；本轮不开展真实Qwen/正式业务验收。
 - 本轮核对入口与证据：[审核清单](beta-policy-approval-checklist.md)、[交接验证报告](beta-policy-handoff-validation.json)、[本轮技术复核关闭与测试记录](qinghe-technical-review-closeout.md)。
+
+
+## 11 2026-12-04第一批正式放行记录（7包、466片段）
+
+- 授权人：项目组长；放行日期：2026-12-04；基线：`main@ea30d7c`（含 #77、#79、#80）。本节仅追加正式放行记录，**不修改第01—09节原始人工签核内容及第08、09节固定哈希**。
+- **第一批正式放行（`knowledge_base/processed/alpha/approved/`）**：**7个资料包、466个片段**（`enabled_packages=7`、`human_approved_packages=7`）：`competition`（224，`current`）、`innovation`（86，`current`）、`scholarship`（59，`current`）、`college-scholarship`（33，`expired`）、`xinghuo`（35，`expired`）、`recommendation`（20，`expired`）、`retest`（9，`expired`）。仅在 `approved/` 副本中将 `metadata.retrieval_status` 置为 `enabled`，其余字段与 `pending-review/` 原件逐字段一致；历史资料时效（`expired`）未修改。
+- **严格隔离与未放行范围**：青禾 `qinghe-r3`（24片段，`expired`）与 `qinghe-r4`（24片段，`historical`）本轮不放行，继续保持 `blocked`；旧青禾35片段混合包 `pending-review/beta-2026-11-23/qinghe.json` 继续保持 `blocked` 且 `human_approved=false`，未进入 `approved/`；`pending-review/` 全部原件保持原样未改动。
+- **正式检索范围**：仅限第一批 7 包（S1=310、S2=127、S3=29），S4（`COLLEGE_RESOURCES`）正式检索命中为 0。
+- **历史审核说明口径**：`approved/*.json` 内 `inclusion_reason`、`verification_note` 仍保留原签核时“正式检索尚未放行”“`retrieval_status` 继续 `blocked`”等历史审核表述（未改写原签核文本以保持副本可追溯一致）；**当前正式放行与启用状态以 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json) 及各 `approved/*.json` 包内 `metadata.retrieval_status=enabled` 为准**。
+- 关联文档：放行前历史快照见 [#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)；第一批正式放行实测与回滚方案见 [第一批正式放行验收报告](kb-batch1-release-report.md)。
