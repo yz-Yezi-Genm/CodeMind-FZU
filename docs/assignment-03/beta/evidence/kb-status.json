@@ -1,0 +1,70 @@
+{
+  "main_baseline": "394587d4e910f5f933d19533f291bc36b36fbf76",
+  "approved": {
+    "enabled_packages": 7,
+    "human_approved_packages": 7,
+    "package_count": 7,
+    "total_chunks": 466,
+    "packages": [
+      {
+        "key": "competition",
+        "chunks": 224,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "innovation",
+        "chunks": 86,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "scholarship",
+        "chunks": 59,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "college-scholarship",
+        "chunks": 33,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "xinghuo",
+        "chunks": 35,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "recommendation",
+        "chunks": 20,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      },
+      {
+        "key": "retest",
+        "chunks": 9,
+        "retrieval_status": "enabled",
+        "human_approved": true
+      }
+    ]
+  },
+  "qinghe_technical_review": {
+    "decision": "passed",
+    "formal_retrieval_release": false,
+    "R3": "passed",
+    "R4": "passed",
+    "statement": "R3、R4技术复核通过；技术复核通过不等于正式检索放行。"
+  },
+  "legacy_qinghe": {
+    "chunks": 35,
+    "retrieval_status": "blocked",
+    "human_approved": false
+  },
+  "pending_review": {
+    "packages": 8,
+    "enabled": 0,
+    "human_approved": 7
+  }
+}

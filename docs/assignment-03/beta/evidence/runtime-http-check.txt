@@ -1,0 +1,82 @@
+# Beta clean-environment HTTP checks (main @394587d)
+# backend mock : start-backend.ps1 -Entry mock -Port 8000
+# backend alpha: -Entry alpha -Port 8001 -EnvFile backend/test-config.txt
+# backend main : -Entry main -Port 8002
+
+## Backend three entries + CORS + frontend
+{
+  "mock_health": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.235435Z\"}"
+  },
+  "mock_ask": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"request_id\":\"f1436fa1-dd2a-4428-b706-d18ee29d1489\",\"conversation_id\":\"265902d2-cc84-41d4-844b-5c707144eb59\",\"status\":\"answered\",\"answer\":\"[Mock 演示] 已收到你的问题：国家奖学金申请需要哪些条件？\\n\\n当前 API 已成功调用模拟 Agent 并返回结果。这不是经过核验的真实政策答案。\",\"answer_mode\":\"current_policy\",\"clarifying_question\":null,\"citations\":[],\"warnings\":[{\"code\":\"MOCK_AGENT\",\"message\":\"当前响应由 MockAgentService 生成，未调用真实模型和知识库。\"}],\"created_at\":\"2026-12-04T14:07:58.247232Z\"}"
+  },
+  "alpha_health": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.354229Z\"}"
+  },
+  "alpha_cors_5199": {
+    "status": 200,
+    "allow_origin": "http://127.0.0.1:5199",
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.358671Z\"}"
+  },
+  "alpha_cors_5173": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.361669Z\"}"
+  },
+  "alpha_ask": {
+    "status": 503,
+    "allow_origin": null,
+    "body": "{\"request_id\":\"50ce03b6-f0a6-426a-bc68-3ec962d49aec\",\"error\":{\"code\":\"SERVICE_NOT_CONFIGURED\",\"message\":\"未配置 QWEN_API_KEY，模型服务不可用。\",\"retryable\":true}}"
+  },
+  "main_health": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.457647Z\"}"
+  },
+  "main_ask": {
+    "status": 503,
+    "allow_origin": null,
+    "body": "{\"request_id\":\"2a8bf567-6bd7-4de8-a437-d67d14153ee5\",\"error\":{\"code\":\"SERVICE_NOT_CONFIGURED\",\"message\":\"Agent 服务尚未接入；当前接口仅提供契约入口。\",\"retryable\":true}}"
+  },
+  "student_page": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <meta name=\"description\" content=\"面向福州大学学生的校园事务与发展信息助手\" />\r\n    <title>CodeMind-FZU · 演示登录</title>\r\n    <link rel=\"icon\" href=\"/src/student/assets/fzu.png\" />\r\n    <style>\n      #student-startup[hidden], #demo-entry[hidden], #demo-workspace[hidden] { display: none; }\n      #student-startup {\n        position: fixed;\n        inset: 0;\n        display: grid;\n        place-items: cen"
+  },
+  "admin_page": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "<!doctype html>\r\n<html lang=\"zh-CN\">\r\n  <head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <meta name=\"description\" content=\"CodeMind-FZU 后台管理端（Alpha 工程骨架）\" />\r\n    <title>CodeMind-FZU · 后台管理端</title>\r\n  </head>\r\n  <body>\r\n    <div id=\"app\"></div>\r\n    <script type=\"module\" src=\"/src/admin/main.ts\"></script>\r\n  </body>\r\n</html>\r\n"
+  },
+  "proxy_health": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.613261Z\"}"
+  },
+  "proxy_ask": {
+    "status": 200,
+    "allow_origin": null,
+    "body": "{\"request_id\":\"122dfc99-4636-49b1-bac2-c44fa6ec8be6\",\"conversation_id\":\"9ba11de6-ea45-4ec2-98b2-0a72bfe7b03c\",\"status\":\"answered\",\"answer\":\"[Mock 演示] 已收到你的问题：国家奖学金申请需要哪些条件？\\n\\n当前 API 已成功调用模拟 Agent 并返回结果。这不是经过核验的真实政策答案。\",\"answer_mode\":\"current_policy\",\"clarifying_question\":null,\"citations\":[],\"warnings\":[{\"code\":\"MOCK_AGENT\",\"message\":\"当前响应由 MockAgentService 生成，未调用真实模型和知识库。\"}],\"created_at\":\"2026-12-04T14:07:58.655794Z\"}"
+  }
+}
+
+## OPTIONS preflight /api/v1/ask
+{
+  "http://127.0.0.1:5199": {
+    "status": 200,
+    "allow_origin": "http://127.0.0.1:5199",
+    "allow_methods": "GET, POST, PATCH, OPTIONS"
+  },
+  "http://127.0.0.1:5173": {
+    "status": 400,
+    "allow_origin": null,
+    "allow_methods": "GET, POST, PATCH, OPTIONS"
+  }
+}

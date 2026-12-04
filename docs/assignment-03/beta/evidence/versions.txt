@@ -1,0 +1,13 @@
+Main baseline: 4508cde (latest main; #82/#87 docs-only)
+Test baseline: 394587d4e910f5f933d19533f291bc36b36fbf76 (532 tests executed; not rerun for #87)
+PR HEAD verified: 30006b4 (clean clone merge commit; same tree as remote branch)
+Clean env: fresh local clone at that commit, no prior .venv/node_modules
+Python 3.10.11
+fastapi 0.162.5
+pydantic 2.14.4
+uvicorn 0.54.0
+httpx 0.29.0
+pytest 9.2.0
+Node v24.18.0
+npm 11.16.0
+OS Windows 11 10.0.26200
