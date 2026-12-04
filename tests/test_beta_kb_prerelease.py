@@ -19,8 +19,13 @@ class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(report["packages_selected"], 9)
         self.assertEqual(report["total_chunks"], 514)
-        self.assertEqual(report["approved_dir_packages_on_disk"], 0)
-        self.assertEqual(report["enabled_packages_on_disk"], 0)
+        self.assertEqual(report["approved_dir_packages_on_disk"], 7)
+        self.assertEqual(report["approved_indexed_chunks_on_disk"], 466)
+        self.assertEqual(report["approved_s4_hits_on_disk"], 0)
+        self.assertEqual(report["approved_s4_enumerated_on_disk"], 0)
+        self.assertEqual(report["enabled_packages_on_disk"], 7)
+        self.assertEqual(report["pending_enabled_packages_on_disk"], 0)
+        self.assertIs(report["r3_r4_released_on_disk"], False)
         self.assertEqual(report["human_approved_packages_on_disk"], 9)
         self.assertTrue(all(v == 0 for v in report["blocked_formal_hits"].values()))
         self.assertFalse(report["manifest_and_legacy_exclusion"]["legacy_qinghe_in_selection"])
@@ -32,8 +37,15 @@ class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(qtr["packages"]), {"R3", "R4"})
 
         by_key = {row["key"]: row for row in report["packages"]}
+        for key in prerelease.APPROVED_BATCH1_KEYS:
+            row = by_key[key]
+            self.assertTrue(row["approved_in_batch1"])
+            self.assertEqual(row["retrieval_status_on_disk"], "blocked")
+            self.assertEqual(row["remaining_blockers"], [])
+
         for key in ("qinghe-r3", "qinghe-r4"):
             row = by_key[key]
+            self.assertFalse(row["approved_in_batch1"])
             self.assertEqual(row["technical_review_status"], "passed")
             self.assertEqual(row["retrieval_status_on_disk"], "blocked")
             # Technical review blocker must be closed; formal release authorization blocker must remain.
@@ -137,23 +149,68 @@ class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
                         )
 
     async def test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed(self):
-        for rel_dir in (prerelease.QINGHE_DIR, prerelease.APPROVED_DIR):
-            with self.subTest(directory=rel_dir.as_posix()):
-                retriever, report = await load_approved_alpha_retriever(
-                    corpus_dir=PROJECT_ROOT / rel_dir,
-                    file_root=PROJECT_ROOT,
-                    allow_missing=False,
+        # 1. pending-review/qinghe-b8-2026-11-23/ still loads 0 packages
+        qinghe_retriever, qinghe_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / prerelease.QINGHE_DIR,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        self.assertEqual(qinghe_report.loaded_packages, ())
+        self.assertEqual(qinghe_report.total_indexed_chunks, 0)
+        self.assertEqual(qinghe_retriever.list_document_metadata(), [])
+        self.assertEqual(
+            await qinghe_retriever.retrieve(
+                RetrievalRequest(
+                    query="青禾计划 实验室 研究方向 报名",
+                    business_direction_code="COLLEGE_RESOURCES",
                 )
-                self.assertEqual(report.loaded_packages, ())
-                self.assertEqual(report.total_indexed_chunks, 0)
-                hits = await retriever.retrieve(
-                    RetrievalRequest(
-                        query="青禾计划 实验室 研究方向 报名",
-                        business_direction_code="COLLEGE_RESOURCES",
-                    )
+            ),
+            [],
+        )
+
+        # 2. approved/ loads exact Batch-1 7 packages / 466 chunks, with 0 R3/R4/legacy Qinghe
+        approved_retriever, approved_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / prerelease.APPROVED_DIR,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        self.assertEqual(len(approved_report.loaded_packages), 7)
+        self.assertEqual(approved_report.total_indexed_chunks, 466)
+        self.assertEqual(
+            approved_retriever.list_document_metadata(business_direction_code="COLLEGE_RESOURCES"),
+            [],
+        )
+        loaded_record_codes = {m.record_code for m in approved_retriever.list_document_metadata()}
+        self.assertNotIn("计算机学院-2026-青禾计划-R3", loaded_record_codes)
+        self.assertNotIn("计算机学院-2026-青禾计划-R4", loaded_record_codes)
+        self.assertNotIn("计算机学院-2026-青禾计划", loaded_record_codes)
+        self.assertEqual(
+            await approved_retriever.retrieve(
+                RetrievalRequest(
+                    query="青禾计划 实验室 研究方向 报名",
+                    business_direction_code="COLLEGE_RESOURCES",
                 )
-                self.assertEqual(hits, [])
-                self.assertEqual(retriever.list_document_metadata(), [])
+            ),
+            [],
+        )
+
+    async def test_tampered_approved_manifest_entry_fails_closed(self):
+        manifest_path = PROJECT_ROOT / prerelease.APPROVED_DIR / "manifest.json"
+        original_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        tampered_manifest = deepcopy(original_manifest)
+        tampered_manifest["packages"][0]["package_sha256"] = "0" * 64
+        tampered_bytes = (json.dumps(tampered_manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+        real_read_bytes = Path.read_bytes
+
+        def altered_read_bytes(path_obj: Path) -> bytes:
+            if path_obj.resolve() == manifest_path.resolve():
+                return tampered_bytes
+            return real_read_bytes(path_obj)
+
+        with patch.object(Path, "read_bytes", autospec=True, side_effect=altered_read_bytes):
+            with self.assertRaisesRegex(RuntimeError, "Manifest entry mismatch"):
+                await prerelease.run_prerelease_audit()
 
 
 if __name__ == "__main__":

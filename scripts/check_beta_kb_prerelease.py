@@ -1,20 +1,22 @@
-"""Read-only pre-release technical acceptance audit for the 9 Beta KB packages (514 chunks).
+"""Read-only technical acceptance audit for the 9 Beta KB packages (514 chunks).
 
 NEVER modifies any package, manifest, or directory on disk, and NEVER enables
-production retrieval or writes to knowledge_base/processed/alpha/approved/.
+R3/R4 production retrieval or writes to knowledge_base/processed/alpha/approved/.
 
-Verifies all 6 pre-release technical acceptance items:
+Verifies all post-Batch-1 technical acceptance items:
 1. Manifest consistency, file SHA-256 integrity, and original source locators (514/514 chunks).
-2. Total chunk count == 514 across S1 (310), S2 (127), S3 (29), S4 (48).
+2. Total pending-review candidate chunk count == 514 across S1 (310), S2 (127), S3 (29), S4 (48).
 3. Legacy 35-chunk mixed Qinghe package is excluded and never double-loaded.
 4. Qinghe R3 / R4 are independently registered, preserve expired/historical timeliness,
-   and contain zero unrepaired ``http://<email>`` hrefs.
-5. Current blocked isolation (approved=0, enabled=0, formal hits=0) AND an in-memory
+   contain zero unrepaired ``http://<email>`` hrefs, and pass fail-closed validation
+   against ``qinghe-technical-review.json`` while remaining blocked / unreleased.
+5. Current disk state (pending-review 9 candidates all blocked; approved/ contains exact
+   Batch-1 7 packages / 466 chunks with 0 COLLEGE_RESOURCES hits) AND an in-memory
    dry-run simulation of BM25 loading, indexing, batch enumeration, retrieval, and
    Citation DTO construction for all 9 packages.
 
 Run from repository root:
-    python -X utf8 -m scripts.check_beta_kb_prerelease
+    python -B -X utf8 -m scripts.check_beta_kb_prerelease
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ from backend.contracts import (
 from backend.retrieval.alpha_corpus import PROJECT_ROOT, load_approved_alpha_retriever
 from backend.retrieval.local import LocalBM25Retriever
 from knowledge_base.processing import build_qinghe_b8 as qinghe_b8
+from scripts.verify_beta_kb_batch1_release import run_batch1_release_verification
 
 BETA_DIR = Path("knowledge_base/processed/alpha/pending-review/beta-2026-11-23")
 QINGHE_DIR = Path("knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23")
@@ -42,6 +45,16 @@ APPROVED_DIR = Path("knowledge_base/processed/alpha/approved")
 LEGACY_QINGHE_PATH = BETA_DIR / "qinghe.json"
 PENDING_TECHNICAL_REVIEW = qinghe_b8.PENDING_TECHNICAL_REVIEW
 QINGHE_CATEGORIES: dict[str, str] = {"qinghe-r3": "R3", "qinghe-r4": "R4"}
+APPROVED_BATCH1_KEYS: frozenset[str] = frozenset({
+    "competition",
+    "innovation",
+    "scholarship",
+    "college-scholarship",
+    "xinghuo",
+    "recommendation",
+    "retest",
+})
+APPROVED_BATCH1_CHUNKS = 466
 
 # (domain, key, rel_path, expected_chunks, expected_timeliness, dry_run_query, direction_code)
 SELECTION: tuple[tuple[str, str, str, int, str, str, str], ...] = (
@@ -404,7 +417,12 @@ async def run_prerelease_audit() -> dict[str, object]:
         domain_chunks[domain] += expected_chunks
 
         tech_review_status = tn.get("technical_review_status")
-        blockers: list[str] = ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"]
+        approved_in_batch1 = key in APPROVED_BATCH1_KEYS
+        blockers: list[str] = (
+            []
+            if approved_in_batch1
+            else ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked，未进入 approved/）"]
+        )
         if key in QINGHE_CATEGORIES:
             is_tech_blocker, verified_entry = _verify_qinghe_technical_review(
                 key=key,
@@ -435,6 +453,7 @@ async def run_prerelease_audit() -> dict[str, object]:
             "extraction_status": meta.extraction_status.value,
             "v1_inclusion_status": meta.v1_inclusion_status.value,
             "retrieval_status_on_disk": meta.retrieval_status.value,
+            "approved_in_batch1": approved_in_batch1,
             "human_approved": tn.get("human_approved"),
             "technical_review_status": tech_review_status,
             "files_verified": verified_files,
@@ -460,17 +479,42 @@ async def run_prerelease_audit() -> dict[str, object]:
     if any(blocked_hits.values()) or blocked_store.list_document_metadata():
         raise RuntimeError("Blocked store leaked hits or enumerated metadata")
 
-    # Verify formal approved/ directory still has 0 packages and no manifest.json
-    approved_json_files = [
-        p.name for p in (PROJECT_ROOT / APPROVED_DIR).rglob("*.json")
-    ]
-    _, approved_report = await load_approved_alpha_retriever(
-        corpus_dir=PROJECT_ROOT / APPROVED_DIR,
+    # Verify pending-review/ directories load 0 packages via formal loader
+    for pending_dir in (BETA_DIR, QINGHE_DIR):
+        _, pending_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / pending_dir,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        if pending_report.loaded_packages or pending_report.total_indexed_chunks != 0:
+            raise RuntimeError(f"Formal loader accepted blocked pending-review packages in {pending_dir}")
+
+    # Verify formal approved/ directory matches exact Batch-1 release (per-package
+    # manifest keys, record_code, chunk_count, SHA-256, 1-field diff, real BM25 & S4=0)
+    batch1_result = await run_batch1_release_verification()
+    approved_root = PROJECT_ROOT / APPROVED_DIR
+    approved_retriever, approved_report = await load_approved_alpha_retriever(
+        corpus_dir=approved_root,
         file_root=PROJECT_ROOT,
         allow_missing=False,
     )
-    if approved_json_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
-        raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
+    if (
+        batch1_result["loaded_packages"] != len(APPROVED_BATCH1_KEYS)
+        or batch1_result["total_indexed_chunks"] != APPROVED_BATCH1_CHUNKS
+        or len(approved_report.loaded_packages) != len(APPROVED_BATCH1_KEYS)
+        or approved_report.skipped_packages
+        or approved_report.total_indexed_chunks != APPROVED_BATCH1_CHUNKS
+        or any(res.status.value != "indexed" or res.warnings for res in approved_report.index_results)
+    ):
+        raise RuntimeError(f"approved/ Batch-1 load mismatch: {approved_report}")
+    approved_s4_metas = approved_retriever.list_document_metadata(business_direction_code="COLLEGE_RESOURCES")
+    approved_s4_hits = len(
+        await approved_retriever.retrieve(
+            RetrievalRequest(query="青禾计划 实验室 研究方向 报名", business_direction_code="COLLEGE_RESOURCES")
+        )
+    )
+    if approved_s4_hits != 0 or approved_s4_metas:
+        raise RuntimeError("Unreleased S4 Qinghe packages leaked into approved/ retrieval")
 
     # Verify dry-run store batch enumeration & BM25 retrieval + Citation construction for all 9 packages
     enum_metas = dry_run_store.list_document_metadata()
@@ -565,8 +609,13 @@ async def run_prerelease_audit() -> dict[str, object]:
         "packages_selected": len(package_reports),
         "total_chunks": sum(domain_chunks.values()),
         "domain_chunks": domain_chunks,
-        "approved_dir_packages_on_disk": len(approved_json_files),
-        "enabled_packages_on_disk": 0,
+        "approved_dir_packages_on_disk": len(approved_report.loaded_packages),
+        "approved_indexed_chunks_on_disk": approved_report.total_indexed_chunks,
+        "approved_s4_hits_on_disk": approved_s4_hits,
+        "approved_s4_enumerated_on_disk": len(approved_s4_metas),
+        "enabled_packages_on_disk": len(approved_report.loaded_packages),
+        "pending_enabled_packages_on_disk": 0,
+        "r3_r4_released_on_disk": False,
         "human_approved_packages_on_disk": sum(1 for r in package_reports if r["human_approved"] is True),
         "blocked_formal_hits": blocked_hits,
         "manifest_and_legacy_exclusion": manifest_info,
