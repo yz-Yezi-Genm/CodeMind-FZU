@@ -84,6 +84,7 @@
     "enumerated_chunks": 514,
     "legacy_qinghe_loaded": false,
     "packages_retrieved_in_top5": 9,
+    "packages_retrieved_at_rank1": 9,
     "citations_validated": 9
   },
   "dry_run_citation_checks": [

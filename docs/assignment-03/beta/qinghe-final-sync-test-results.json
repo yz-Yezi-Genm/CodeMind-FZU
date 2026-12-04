@@ -1,0 +1,129 @@
+{
+  "execution": {
+    "main_baseline": "2e4d532ea372f36d168330f50fbb1ddd497b2235",
+    "tested_commit": "6ff13f30b44928b7a7da34dd0bea2ea3a0ee75b4",
+    "python": "3.10.11",
+    "started_at_utc": "2026-12-04T12:01:11.328451+00:00",
+    "completed_at_utc": "2026-12-04T12:07:13.204550+00:00",
+    "log": "docs/assignment-03/beta/qinghe-final-sync-tests.txt"
+  },
+  "runs": [
+    {
+      "command": "python -m knowledge_base.processing.build_qinghe_b8",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:11.328451+00:00",
+      "completed_at_utc": "2026-12-04T12:01:13.692468+00:00"
+    },
+    {
+      "command": "python -m knowledge_base.processing.build_qinghe_b8 --check",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:13.694475+00:00",
+      "completed_at_utc": "2026-12-04T12:01:15.426614+00:00"
+    },
+    {
+      "command": "python -m scripts.verify_beta_kb_batch1_release",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:15.428737+00:00",
+      "completed_at_utc": "2026-12-04T12:01:15.991180+00:00"
+    },
+    {
+      "command": "python -m scripts.check_beta_kb_prerelease",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:15.994673+00:00",
+      "completed_at_utc": "2026-12-04T12:01:16.784753+00:00"
+    },
+    {
+      "command": "python -m knowledge_base.processing.check_beta_policy_handoff",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:16.789120+00:00",
+      "completed_at_utc": "2026-12-04T12:01:18.894479+00:00"
+    },
+    {
+      "command": "python -m scripts.check_beta_blocked_isolation",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:18.896608+00:00",
+      "completed_at_utc": "2026-12-04T12:01:19.483902+00:00"
+    },
+    {
+      "command": "python -m pytest -p no:cacheprovider tests/test_beta_kb_prerelease.py knowledge_base/processing/test_qinghe_b8.py knowledge_base/processing/test_qinghe_technical_review.py -q",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:01:19.486894+00:00",
+      "completed_at_utc": "2026-12-04T12:02:01.911790+00:00",
+      "passed": 48,
+      "subtests_passed": 36
+    },
+    {
+      "command": "python -m unittest knowledge_base.processing.test_beta_policy_review knowledge_base.processing.test_qinghe_conversion knowledge_base.processing.test_beta_reextraction knowledge_base.processing.test_policy_review knowledge_base.processing.test_policy_forms_privacy -v",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:02:01.915023+00:00",
+      "completed_at_utc": "2026-12-04T12:03:17.840960+00:00",
+      "passed": 67
+    },
+    {
+      "command": "python -m pytest -p no:cacheprovider tests/test_local_retrieval.py tests/test_alpha_corpus.py tests/test_beta_retrieval_scenarios.py tests/test_a4_batch_judgment.py tests/test_agent_workflow_qwen.py -q",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:03:17.914023+00:00",
+      "completed_at_utc": "2026-12-04T12:07:09.018093+00:00",
+      "passed": 238,
+      "subtests_passed": 307
+    }
+  ],
+  "final_read_only_rechecks": [
+    {
+      "command": "python -m scripts.verify_beta_kb_batch1_release",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:07:09.020369+00:00",
+      "completed_at_utc": "2026-12-04T12:07:09.569663+00:00"
+    },
+    {
+      "command": "python -m scripts.check_beta_kb_prerelease",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:07:09.569663+00:00",
+      "completed_at_utc": "2026-12-04T12:07:10.327376+00:00"
+    },
+    {
+      "command": "python -m knowledge_base.processing.check_beta_policy_handoff",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:07:10.328474+00:00",
+      "completed_at_utc": "2026-12-04T12:07:12.335655+00:00"
+    },
+    {
+      "command": "python -m scripts.check_beta_blocked_isolation",
+      "exit_code": 0,
+      "started_at_utc": "2026-12-04T12:07:12.335655+00:00",
+      "completed_at_utc": "2026-12-04T12:07:12.886131+00:00"
+    }
+  ],
+  "success": true,
+  "summary": {
+    "all_checks_passed": true,
+    "joint_policy_unit_tests_passed": 48,
+    "joint_policy_subtests_passed": 36,
+    "policy_privacy_reextraction_passed": 67,
+    "retrieval_and_updated_u6_workflow_tests_passed": 238,
+    "retrieval_and_updated_u6_workflow_subtests_passed": 307,
+    "total_unit_tests_passed": 353,
+    "failed": 0,
+    "skipped": 0,
+    "approved_packages": 7,
+    "approved_chunks": 466,
+    "enabled_packages": 7,
+    "pending_enabled_packages": 0,
+    "s4_formal_hits": 0,
+    "s4_formal_enumeration": 0,
+    "dry_run_rank1_packages": 9,
+    "technical_reviews_passed": 2,
+    "r3_r4_released": false,
+    "current_implementation_todos": 0,
+    "ready_for_group_lead_final_review": true,
+    "pr_remains_draft": true
+  },
+  "protected_files_unchanged": 63,
+  "ledger_original_sections_01_to_09_and_11_preserved": true,
+  "original_79_report_and_json_preserved": true,
+  "independent_cli_evidence_bytes": 19517,
+  "independent_cli_evidence_sha256": "159fe6559eaccc023d12e92dbb684572e3d50e3103a321e73d963c58dfca84d7",
+  "independent_cli_evidence_matches": true,
+  "historical_failures": "Previous main@809d5c8 logs are historical; all present checks passed after teammate 6541053 and rank-one closeout.",
+  "excluded": "No new live Qwen calls, browser acceptance, full backend pytest or Qinghe release; #83/#85 evidence inherited from main."
+}
