@@ -62,6 +62,8 @@ python -B -m pytest tests/test_beta_kb_prerelease.py knowledge_base/processing/t
 - `scripts.verify_beta_kb_batch1_release`：**exit 0**；
 - `knowledge_base.processing.check_beta_policy_handoff`：**exit 0**；
 - `scripts.check_beta_blocked_isolation`：**exit 0**；
-- 专项回归测试（`test_beta_kb_prerelease.py` + `test_qinghe_b8.py` + `test_qinghe_technical_review.py`）：**48 passed、36 subtests passed，0失败**；其余资料/隐私回归67项、检索及U6工作流回归238项均通过，本轮总353项、0失败、0跳过。实现测试提交为`6ff13f3`，完整SHA及起止时间见[最终同步复验记录](qinghe-technical-review-final-sync.md)；先前6541053报告的47项为历史轮次，不与本轮相加。
+- 专项回归测试（`test_beta_kb_prerelease.py` + `test_qinghe_b8.py` + `test_qinghe_technical_review.py`）：**48 passed、36 subtests passed，0失败**；其余资料/隐私回归67项、检索及U6工作流回归238项均通过，最后一组完整结果为238 passed、1 skipped、4 xfailed、1 warning；本轮合计 **353 passed、0 failed、1 skipped、4 xfailed、1 warning**，343个通过子测试单独统计。实现测试提交为`6ff13f3`，完整SHA及起止时间见[最终同步复验记录](qinghe-technical-review-final-sync.md)；先前6541053报告的47项为历史轮次，不与本轮相加。
 
 本轮增加9个代表性查询的Rank #2拒检回归：仅改变九包内存演练结果，真实第一批7包检索保持原结果；九个目标包分别降到第2后必须全部失败关闭。该硬断言与报告Rank #1口径一致。完整命令、日志及最新HEAD见[最终同步记录](qinghe-technical-review-final-sync.md)。
+
+统计修正依据为现有完整测试日志末组pytest汇总，仅更正报告及JSON计数，未修改代码、未重新执行测试。组长已确认技术验收通过；PR完成修正后转Ready for review，由组长合并，R3/R4继续blocked，不执行第二批正式放行。

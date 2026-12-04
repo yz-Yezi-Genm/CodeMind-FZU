@@ -34,8 +34,8 @@ python -m pytest -p no:cacheprovider tests/test_local_retrieval.py tests/test_al
 
 最后一组回归覆盖检索与#86修改的来源年份/U6工作流，不进行新的真实Qwen调用。#83浏览器与#85真实模型/API已有证据随main保留，本轮不将历史验收当作新执行。
 
-本轮实现测试提交`6ff13f30b44928b7a7da34dd0bea2ea3a0ee75b4`，Python 3.10.11。以上命令全部exit 0：联合资料专项 **48 passed、36 subtests passed**，资料处理/原件重提取/隐私回归 **67/67**，检索与U6工作流回归 **238 passed、307 subtests passed**；本轮共 **353项测试通过，0失败、0跳过**。9包代表性查询全部Rank #1，63个受保护资料文件执行前后字节一致；当前两侧实现待办为0，等待组长最终复审。历史轮次计数不与本轮相加。
+本轮实现测试提交`6ff13f30b44928b7a7da34dd0bea2ea3a0ee75b4`，Python 3.10.11。以上命令全部exit 0：联合资料专项 **48 passed、36 subtests passed**，资料处理/原件重提取/隐私回归 **67/67**，检索与U6工作流回归 **238 passed、1 skipped、4 xfailed、1 warning，307 subtests passed**；本轮共 **353 passed、0 failed、1 skipped、4 xfailed、1 warning**，子测试另计343项通过。9包代表性查询全部Rank #1，63个受保护资料文件执行前后字节一致；当前两侧实现待办为0，组长最终技术复审已通过；本轮仅依据原日志修正统计，未修改代码或重新执行测试。历史轮次计数不与本轮相加。
 
 ## 4. 提交边界
 
-继续使用同一分支和PR #84，保持Draft，由组长最终复审。没有自行合并、追加正式放行、启用R3/R4或修改公共契约。
+继续使用同一分支和PR #84；组长已同意合并，本轮完成统计修正后转为Ready for review，由组长执行合并。没有自行合并、追加正式放行、启用R3/R4或修改公共契约。

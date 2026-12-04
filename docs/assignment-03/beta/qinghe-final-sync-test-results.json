@@ -65,7 +65,11 @@
       "started_at_utc": "2026-12-04T12:03:17.914023+00:00",
       "completed_at_utc": "2026-12-04T12:07:09.018093+00:00",
       "passed": 238,
-      "subtests_passed": 307
+      "subtests_passed": 307,
+      "failed": 0,
+      "skipped": 1,
+      "xfailed": 4,
+      "warnings": 1
     }
   ],
   "final_read_only_rechecks": [
@@ -104,7 +108,7 @@
     "retrieval_and_updated_u6_workflow_subtests_passed": 307,
     "total_unit_tests_passed": 353,
     "failed": 0,
-    "skipped": 0,
+    "skipped": 1,
     "approved_packages": 7,
     "approved_chunks": 466,
     "enabled_packages": 7,
@@ -116,7 +120,10 @@
     "r3_r4_released": false,
     "current_implementation_todos": 0,
     "ready_for_group_lead_final_review": true,
-    "pr_remains_draft": true
+    "pr_remains_draft": true,
+    "xfailed": 4,
+    "warnings": 1,
+    "total_subtests_passed": 343
   },
   "protected_files_unchanged": 63,
   "ledger_original_sections_01_to_09_and_11_preserved": true,
@@ -125,5 +132,10 @@
   "independent_cli_evidence_sha256": "159fe6559eaccc023d12e92dbb684572e3d50e3103a321e73d963c58dfca84d7",
   "independent_cli_evidence_matches": true,
   "historical_failures": "Previous main@809d5c8 logs are historical; all present checks passed after teammate 6541053 and rank-one closeout.",
-  "excluded": "No new live Qwen calls, browser acceptance, full backend pytest or Qinghe release; #83/#85 evidence inherited from main."
+  "excluded": "No new live Qwen calls, browser acceptance, full backend pytest or Qinghe release; #83/#85 evidence inherited from main.",
+  "statistics_correction": {
+    "basis": "Existing qinghe-final-sync-tests.txt final pytest summary: 238 passed, 1 skipped, 4 xfailed, 1 warning, 307 subtests passed.",
+    "tests_rerun": false,
+    "note": "Reporting-only correction after group-lead final acceptance; original execution SHA/timestamps/log unchanged. Subtests counted separately."
+  }
 }
