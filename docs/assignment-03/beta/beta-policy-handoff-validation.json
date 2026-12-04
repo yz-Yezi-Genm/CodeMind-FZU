@@ -47,8 +47,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 224,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 224
     },
     {
       "key": "innovation",
@@ -60,8 +59,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 86,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 86
     },
     {
       "key": "scholarship",
@@ -73,8 +71,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 59,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 59
     },
     {
       "key": "college-scholarship",
@@ -86,8 +83,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 33,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 33
     },
     {
       "key": "xinghuo",
@@ -99,8 +95,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 35,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 35
     },
     {
       "key": "recommendation",
@@ -112,8 +107,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 20,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 20
     },
     {
       "key": "retest",
@@ -125,8 +119,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 9,
-      "technical_review_status": null
+      "hidden_chunk_lookups": 9
     },
     {
       "key": "qinghe-r3",
@@ -138,8 +131,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 24,
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
+      "hidden_chunk_lookups": 24
     },
     {
       "key": "qinghe-r4",
@@ -151,8 +143,7 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 24,
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
+      "hidden_chunk_lookups": 24
     }
   ],
   "compatibility": {
@@ -160,38 +151,35 @@
     "pr51_lookup_signatures": "matched"
   },
   "execution": {
-    "checked_on": "2026-12-04",
-    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
-    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
-    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
-    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
+    "main_baseline": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+    "tested_commit": "c486476d2bc1bc173eddcec6ee56711fe514e252",
     "python": "3.10.11",
-    "included_main_prs": [
-      75,
-      79,
-      78,
-      80
-    ]
+    "started_at_utc": "2026-12-04T07:55:32.865425+00:00",
+    "completed_at_utc": "2026-12-04T08:00:11.324213+00:00",
+    "log": "docs/assignment-03/beta/qinghe-technical-review-tests.txt"
   },
-  "pending_technical_reviews": [
+  "pending_technical_reviews": [],
+  "technical_reviews": [
     {
       "key": "qinghe-r3",
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-      "requires_group_lead_confirmation": true,
-      "closed_in_this_revision": false,
-      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+      "technical_review_status": "passed",
+      "reviewer": "组长",
+      "reviewed_on": "2026-12-04",
+      "closed_in_this_revision": true,
+      "source": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json"
     },
     {
       "key": "qinghe-r4",
-      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-      "requires_group_lead_confirmation": true,
-      "closed_in_this_revision": false,
-      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+      "technical_review_status": "passed",
+      "reviewer": "组长",
+      "reviewed_on": "2026-12-04",
+      "closed_in_this_revision": true,
+      "source": "knowledge_base/processing/policy-review/2026-11-23/qinghe-technical-review.json"
     }
   ],
   "status_reconciliation": {
     "checked_on": "2026-12-04",
-    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
+    "main_baseline": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
     "python": "3.10.11",
     "signed_sections_preserved": {
       "01": "df9eab20cbd5d820be1cafe1844664b6ea81ae1faf75726a795e6d15224c988a",
@@ -217,7 +205,7 @@
         "packages": 2,
         "human_approved_packages": 2,
         "enabled_packages": 0,
-        "sha256": "d8a96a567c100bb7acca02224b7b374af4f6aeea8623384309ee4a9a9609cf21"
+        "sha256": "7d3de7ccba033d7d493c0c106b220954b6eb8cfc7509b15f14a5d8e7398215bf"
       }
     ],
     "packages": [
@@ -370,8 +358,8 @@
         "timeliness": "expired",
         "deadline_on": "2026-10-31",
         "retrieval_status": "blocked",
-        "package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
-        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
+        "package_sha256": "e3a403eeae361204443e26316a185be3ca1accb8d23756a63d472098b0ab3fa4",
+        "technical_review_status": "passed"
       },
       {
         "key": "qinghe-r4",
@@ -389,8 +377,8 @@
         "timeliness": "historical",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
-        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
+        "package_sha256": "a341fd0b6f6bd6b2fe335fe4c44ed4c26535ad493fe909503f95c985791d29b4",
+        "technical_review_status": "passed"
       }
     ],
     "excluded_legacy_package": {
@@ -402,33 +390,12 @@
     "scoped_approval_count": 9,
     "scoped_approval_chunks": 514,
     "formal_release_count": 0,
-    "data_files_changed": false,
+    "data_files_changed": true,
     "approval_registry_changed": false,
-    "revision_note": "PR #77 final closeout: latest main includes #75/#79/#78/#80; R3/R4 technical recheck remains pending group-lead confirmation, no package/manifest or original signoff change.",
-    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
-    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
-    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
-    "included_main_prs": [
-      75,
-      79,
-      78,
-      80
-    ],
-    "pending_technical_reviews": [
-      {
-        "key": "qinghe-r3",
-        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-        "requires_group_lead_confirmation": true,
-        "closed_in_this_revision": false,
-        "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
-      },
-      {
-        "key": "qinghe-r4",
-        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
-        "requires_group_lead_confirmation": true,
-        "closed_in_this_revision": false,
-        "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
-      }
-    ]
+    "revision_note": "Independent leader technical decision on 2026-12-04; only R3/R4 technical status and B8 manifest changed, no retrieval release.",
+    "tested_commit": "c486476d2bc1bc173eddcec6ee56711fe514e252",
+    "test_started_at_utc": "2026-12-04T07:55:32.865425+00:00",
+    "test_completed_at_utc": "2026-12-04T08:00:11.324213+00:00",
+    "pending_technical_reviews": []
   }
 }
