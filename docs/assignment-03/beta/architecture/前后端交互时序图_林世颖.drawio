@@ -84,44 +84,44 @@
         </mxCell>
         <mxCell id="e10" value="BM25 retrieve() 片段检索" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="380" as="sourcePoint" />
-            <mxPoint x="1330" y="380" as="targetPoint" />
+            <mxPoint x="1040" y="378" as="sourcePoint" />
+            <mxPoint x="1330" y="378" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e10b" value="批次/名录枚举（实现类扩展）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="415" as="sourcePoint" />
-            <mxPoint x="1330" y="415" as="targetPoint" />
+            <mxPoint x="1040" y="408" as="sourcePoint" />
+            <mxPoint x="1330" y="408" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e11" value="候选片段 + 元数据（待门禁）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1330" y="450" as="sourcePoint" />
-            <mxPoint x="1040" y="450" as="targetPoint" />
+            <mxPoint x="1330" y="438" as="sourcePoint" />
+            <mxPoint x="1040" y="438" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e12" value="受约束生成：evidence_id 映射 + 模型请求" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="500" as="sourcePoint" />
-            <mxPoint x="1330" y="500" as="targetPoint" />
+            <mxPoint x="1040" y="520" as="sourcePoint" />
+            <mxPoint x="1330" y="520" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e13" value="JSON：answer + used_evidence_ids" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1330" y="550" as="sourcePoint" />
-            <mxPoint x="1040" y="550" as="targetPoint" />
+            <mxPoint x="1330" y="570" as="sourcePoint" />
+            <mxPoint x="1040" y="570" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" value="门禁复核 / verify_answer / 生成后复核" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;dashed=1;" edge="1" parent="1">
+        <mxCell id="e14" value="生成后复核：verify_answer + _evidence_unchanged 证据复核" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;dashed=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="600" as="sourcePoint" />
-            <mxPoint x="1040" y="650" as="targetPoint" />
+            <mxPoint x="1040" y="615" as="sourcePoint" />
+            <mxPoint x="1040" y="665" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e15" value="AgentResult（answer, mode, citations, warnings）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1040" y="700" as="sourcePoint" />
-            <mxPoint x="480" y="700" as="targetPoint" />
+            <mxPoint x="1040" y="710" as="sourcePoint" />
+            <mxPoint x="480" y="710" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e16" value="AskResponse（状态/模式/引用/warnings）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
@@ -132,6 +132,12 @@
         </mxCell>
         <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#83/#71 浏览器回归为契约模拟+离线替身；#85/#72 为合成资料真实 Qwen，非正式资料 E2E" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="890" width="1000" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="e11b" value="生成前证据门禁 _eligible：来源/时效/审核/版本身份/R3/R4 隔离" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;dashed=1;" edge="1" vertex="0" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="sourcePoint" x="1040" y="458" />
+            <mxPoint as="targetPoint" x="1040" y="488" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

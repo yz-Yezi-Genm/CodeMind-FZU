@@ -7,40 +7,44 @@
 <line x1="1040" y1="104" x2="1040" y2="850" stroke="#9c27b0" stroke-width="2" stroke-dasharray="6,5"/>
 <line x1="1330" y1="104" x2="1330" y2="850" stroke="#1976d2" stroke-width="2" stroke-dasharray="6,5"/>
 <line x1="200" y1="150" x2="480" y2="150" stroke="#34a853" stroke-width="2"/>
-<polygon points="480.0,150.0 470.9,154.1 470.9,145.9" fill="#34a853"/>
+<polygon points="480.0,150.0 470.9,145.9 470.9,154.1" fill="#34a853"/>
 <text x="340.0" y="150.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">GET /api/v1/health 探测</text>
 <line x1="200" y1="200" x2="480" y2="200" stroke="#34a853" stroke-width="2"/>
-<polygon points="480.0,200.0 470.9,204.1 470.9,195.9" fill="#34a853"/>
+<polygon points="480.0,200.0 470.9,195.9 470.9,204.1" fill="#34a853"/>
 <text x="340.0" y="200.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">POST /api/v1/ask（query, conversation_id）</text>
 <line x1="480" y1="250" x2="740" y2="250" stroke="#34a853" stroke-width="2"/>
-<polygon points="740.0,250.0 730.9,254.1 730.9,245.9" fill="#34a853"/>
+<polygon points="740.0,250.0 730.9,245.9 730.9,254.1" fill="#34a853"/>
 <text x="610.0" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">读取历史</text>
 <line x1="740" y1="295" x2="480" y2="295" stroke="#34a853" stroke-width="2"/>
 <polygon points="480.0,295.0 489.1,290.9 489.1,299.1" fill="#34a853"/>
 <text x="610.0" y="295.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">history（配对裁剪、有界）</text>
 <line x1="480" y1="340" x2="1040" y2="340" stroke="#9c27b0" stroke-width="2"/>
-<polygon points="1040.0,340.0 1030.9,344.1 1030.9,335.9" fill="#9c27b0"/>
+<polygon points="1040.0,340.0 1030.9,335.9 1030.9,344.1" fill="#9c27b0"/>
 <text x="760.0" y="340.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentRequest</text>
-<line x1="1040" y1="380" x2="1330" y2="380" stroke="#1976d2" stroke-width="2"/>
-<polygon points="1330.0,380.0 1320.9,384.1 1320.9,375.1" fill="#1976d2"/>
-<text x="1185.0" y="380.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">BM25 retrieve() 片段检索</text>
-<line x1="1040" y1="415" x2="1330" y2="415" stroke="#1976d2" stroke-width="2"/>
-<polygon points="1330.0,415.0 1320.9,419.1 1320.9,410.9" fill="#1976d2"/>
-<text x="1185.0" y="415.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">批次/名录枚举（实现类扩展）</text>
-<line x1="1330" y1="450" x2="1040" y2="450" stroke="#1976d2" stroke-width="2"/>
-<polygon points="1040.0,450.0 1049.1,445.9 1049.1,454.1" fill="#1976d2"/>
-<text x="1185.0" y="450.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">候选片段 + 元数据（待门禁）</text>
-<line x1="1040" y1="500" x2="1330" y2="500" stroke="#34a853" stroke-width="2"/>
-<polygon points="1330.0,500.0 1320.9,504.1 1320.9,495.9" fill="#34a853"/>
-<text x="1185.0" y="500.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">受约束生成：evidence_id 映射 + 模型请求</text>
-<line x1="1330" y1="550" x2="1040" y2="550" stroke="#34a853" stroke-width="2"/>
-<polygon points="1040.0,550.0 1049.1,545.9 1049.1,554.1" fill="#34a853"/>
-<text x="1185.0" y="550.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">JSON：answer + used_evidence_ids</text>
-<line x1="1040" y1="600" x2="1040" y2="650" stroke="#9c27b0" stroke-width="2" stroke-dasharray="6,5"/>
-<text x="1040.0" y="625.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">门禁复核 / verify_answer / 生成后复核</text>
-<line x1="1040" y1="700" x2="480" y2="700" stroke="#9c27b0" stroke-width="2"/>
-<polygon points="480.0,700.0 489.1,695.9 489.1,704.1" fill="#9c27b0"/>
-<text x="760.0" y="700.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentResult（answer, mode, citations, warnings）</text>
+<line x1="1040" y1="378" x2="1330" y2="378" stroke="#1976d2" stroke-width="2"/>
+<polygon points="1330.0,378.0 1320.9,373.9 1320.9,382.1" fill="#1976d2"/>
+<text x="1185.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">BM25 retrieve() 片段检索</text>
+<line x1="1040" y1="408" x2="1330" y2="408" stroke="#1976d2" stroke-width="2"/>
+<polygon points="1330.0,408.0 1320.9,403.9 1320.9,412.1" fill="#1976d2"/>
+<text x="1185.0" y="408.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">批次/名录枚举（实现类扩展）</text>
+<line x1="1330" y1="438" x2="1040" y2="438" stroke="#1976d2" stroke-width="2"/>
+<polygon points="1040.0,438.0 1049.1,433.9 1049.1,442.1" fill="#1976d2"/>
+<text x="1185.0" y="438.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">候选片段 + 元数据（待门禁）</text>
+<line x1="1040" y1="458" x2="1040" y2="488" stroke="#9c27b0" stroke-width="2" stroke-dasharray="6,5"/>
+<text x="1185.0" y="467.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">生成前证据门禁 _eligible</text>
+<text x="1185.0" y="484.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">来源 · 时效 · 审核 · 版本身份 · R3/R4 隔离</text>
+<line x1="1040" y1="520" x2="1330" y2="520" stroke="#34a853" stroke-width="2"/>
+<polygon points="1330.0,520.0 1320.9,515.9 1320.9,524.1" fill="#34a853"/>
+<text x="1185.0" y="520.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">受约束生成：evidence_id 映射 + 模型请求</text>
+<line x1="1330" y1="570" x2="1040" y2="570" stroke="#34a853" stroke-width="2"/>
+<polygon points="1040.0,570.0 1049.1,565.9 1049.1,574.1" fill="#34a853"/>
+<text x="1185.0" y="570.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">JSON：answer + used_evidence_ids</text>
+<line x1="1040" y1="615" x2="1040" y2="665" stroke="#9c27b0" stroke-width="2" stroke-dasharray="6,5"/>
+<text x="1185.0" y="632.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">生成后复核：verify_answer + 证据复核</text>
+<text x="1185.0" y="649.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">JSON/ID/事实/原文开头；资料被撤或关闭则拒绝</text>
+<line x1="1040" y1="710" x2="480" y2="710" stroke="#9c27b0" stroke-width="2"/>
+<polygon points="480.0,710.0 489.1,705.9 489.1,714.1" fill="#9c27b0"/>
+<text x="760.0" y="710.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AgentResult（answer, mode, citations, warnings）</text>
 <line x1="480" y1="760" x2="200" y2="760" stroke="#34a853" stroke-width="2"/>
 <polygon points="200.0,760.0 209.1,755.9 209.1,764.1" fill="#34a853"/>
 <text x="340.0" y="760.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">AskResponse（状态/模式/引用/warnings）</text>
@@ -57,5 +61,5 @@
 <text x="1040.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">AgentWorkflow</text>
 <rect x="1200" y="60" width="260" height="44" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
 <text x="1330.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">Retriever · 枚举扩展 · Qwen</text>
-<text x="800.0" y="902" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#83/#71 浏览器回归为契约模拟+离线替身；#85/#72 为合成资料真实 Qwen，非正式资料 E2E</text>
+<text x="800.0" y="905.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#83/#71 浏览器回归为契约模拟+离线替身；#85/#72 为合成资料真实 Qwen，非正式资料 E2E</text>
 </svg>
