@@ -1,0 +1,163 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
+  <diagram name="知识库与R3R4检索流程图" id="beta-kb-r3r4">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="1" />
+        <mxCell id="title" value="知识库与 R3/R4 检索流程图（资料门禁 — 索引 — 检索/枚举 — 类别隔离）" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="10" width="1000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" value="起点：processing/ 下 source-units.json（待核验候选资料）&#10;先读取来源单元，不直接进入解析器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="112" width="480" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="阶段① 解析：TextDocumentParser 解析 Markdown 中间文件&#10;parse_document(md_key, metadata)；解析包默认 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="232" width="480" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="阶段② 技术处理：片段/元数据构建与校验&#10;SHA-256、original_file_key / original_locator 完整性核对" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="296" width="480" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="阶段③ 人工审核与 #81 放行：&#10;7 包 466 ENABLED；R3/R4 48 片段 technical_review_status=passed&#10;retrieval_status=blocked；旧青禾混合 35 片段继续 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="356" width="480" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="阶段④ approved 加载：alpha_corpus 校验加载&#10;拒符号链接/目录外引用/重复版本；输出加载报告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="432" width="480" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="阶段⑤ BM25 索引：LocalBM25Retriever 内存入库&#10;索引准入完整性检查；EXTRACTED/REVIEWED、非 DISABLED、SHA-256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="492" width="480" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="检索机制 A：BM25 retrieve()&#10;所有请求执行；category/direction 可选过滤；top_k；retrieval_method=bm25" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="180" y="560" width="520" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="检索机制 B：可选批次/名录枚举&#10;仅 check_public_index；list_document_metadata / list_parsed_chunks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="560" width="520" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="业务类型与资料类别隔离：联系人/招募 → R3；名录/研究方向 → R4&#10;检索机制不等于资料类别，BM25/枚举都不与 R3/R4 一一对应" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="632" width="1360" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="R3 实验室与科研团队（resource_lab）&#10;招募通知 · 团队联系人 · 名额问题&#10;只使用 R3 证据；联系人/招募类问题进入 R3 证据集合" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="712" width="640" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="证据门禁 _eligible：ENABLED · VERIFIED · 日期不晚于当天 · human_approved · 身份版本一致 · 业务适用性回调通过" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="792" width="1360" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="合格证据进入 AgentWorkflow 生成与 Citation 构造" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="852" width="480" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="规划 / 本轮不要求" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=12;fontStyle=1;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="904" width="1360" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" value="持久化索引与入库回写 · PostgreSQL/ORM&#10;当前为内存索引，不构成持久化方案" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="928" width="560" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" value="Embedding / Chroma / RRF 混合检索 · 通用 PDF/DOCX/OCR 解析&#10;BM25 为 Beta 验收基线；XLSX 人工提取后转 Markdown/TXT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="928" width="560" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="160" as="sourcePoint" />
+            <mxPoint x="800" y="168" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="288" as="sourcePoint" />
+            <mxPoint x="800" y="296" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="344" as="sourcePoint" />
+            <mxPoint x="800" y="356" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="420" as="sourcePoint" />
+            <mxPoint x="800" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="480" as="sourcePoint" />
+            <mxPoint x="800" y="492" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="540" as="sourcePoint" />
+            <mxPoint x="440" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="540" as="sourcePoint" />
+            <mxPoint x="1160" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f9ab00;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="688" as="sourcePoint" />
+            <mxPoint x="440" y="712" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f9ab00;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="688" as="sourcePoint" />
+            <mxPoint x="1160" y="712" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="440" y="776" as="sourcePoint" />
+            <mxPoint x="600" y="792" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="776" as="sourcePoint" />
+            <mxPoint x="1000" y="792" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="836" as="sourcePoint" />
+            <mxPoint x="800" y="852" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9e9e9e;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="892" as="sourcePoint" />
+            <mxPoint x="800" y="904" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 检索命中不等于资料可用；签核不等于 ENABLED；BM25 结果仍须经过证据门禁与业务规则核验" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1050" width="1000" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="n0b" value="来源核验与内容整理：verify_inputs / verify_reextraction / metadata_for&#10;render_source_units() 生成 Markdown 中间文件 texts/{key}.md" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" edge="0" vertex="1" parent="1">
+          <mxGeometry relative="0" as="geometry" x="560" y="168" width="480" height="56" />
+        </mxCell>
+        <mxCell id="e0b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=none;" edge="1" vertex="0" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="sourcePoint" x="800" y="224" />
+            <mxPoint as="targetPoint" x="800" y="232" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n15" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1" value="R4 研究方向与公开介绍（resource_intro）&#10;研究方向 · 实验室名录 · 公开介绍&#10;只使用 R4 证据；名录/研究方向类问题进入 R4 证据集合">
+          <mxGeometry as="geometry" x="840" y="712" width="640" height="64" />
+        </mxCell>
+        <mxCell id="e13" style="endArrow=classic;html=1;rounded=0;strokeColor=#9c27b0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0" y="0" width="10" height="10">
+            <mxPoint as="sourcePoint" x="440" y="616" />
+            <mxPoint as="targetPoint" x="440" y="632" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" style="endArrow=classic;html=1;rounded=0;strokeColor=#9c27b0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0" y="0" width="10" height="10">
+            <mxPoint as="sourcePoint" x="1160" y="616" />
+            <mxPoint as="targetPoint" x="1160" y="632" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

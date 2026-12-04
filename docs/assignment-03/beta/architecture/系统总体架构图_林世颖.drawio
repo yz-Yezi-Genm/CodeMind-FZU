@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T10:00:00.000Z" agent="CodeMind-FZU" version="24.0.0">
+  <diagram name="系统总体架构图" id="beta-overall-arch">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1084" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="1" />
+        <mxCell id="title" value="CodeMind-FZU Beta 系统总体架构图（基于 main 分支代码与 V2.1-Final 规范）" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="10" width="1000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n0" value="已实现（main 代码落地）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="52" width="220" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n1" value="联调中 / 能力受限" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="400" y="52" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="规划 / 本轮不要求" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=12;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="52" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="公共契约层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#333333;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="52" width="200" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="学生端前端（已实现）&#10;问答提交 · 三状态/模式/引用/warnings 渲染 · 追问展示 · 演示登录入口" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="96" width="660" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="管理端前端（原型已实现，后端受限）&#10;列表/筛选/详情/编辑/上传/重索引交互；后端 admin 路由未实现，失败降级前端 Mock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#f9ab00;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="820" y="96" width="660" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="FastAPI 后端（已实现）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#34a853;strokeColor=#1b5e20;fontColor=#ffffff;fontSize=14;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="188" width="960" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="main:app 基础契约入口&#10;/api/v1/health · /api/v1/ask；CORS/请求 ID/错误信封；Agent 未注入返回 503" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="234" width="430" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" value="alpha:app 真实运行入口&#10;lifespan 装配 AlphaRuntime 并注入真实 Agent/LLM；不可用降级兜底；关闭清理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="585" y="234" width="430" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="dev:app 开发演示入口&#10;create_app 注入 MockAgentService；无真实运行时 lifespan 装配，仅本地演示" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="234" width="430" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="职责：会话管理 · 请求追踪 · 请求校验 · 服务组装；证据不足走 HTTP 200 insufficient_evidence，不算服务器错误" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#757575;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="120" y="302" width="1360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" value="公共契约层（已落地）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#0d47a1;fontSize=13;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="320" y="336" width="960" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" value="models.py 公共 DTO / 枚举 / 响应形状校验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;fontColor=#333333;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="376" width="450" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" value="protocols.py 六模块协议边界" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;fontColor=#333333;fontSize=12;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="810" y="376" width="450" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" value="Agent 工作流与协作模块" style="text;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#6a1b9a;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="120" y="434" width="1360" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" value="AgentWorkflow（已实现）&#10;场景识别 · 追问 · 检索编排 · 证据门禁 · 复核 · Citation 构造&#10;历史政策放行 · evidence_id 校验 · 证据加固（#64）&#10;联系人冲突失败关闭 · 批次歧义先追问（#73）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="468" width="430" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" value="政策上下文 + 业务规则（已实现）&#10;年度/批次/实验室独立继承 · 状态/流程问句区分&#10;S1—S4 追问与适用性 · R1—R6 类别与来源核验&#10;批次元数据双签核追溯（#68）；R3 团队名识别" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="585" y="468" width="430" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" value="Retriever / LocalBM25Retriever（已实现）&#10;中文二元分词 BM25 · title+content 加权 · 内存索引&#10;三方法纳入公共 Protocol；批次元数据/片段枚举为实现类扩展" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="468" width="430" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" value="QwenClient（已实现）&#10;OpenAI 兼容 HTTP 适配 · 超时/重试/限流/错误映射；Key 仅环境变量&#10;受约束生成由 AgentWorkflow 编排，适配器只传输原文" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="120" y="572" width="430" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" value="会话管理（已实现）&#10;InMemoryConversationStore 按 conversation_id 隔离&#10;12 条 / 6000 字符 / 1000 会话 / 空闲 3600 秒；不跨进程持久化" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="585" y="572" width="430" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" value="公开实验室枚举（已实现）&#10;批次/名录归并 · 联系人提取与冲突校验 · R3/R4 隔离&#10;版本业务事实归并 · locator 差异不单独冲突（#74）&#10;双定位保留；B23 联系人取 R3、名录取 R4 证据" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="572" width="430" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" value="知识库资料阶段门禁" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#0d47a1;fontSize=13;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="668" width="1400" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" value="processing/ 待整理、待核验&#10;不允许进入正式问答" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="130" y="708" width="430" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" value="processed/ 已技术处理、仍需审核&#10;不允许进入正式问答" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="585" y="708" width="430" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="n24" value="approved/ 核验 + #81 放行&#10;7 包 466 ENABLED；R3/R4 48 片段 technical_review_status=passed&#10;retrieval_status=blocked；旧青禾混合 35 片段继续 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1976d2;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="700" width="430" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n25" value="规划 / 本轮不要求（架构图中不得标注为已实现）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=13;fontStyle=1;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="792" width="1400" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="n26" value="Embedding / Chroma / RRF 混合检索&#10;BM25 为 Beta 正式验收基线" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="130" y="836" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n27" value="PostgreSQL / ORM 持久化&#10;会话与资料在线落库；当前为内存索引与内存会话" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="585" y="836" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n28" value="完整管理端后端 HTTP API 与 RBAC&#10;管理 API 鉴权完成前仅限本地或受控环境" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="836" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n29" value="Tavily 联网检索&#10;PPT 候选方案，不列入 Beta 必做范围" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="130" y="894" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n30" value="通用 XLSX / PDF / DOCX / OCR 解析&#10;XLSX 本轮人工提取后转 Markdown/TXT，不新增通用解析接口" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="585" y="894" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n31" value="个人成长档案与长期规划 · ESP32 终端&#10;后续迭代与可选拓展，不纳入 Beta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#9e9e9e;fontColor=#757575;fontSize=11;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="894" width="430" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n32" value="A4 矩阵 v1.6：代码/测试执行基线 main@394587d；#87 补全量回归，#82 后最新文档状态 main@4508cde，本轮未重跑&#10;A4 68 passed / 4 xfailed；S4-08 9 passed；全量 829 passed / 3 skipped / 4 xfailed / 477 subtests&#10;待跟踪 D-A4-01/03/07/08；S4-17 P3 BLOCKED、U4 待裁决；S4-11 P4 BLOCKED；正式资料 E2E 与真实 Qwen 复验未完成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;fontStyle=1;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="996" width="1400" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="450" y="162" as="sourcePoint" />
+            <mxPoint x="480" y="188" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="管理 API 未实现，Mock 兜底" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9e9e9e;strokeWidth=2;endArrow=block;endFill=1;endSize=6;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1150" y="162" as="sourcePoint" />
+            <mxPoint x="1120" y="188" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="222" as="sourcePoint" />
+            <mxPoint x="800" y="336" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="416" as="sourcePoint" />
+            <mxPoint x="800" y="434" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="290" as="sourcePoint" />
+            <mxPoint x="760" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="335" y="552" as="sourcePoint" />
+            <mxPoint x="335" y="572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="552" as="sourcePoint" />
+            <mxPoint x="800" y="572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1265" y="552" as="sourcePoint" />
+            <mxPoint x="1265" y="572" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="648" as="sourcePoint" />
+            <mxPoint x="800" y="668" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9e9e9e;strokeWidth=2;endArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="764" as="sourcePoint" />
+            <mxPoint x="800" y="792" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 394587d 为代码/测试执行基线；#87/#82 为合并后最新文档状态；绿色为已实现，橙色为受限，灰色虚线为规划" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1060" width="1000" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
