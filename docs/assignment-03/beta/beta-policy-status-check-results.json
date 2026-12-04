@@ -1,24 +1,27 @@
 {
   "checked_on": "2026-12-04",
-  "main_baseline": "7ad1ecb9400319a5ebf0f885dd223302753250e4",
+  "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
   "python": "3.10.11",
   "runs": [
     {
       "command": "python -m knowledge_base.processing.build_qinghe_b8 --check",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T16:08:22.357847+00:00"
+      "started_at_utc": "2026-12-04T04:58:05.684110+00:00",
+      "tested_at_utc": "2026-12-04T04:58:08.237957+00:00"
     },
     {
       "command": "python -m unittest knowledge_base.processing.test_qinghe_b8 -v",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T16:08:26.787363+00:00",
+      "started_at_utc": "2026-12-04T04:58:08.237957+00:00",
+      "tested_at_utc": "2026-12-04T04:58:11.551882+00:00",
       "tests_run": 17,
       "passed": 17
     },
     {
       "command": "python -m knowledge_base.processing.check_beta_policy_handoff",
       "exit_code": 0,
-      "tested_at_utc": "2026-12-03T16:08:28.522179+00:00"
+      "started_at_utc": "2026-12-04T04:58:11.551882+00:00",
+      "tested_at_utc": "2026-12-04T04:58:13.237006+00:00"
     }
   ],
   "summary": {
@@ -31,9 +34,34 @@
     "signed_sections_preserved": 9,
     "formal_release_count": 0,
     "approved_packages": 0,
-    "formal_hits": 0
+    "formal_hits": 0,
+    "pending_group_lead_technical_reviews": 2
   },
   "scope": "Read-only package/manifest/scoped-approval reconciliation and documentation alignment; no new human signoff, policy revision, release or live Qwen/A4 acceptance.",
-  "tested_commit": "fa807d4e9fe1f1e36f5deb77e3c2233f77516fd1",
-  "revision_note": "PR #77 review closeout: current checklist email-href repair sentence updated; historical ledger sections, hashes and all data files unchanged."
+  "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
+  "revision_note": "PR #77 final closeout: latest main includes #75/#79/#78/#80; R3/R4 technical recheck remains pending group-lead confirmation, no package/manifest or original signoff change.",
+  "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
+  "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
+  "included_main_prs": [
+    75,
+    79,
+    78,
+    80
+  ],
+  "pending_technical_reviews": [
+    {
+      "key": "qinghe-r3",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    },
+    {
+      "key": "qinghe-r4",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    }
+  ]
 }

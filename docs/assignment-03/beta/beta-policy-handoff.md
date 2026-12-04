@@ -61,6 +61,8 @@ python -m knowledge_base.processing.check_beta_policy_handoff
 
 ## 5. 状态核对与未放行边界
 
+本轮统一执行信息：main基线`8a52a1b52468b805dd634e71e6037c5569492f6c`，实际测试提交`a4d0a83338b121cc589e76204bd876ca841e485d`；Python 3.10.11，UTC执行窗口2026-12-04 04:58:05—04:58:13（北京时间12:58:05—12:58:13）。三项检查均成功，B8专项17/17，失败0、跳过0。状态结果JSON、交接报告及B8校验报告共享该执行信息；历史`beta-policy-review-*`和`qinghe-b8-test-results.json/qinghe-b8-tests.txt`保留原轮次基线，不冒充本轮重跑记录。
+
 本轮执行B8只读校验、B8专项及九包交接复验，结果见[状态检查日志](beta-policy-status-checks.txt)、[执行结果](beta-policy-status-check-results.json)和[逐包交接报告](beta-policy-handoff-validation.json)。报告对照实际version_id、签核依据、审核人/日期、scope_limitations、包级标记、manifest条目及计数；旧青禾混合包继续排除。
 
 限定范围签核及包标记同步9/9已经完成；**正式放行仍为0/9**。R3/R4技术复核状态保持pending_group_lead_recheck_after_email_link_repair，仍待组长确认关闭（见[#79验收报告](kb-prerelease-acceptance-report.md)），本轮不修改该标记。所有回答限制、R3 expired/2026-10-31截止、R4 historical及特殊条目说明保持不变。第01—09节签核快照原文及第08/09节固定哈希保留；本次新统计单独登记在台账第10节，不改既有签核决定或签核日期。

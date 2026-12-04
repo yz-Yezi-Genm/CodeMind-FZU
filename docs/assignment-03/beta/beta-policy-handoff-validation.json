@@ -47,7 +47,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 224
+      "hidden_chunk_lookups": 224,
+      "technical_review_status": null
     },
     {
       "key": "innovation",
@@ -59,7 +60,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 86
+      "hidden_chunk_lookups": 86,
+      "technical_review_status": null
     },
     {
       "key": "scholarship",
@@ -71,7 +73,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 59
+      "hidden_chunk_lookups": 59,
+      "technical_review_status": null
     },
     {
       "key": "college-scholarship",
@@ -83,7 +86,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 33
+      "hidden_chunk_lookups": 33,
+      "technical_review_status": null
     },
     {
       "key": "xinghuo",
@@ -95,7 +99,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 35
+      "hidden_chunk_lookups": 35,
+      "technical_review_status": null
     },
     {
       "key": "recommendation",
@@ -107,7 +112,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 20
+      "hidden_chunk_lookups": 20,
+      "technical_review_status": null
     },
     {
       "key": "retest",
@@ -119,7 +125,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 9
+      "hidden_chunk_lookups": 9,
+      "technical_review_status": null
     },
     {
       "key": "qinghe-r3",
@@ -131,7 +138,8 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 24
+      "hidden_chunk_lookups": 24,
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
     },
     {
       "key": "qinghe-r4",
@@ -143,16 +151,47 @@
       "retrieval_status": "blocked",
       "human_approved": true,
       "metadata_lookup": null,
-      "hidden_chunk_lookups": 24
+      "hidden_chunk_lookups": 24,
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
     }
   ],
   "compatibility": {
     "pr45_category_map": "matched",
     "pr51_lookup_signatures": "matched"
   },
+  "execution": {
+    "checked_on": "2026-12-04",
+    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
+    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
+    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
+    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
+    "python": "3.10.11",
+    "included_main_prs": [
+      75,
+      79,
+      78,
+      80
+    ]
+  },
+  "pending_technical_reviews": [
+    {
+      "key": "qinghe-r3",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    },
+    {
+      "key": "qinghe-r4",
+      "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+      "requires_group_lead_confirmation": true,
+      "closed_in_this_revision": false,
+      "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+    }
+  ],
   "status_reconciliation": {
     "checked_on": "2026-12-04",
-    "main_baseline": "7ad1ecb9400319a5ebf0f885dd223302753250e4",
+    "main_baseline": "8a52a1b52468b805dd634e71e6037c5569492f6c",
     "python": "3.10.11",
     "signed_sections_preserved": {
       "01": "df9eab20cbd5d820be1cafe1844664b6ea81ae1faf75726a795e6d15224c988a",
@@ -198,7 +237,8 @@
         "timeliness": "current",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "b47bf2f33d8b33bf487debc8b0089b7c9a702dffe3b85fe8f97b74686db4d2c0"
+        "package_sha256": "b47bf2f33d8b33bf487debc8b0089b7c9a702dffe3b85fe8f97b74686db4d2c0",
+        "technical_review_status": null
       },
       {
         "key": "innovation",
@@ -216,7 +256,8 @@
         "timeliness": "current",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "20c52806596ebfa5e1cba66049924b2935bbedf2d3859db603e026b6e3bb6fbd"
+        "package_sha256": "20c52806596ebfa5e1cba66049924b2935bbedf2d3859db603e026b6e3bb6fbd",
+        "technical_review_status": null
       },
       {
         "key": "scholarship",
@@ -234,7 +275,8 @@
         "timeliness": "current",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "7fa1c580f06cd7551672e446e53ce4acd027035bf034d50fa7c8761b04ee5bc5"
+        "package_sha256": "7fa1c580f06cd7551672e446e53ce4acd027035bf034d50fa7c8761b04ee5bc5",
+        "technical_review_status": null
       },
       {
         "key": "college-scholarship",
@@ -252,7 +294,8 @@
         "timeliness": "expired",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "7ac23e1bd72618d8d05f347a5e06de09be25bd9675f76e8ab2f3abe3afcf8389"
+        "package_sha256": "7ac23e1bd72618d8d05f347a5e06de09be25bd9675f76e8ab2f3abe3afcf8389",
+        "technical_review_status": null
       },
       {
         "key": "xinghuo",
@@ -270,7 +313,8 @@
         "timeliness": "expired",
         "deadline_on": "2026-04-26",
         "retrieval_status": "blocked",
-        "package_sha256": "034eb06b7c4f61b4008ac7ceaf556cc86ace3180bfcdeb007a7d28cdbc3a9c12"
+        "package_sha256": "034eb06b7c4f61b4008ac7ceaf556cc86ace3180bfcdeb007a7d28cdbc3a9c12",
+        "technical_review_status": null
       },
       {
         "key": "recommendation",
@@ -288,7 +332,8 @@
         "timeliness": "expired",
         "deadline_on": "2026-09-09",
         "retrieval_status": "blocked",
-        "package_sha256": "44e80f1176518b7220e1d62fb95c7da7f5fa943bd2ac07eb98d5406d329e66ed"
+        "package_sha256": "44e80f1176518b7220e1d62fb95c7da7f5fa943bd2ac07eb98d5406d329e66ed",
+        "technical_review_status": null
       },
       {
         "key": "retest",
@@ -306,7 +351,8 @@
         "timeliness": "expired",
         "deadline_on": "2026-09-19",
         "retrieval_status": "blocked",
-        "package_sha256": "a76d3624bc1993cde5298534f3dba28b471f381f9c0dd2e40e43555e8cc0c371"
+        "package_sha256": "a76d3624bc1993cde5298534f3dba28b471f381f9c0dd2e40e43555e8cc0c371",
+        "technical_review_status": null
       },
       {
         "key": "qinghe-r3",
@@ -324,7 +370,8 @@
         "timeliness": "expired",
         "deadline_on": "2026-10-31",
         "retrieval_status": "blocked",
-        "package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4"
+        "package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
       },
       {
         "key": "qinghe-r4",
@@ -342,7 +389,8 @@
         "timeliness": "historical",
         "deadline_on": null,
         "retrieval_status": "blocked",
-        "package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870"
+        "package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair"
       }
     ],
     "excluded_legacy_package": {
@@ -356,6 +404,31 @@
     "formal_release_count": 0,
     "data_files_changed": false,
     "approval_registry_changed": false,
-    "revision_note": "PR #77 review closeout: current checklist email-href repair sentence updated; historical ledger sections, hashes and all data files unchanged."
+    "revision_note": "PR #77 final closeout: latest main includes #75/#79/#78/#80; R3/R4 technical recheck remains pending group-lead confirmation, no package/manifest or original signoff change.",
+    "tested_commit": "a4d0a83338b121cc589e76204bd876ca841e485d",
+    "test_started_at_utc": "2026-12-04T04:58:05.684110+00:00",
+    "test_completed_at_utc": "2026-12-04T04:58:13.808948+00:00",
+    "included_main_prs": [
+      75,
+      79,
+      78,
+      80
+    ],
+    "pending_technical_reviews": [
+      {
+        "key": "qinghe-r3",
+        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+        "requires_group_lead_confirmation": true,
+        "closed_in_this_revision": false,
+        "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+      },
+      {
+        "key": "qinghe-r4",
+        "technical_review_status": "pending_group_lead_recheck_after_email_link_repair",
+        "requires_group_lead_confirmation": true,
+        "closed_in_this_revision": false,
+        "source": "docs/assignment-03/beta/evidence/kb-prerelease-acceptance-2026-12-04.json"
+      }
+    ]
   }
 }
