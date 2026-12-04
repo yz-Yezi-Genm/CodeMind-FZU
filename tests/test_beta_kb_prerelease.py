@@ -1,0 +1,160 @@
+"""Regression tests for scripts/check_beta_kb_prerelease.py and Qinghe R3/R4 technical review gate."""
+from __future__ import annotations
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from backend.contracts import RetrievalRequest
+from backend.retrieval.alpha_corpus import PROJECT_ROOT, load_approved_alpha_retriever
+from knowledge_base.processing import build_qinghe_b8 as qinghe_b8
+from scripts import check_beta_kb_prerelease as prerelease
+
+
+class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
+    async def test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked(self):
+        report = await prerelease.run_prerelease_audit()
+
+        self.assertEqual(report["packages_selected"], 9)
+        self.assertEqual(report["total_chunks"], 514)
+        self.assertEqual(report["approved_dir_packages_on_disk"], 0)
+        self.assertEqual(report["enabled_packages_on_disk"], 0)
+        self.assertEqual(report["human_approved_packages_on_disk"], 9)
+        self.assertTrue(all(v == 0 for v in report["blocked_formal_hits"].values()))
+        self.assertFalse(report["manifest_and_legacy_exclusion"]["legacy_qinghe_in_selection"])
+        self.assertFalse(report["dry_run_summary"]["legacy_qinghe_loaded"])
+
+        qtr = report["qinghe_technical_review"]
+        self.assertTrue(qtr["technical_review_passed"])
+        self.assertIs(qtr["formal_retrieval_release"], False)
+        self.assertEqual(set(qtr["packages"]), {"R3", "R4"})
+
+        by_key = {row["key"]: row for row in report["packages"]}
+        for key in ("qinghe-r3", "qinghe-r4"):
+            row = by_key[key]
+            self.assertEqual(row["technical_review_status"], "passed")
+            self.assertEqual(row["retrieval_status_on_disk"], "blocked")
+            # Technical review blocker must be closed; formal release authorization blocker must remain.
+            self.assertEqual(len(row["remaining_blockers"]), 1)
+            self.assertIn("尚未获组长最终正式放行授权", row["remaining_blockers"][0])
+            self.assertFalse(
+                any("technical_review_status" in b for b in row["remaining_blockers"])
+            )
+
+    async def test_pending_technical_review_still_reports_technical_blocker(self):
+        r3_path = PROJECT_ROOT / prerelease.QINGHE_DIR / "qinghe-r3.json"
+        raw = json.loads(r3_path.read_text(encoding="utf-8"))
+        raw["metadata"]["temporal_notes"]["technical_review_status"] = prerelease.PENDING_TECHNICAL_REVIEW
+        pending_bytes = (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+        real_read_bytes = Path.read_bytes
+
+        def altered_read_bytes(path_obj: Path) -> bytes:
+            if path_obj.resolve() == r3_path.resolve():
+                return pending_bytes
+            return real_read_bytes(path_obj)
+
+        with patch.object(Path, "read_bytes", autospec=True, side_effect=altered_read_bytes):
+            report = await prerelease.run_prerelease_audit()
+
+        self.assertFalse(report["qinghe_technical_review"]["technical_review_passed"])
+        r3_row = next(r for r in report["packages"] if r["key"] == "qinghe-r3")
+        self.assertEqual(r3_row["technical_review_status"], prerelease.PENDING_TECHNICAL_REVIEW)
+        self.assertTrue(
+            any("technical_review_status=" in b for b in r3_row["remaining_blockers"])
+        )
+        self.assertTrue(
+            any("尚未获组长最终正式放行授权" in b for b in r3_row["remaining_blockers"])
+        )
+
+    def test_tampered_package_content_fails_closed(self):
+        for key in ("qinghe-r3", "qinghe-r4"):
+            with self.subTest(key=key):
+                rel = (prerelease.QINGHE_DIR / f"{key}.json").as_posix()
+                raw = json.loads((PROJECT_ROOT / rel).read_text(encoding="utf-8"))
+                tampered = deepcopy(raw)
+                tampered["chunks"][0]["content"] += "（篡改内容）"
+                with self.assertRaisesRegex(RuntimeError, "identity/status/digest mismatch"):
+                    prerelease._verify_qinghe_technical_review(
+                        key=key,
+                        rel_path=rel,
+                        record_code=tampered["metadata"]["record_code"],
+                        raw_package=tampered,
+                        tech_review_status="passed",
+                    )
+
+    def test_missing_record_or_forged_status_fails_closed(self):
+        rel = (prerelease.QINGHE_DIR / "qinghe-r3.json").as_posix()
+        raw = json.loads((PROJECT_ROOT / rel).read_text(encoding="utf-8"))
+
+        # 1. Forged technical_review_status on the package itself
+        for forged in ("approved", "ok", True, None, ""):
+            with self.subTest(forged_status=forged):
+                with self.assertRaisesRegex(RuntimeError, "Unrecognized or forged technical_review_status"):
+                    prerelease._verify_qinghe_technical_review(
+                        key="qinghe-r3",
+                        rel_path=rel,
+                        record_code=raw["metadata"]["record_code"],
+                        raw_package=raw,
+                        tech_review_status=forged,
+                    )
+
+        # 2. Missing independent technical review record file
+        with patch.object(qinghe_b8, "TECHNICAL_REVIEW", Path("knowledge_base/processing/policy-review/2026-11-23/missing-review.json")):
+            with self.assertRaisesRegex(RuntimeError, "technical review verification failed"):
+                prerelease._verify_qinghe_technical_review(
+                    key="qinghe-r3",
+                    rel_path=rel,
+                    record_code=raw["metadata"]["record_code"],
+                    raw_package=raw,
+                    tech_review_status="passed",
+                )
+
+        # 3. Tampered reviewer / reviewed_on / formal_retrieval_release / decision / package_path / content_sha256
+        valid_record = qinghe_b8.load_technical_review()
+        mutations = [
+            ("reviewer", lambda rec: rec.__setitem__("reviewer", "他人")),
+            ("reviewed_on", lambda rec: rec.__setitem__("reviewed_on", "not-a-date")),
+            ("formal_retrieval_release", lambda rec: rec.__setitem__("formal_retrieval_release", True)),
+            ("decision", lambda rec: rec.__setitem__("decision", "approved")),
+            ("package_path", lambda rec: rec["packages"]["R3"].__setitem__("package_path", "wrong/qinghe-r3.json")),
+            ("content_sha256", lambda rec: rec["packages"]["R3"].__setitem__("content_sha256", "0" * 64)),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(tampered_field=label):
+                bad_record = deepcopy(valid_record)
+                mutate(bad_record)
+                with patch.object(qinghe_b8, "load_technical_review", return_value=bad_record):
+                    with self.assertRaisesRegex(RuntimeError, "identity/status/digest mismatch"):
+                        prerelease._verify_qinghe_technical_review(
+                            key="qinghe-r3",
+                            rel_path=rel,
+                            record_code=raw["metadata"]["record_code"],
+                            raw_package=raw,
+                            tech_review_status="passed",
+                        )
+
+    async def test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed(self):
+        for rel_dir in (prerelease.QINGHE_DIR, prerelease.APPROVED_DIR):
+            with self.subTest(directory=rel_dir.as_posix()):
+                retriever, report = await load_approved_alpha_retriever(
+                    corpus_dir=PROJECT_ROOT / rel_dir,
+                    file_root=PROJECT_ROOT,
+                    allow_missing=False,
+                )
+                self.assertEqual(report.loaded_packages, ())
+                self.assertEqual(report.total_indexed_chunks, 0)
+                hits = await retriever.retrieve(
+                    RetrievalRequest(
+                        query="青禾计划 实验室 研究方向 报名",
+                        business_direction_code="COLLEGE_RESOURCES",
+                    )
+                )
+                self.assertEqual(hits, [])
+                self.assertEqual(retriever.list_document_metadata(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
