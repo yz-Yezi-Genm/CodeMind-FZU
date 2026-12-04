@@ -1,6 +1,6 @@
 # AgentWorkflow 本轮业务验收记录
 
-吴诗莹于 2026-12-03（北京时间）执行本轮验收。测试实际运行于 `main@ed22c7885a103cf1da5b3a57debb22447f374257`，包含 #73。GitHub 的 PR #78 复审合并预览以 `main@7ad1ecb9400319a5ebf0f885dd223302753250e4` 为基线。下表统计来自 `ed22c78` 的测试运行，代码行链接也固定到该实测提交。
+吴诗莹于 2026-12-03（北京时间）执行本轮验收。测试实际运行于 `main@ed22c7885a103cf1da5b3a57debb22447f374257`，包含 #73。PR #78 已同步最新 `main@affb2988b041855c1aab96746e6e6a87937c9204` 作为复审基线，该提交包含组长复审时所指的 `341c3be` 以及其后合入的 #75。测试统计和代码行链接仍对应 12 月 3 日的实测提交 `ed22c78`。
 
 本轮用隔离的合成资料、真实 AgentWorkflow、生产业务规则、LocalBM25Retriever 和适配器测试。HTTP 用例通过 FastAPI 和本地模拟模型回包运行，未发起新的真实 Qwen 调用。S1–S3 的所测样例通过。S4 的主要路由、证据和多轮用例有通过记录，A4 仍有五个预期失败。正式资料真实问答验收为 **BLOCKED**。
 
@@ -31,7 +31,7 @@ Windows、Python 3.10.11。两项真实模型测试通过环境开关保持跳�
 | 范围 | 实测基线结果 | 后续复核 |
 | --- | --- | --- |
 | 两项全量失败 | `test_beta_s4_verified_team_needs_matching_reviewed_recruitment_evidence` 和 `test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions` 均断言候选包 `human_approved is False`，当前候选包为 `true`、`retrieval_status=blocked`。用例在旧断言处终止，后续分支没有跑完。 | 测试维护时把限定范围签核和检索放行分别断言，保留候选包隔离覆盖。 [S4 失败断言](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_agent_workflow_qwen.py#L3115) · [S3 失败断言](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_agent_workflow_qwen.py#L3446) |
-| S4-08 · D-A4-13 | 合成正向验收中，「2026 年青禾计划报名截止了吗」返回证据不足。目标是 `answered/historical`，答 2026-10-31 并给引用。另一组截止相关的工作流用例通过，A4 这个合成场景仍未达标。 | 保留预期失败记录，单独排查该测试资料和路由。 [S4-08 用例](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_a4_batch_judgment.py#L1046) |
+| S4-08 · D-A4-13 | 合成正向验收中，「2026 年青禾计划报名截止了吗」返回证据不足。目标是 `answered/historical`，答 2026-10-31 并给引用。另一组截止相关的工作流用例通过，A4 这个合成场景在本轮实测基线上记为 xfail。 | 雷葭雨的 #75 已补充严格 D4 实现及对应测试，并以 `affb298` 合入 main。同步后单独执行 S4-08 合成定向回归，8 项通过。该结果单独记录，12 月 3 日的全量统计继续保留本用例的 xfail。 [原 S4-08 用例](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_a4_batch_judgment.py#L1046) · [#75 合并提交](https://github.com/yz-Yezi-Genm/CodeMind-FZU/commit/affb2988b041855c1aab96746e6e6a87937c9204) |
 | B8 · D-A4-01 | 全角「ＥＤＡ 实验室」的研究方向查询返回证据不足。 | 验证全角输入归一化后可正确选择实验室及批次。 [B8 用例](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_a4_batch_judgment.py#L435) |
 | B24-a · D-A4-07 | 仅提供适用届别「2027 届」时，历史名录显示 2027 年，目标批次年为 2026。 | 核对批次年换算和原文届别保留。 [B24-a 用例](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_a4_batch_judgment.py#L901) |
 | B25-a/b · D-A4-08 | 枚举与展示数量的合成结果分别为 24/20 和 5/5，统计句与验收要求不一致。 | 按 A4 固定句式复验，并保留 N 为完整枚举数、K 为展示数的核对。 [B25 用例](https://github.com/yz-Yezi-Genm/CodeMind-FZU/blob/ed22c7885a103cf1da5b3a57debb22447f374257/tests/test_a4_batch_judgment.py#L933) |
