@@ -91,6 +91,19 @@ class BetaLiveScriptGuardTests(unittest.TestCase):
         factory.assert_not_called()
         settings_factory.assert_not_called()
 
+    def test_stage3_git_metadata_degrades_when_git_is_unavailable(self):
+        with patch.object(
+            check_stage3_backend_live,
+            "_git_revision",
+            side_effect=FileNotFoundError("git unavailable"),
+        ):
+            metadata = check_stage3_backend_live._git_metadata()
+
+        self.assertFalse(metadata["git_metadata_available"])
+        self.assertIsNone(metadata["repository_head"])
+        self.assertIsNone(metadata["main_commit"])
+        self.assertEqual("FileNotFoundError", metadata["git_metadata_error"])
+
 
 class BetaLiveSyntheticCorpusTests(unittest.IsolatedAsyncioTestCase):
     async def test_renamed_synthetic_corpus_loads_and_retrieves(self):

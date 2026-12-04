@@ -1,0 +1,30 @@
+Stage 3 final acceptance provenance
+Date: 2026-12-04 (Asia/Shanghai)
+
+Application/runtime snapshot used for the paid Qwen run:
+  ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0
+
+Current main when this evidence was reconciled:
+  5c464b93fb7eeb2280b5e506eebcc1c039e4a029
+
+Executed Stage 3 harness:
+  path: scripts/check_stage3_backend_live.py
+  committed in: 46e190d62d78d5ac20be3ca57c274fcb7f3de42d
+  git blob: 9a86733dd68b83c447facc61662f30605b7517f7
+  sha256: 873723dfbeb8b053f0243f06ff4dd818b94a450faaf8f4647fcff3586bf4eb00
+
+Worktree state during the paid run:
+  not clean.
+  The uncommitted changes were the Stage 3 verification harness, report, and
+  Stage 3 evidence files later committed in 46e190d.
+  No backend contracts, Runtime, QwenClient, AgentWorkflow, business rules, or
+  Retriever implementation file was modified.
+
+Follow-up hardening after the paid run:
+  scripts/check_stage3_backend_live.py now collects Git metadata before any
+  Qwen client is created and degrades safely if Git is unavailable.
+  The post-run worktree script sha256 is
+  80a61d143fdf5b431491c131bdccf24f57711625586c9aed6011ee6cd653fb1d.
+  This follow-up did not change request generation, evidence validation,
+  Citation construction, or model invocation behavior, so the paid run was not
+  repeated.
