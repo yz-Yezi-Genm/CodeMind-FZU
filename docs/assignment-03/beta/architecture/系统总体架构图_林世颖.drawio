@@ -166,7 +166,7 @@
             <mxPoint x="800" y="792" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 基线：main 2e4d532（含 #81/#83/#85/#86）；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 基线：main 394587d（含 #81/#83/#84/#85/#86）；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="1054" width="1000" height="25" as="geometry" />
         </mxCell>
       </root>
