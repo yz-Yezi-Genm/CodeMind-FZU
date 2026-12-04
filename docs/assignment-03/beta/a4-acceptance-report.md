@@ -19,7 +19,7 @@
 | 🔒 pytest skip（技术性跳过） | **0** |
 | ⚠️ **业务验收状态 BLOCKED** | **1**（S4-17：P3 前置未满足） |
 | 自动化结果 | `68 passed, 4 xfailed` |
-| 全量 | **0 failed** / 829 passed / 3 skipped / 4 xfailed / 477 subtests |
+| 全量 | **0 failed** / 829 passed / 3 skipped / 4 xfailed / 477 subtests / 2 warnings（详见 §6.2.1） |
 
 > **两种 BLOCKED 口径必须分开看**：
 > - **pytest 层**：`0 skipped` —— 指没有用例被技术性跳过，72 个方法全部实际执行（通过或 xfail）。
@@ -225,7 +225,7 @@ python -m pytest tests/test_a4_batch_judgment.py -v
 
 # ② 全量回归
 python -X utf8 -m pytest tests/ -q
-# → 829 passed, 3 skipped, 4 xfailed, 477 subtests passed in 73.49s   （0 failed）
+# → 829 passed, 3 skipped, 4 xfailed, 2 warnings, 477 subtests passed in 73.49s   （0 failed）
 ```
 
 **执行证据（可追溯）**：
@@ -237,6 +237,18 @@ python -X utf8 -m pytest tests/ -q
 
 两份日志均已脱敏（`<REPO>` / `<PYTHON_HOME>` / `<USER_HOME>`），头部标注基线 SHA、
 命令、环境与结论，可直接复核。
+
+### 6.2.1 全量回归中的 2 条 warning（不影响结论）
+
+全量执行同时报出 **2 条 warning**，均**不在 A4 范围内**，也未导致任何测试失败：
+
+| # | 类型 | 出处 | 说明 |
+| --- | --- | --- | --- |
+| 1 | `StarletteDeprecationWarning` | `fastapi/testclient.py:1` | 第三方依赖：`starlette.testclient` 用 `httpx` 已弃用，建议换 `httpx2`。与 A4 无关，不改依赖。 |
+| 2 | `PytestUnhandledThreadExceptionWarning` | `tests/test_alpha_corpus.py::test_corpus_dir_link_to_external_directory_is_rejected` | Windows 下子进程输出按 UTF-8 解码失败（`UnicodeDecodeError: byte 0xb4`，实为本地 GBK 编码）触发 `subprocess._readerthread` 线程异常。**该用例本身 PASSED**，属他人测试在 Windows 环境的既有现象。 |
+
+> 两者都不构成 A4 的验收依据变化：A4 专项执行本身（`a4-batch-judgment-py31011.txt`）
+> **无 warning**；全量 0 failed、4 xfailed 均为范围外已知项。
 
 | 维度 | 数量 |
 | --- | --- |
