@@ -2460,7 +2460,9 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_beta_s4_historical_closure_checks_deadline_purpose_over_http(self):
         self.lab_recruitment_fixture(date(2026, 10, 31), TimelinessVerificationStatus.EXPIRED, "青禾计划")
-        official_sentence = "于10月31日前将报名表电子版（附件2）发送至各实验室联系邮箱"
+        # Keep the year in the source so this case isolates deadline *purpose*;
+        # the no-year/package-title case is covered by the A4 U6 regression.
+        official_sentence = "于2026年10月31日前将报名表电子版（附件2）发送至各实验室联系邮箱"
         variants = (
             ("报名截止日期为2026年10月31日；面试材料提交截止日期为2026年11月5日。", None),
             ("面试材料提交截止日期为2026年10月31日。", "REQUESTED_FACT_NOT_FOUND"),
