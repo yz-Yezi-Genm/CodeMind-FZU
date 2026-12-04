@@ -4,7 +4,8 @@
 - **放行日期**：2026-12-04
 - **授权人**：项目组长
 - **执行与验收人**：王智洋（数据库与检索负责人）
-- **开发基线**：`main@8a52a1b`（Python 3.10.16，已包含 #79 放行前技术验收归档与 #80 已签核候选资料隔离断言对齐）
+- **开发基线**：`main@ea30d7c`（Python 3.10.16，已包含 #77 九包签核状态统一、#79 放行前技术验收归档与 #80 已签核候选资料隔离断言对齐）
+- **放行前历史快照**：[#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)（历史时点：`main@7ad1ecb`、`approved/` 0 包，保留原始快照不覆盖）
 - **正式放行入口**：[knowledge_base/processed/alpha/approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json)
 - **真实加载验收脚本**：[scripts/verify_beta_kb_batch1_release.py](../../../scripts/verify_beta_kb_batch1_release.py)
 - **机器可读验收证据**：[kb-batch1-release-acceptance-2026-12-04.json](evidence/kb-batch1-release-acceptance-2026-12-04.json)
@@ -16,7 +17,8 @@
 1. **已正式放行至 `knowledge_base/processed/alpha/approved/`（7 包 / 466 片段）**：
    - 仅将组长授权的 7 个候选包从 `pending-review/beta-2026-11-23/` 复制至 `approved/`；
    - **仅在 `approved/` 副本中将 `metadata.retrieval_status` 置为 `enabled`**，其余字段（`timeliness_verification_status`、`temporal_notes`、`files`、`chunks`）与 `pending-review/` 原件逐字段完全一致；
-   - 生成正式 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json)（`stage="approved"`、`enabled_packages=7`、`human_approved_packages=7`、`total_chunks=466`）。
+   - 生成正式 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json)（`stage="approved"`、`enabled_packages=7`、`human_approved_packages=7`、`total_chunks=466`）；
+   - **历史审核说明口径**：部分 `approved/*.json` 的 `inclusion_reason`、`verification_note`、`scope_limitations` 中仍原样保留此前原人工签核时的“正式检索尚未放行”“`retrieval_status` 继续 `blocked`”等历史审核表述（未改写原签核文本，以确保 `approved/` 副本与 `pending-review/` 原件除 `retrieval_status` 外逐字段一致）。**当前正式放行与检索启用状态一律以 `approved/manifest.json` 及各 `approved/*.json` 包内 `metadata.retrieval_status`（`enabled`）为准**。
 2. **严格保持隔离（0 放行，继续 `blocked`）**：
    - Beta 两个待审子目录（`pending-review/beta-2026-11-23/` 与 `pending-review/qinghe-b8-2026-11-23/`）共 10 个候选包全部保持 `retrieval_status=blocked`，字节未改；`pending-review/` 根目录历史 Alpha 基线包亦未改动；
    - `pending-review/qinghe-b8-2026-11-23/qinghe-r3.json`（24 片段，`expired`）与 `qinghe-r4.json`（24 片段，`historical`）本轮不放行，继续保持 `blocked`；
@@ -110,9 +112,9 @@
      knowledge_base/processed/alpha/approved/manifest.json, `
      knowledge_base/processed/alpha/approved/.gitattributes
    ```
-2. 恢复门禁脚本与说明文件至 `8a52a1b` 的「`approved/` 为 0 包」基线：
+2. 恢复门禁脚本与说明文件至 `ea30d7c` 的「`approved/` 为 0 包」基线：
    ```powershell
-   git checkout 8a52a1b -- knowledge_base/processed/alpha/approved/README.md knowledge_base/processing/check_beta_policy_handoff.py scripts/check_beta_blocked_isolation.py
+   git checkout ea30d7c -- knowledge_base/processed/alpha/approved/README.md knowledge_base/processing/check_beta_policy_handoff.py scripts/check_beta_blocked_isolation.py
    ```
 3. 重新部署并重启后端服务，重载内存索引。
 

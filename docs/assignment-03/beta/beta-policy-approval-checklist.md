@@ -1,6 +1,6 @@
 # Beta 候选资料统一人工审核清单
 
-状态核对日：2026-12-04；main基线：`8a52a1b52468b805dd634e71e6037c5569492f6c`，已含#75、#79、#78、#80及此前#76。九包限定范围签核及包级标记同步均已完成，正式检索仍未放行。原签核日期保持不变。
+状态核对日：2026-12-04；main基线：`ea30d7c`（已含 #75、#76、#77、#78、#79、#80）。九包限定范围签核及包级标记同步均已完成；**第一批 7 包（466 片段）已获组长授权正式放行至 `approved/`**，R3/R4 与旧青禾 35 片段混合包继续保持 `blocked`，`pending-review/` 原件保持不变。原签核日期保持不变。
 
 ## 1. 唯一统计与放行口径
 
@@ -8,7 +8,9 @@
 
 旧`beta-2026-11-23/qinghe.json`及其35片段继续作原件追溯/重提取基线，**不纳入本清单，不与R3/R4重复入库**。其他原Alpha版本和44条登记也不计入本轮514片段。
 
-**当前九包均为retrieval_status=blocked、temporal_notes.human_approved严格布尔true；限定范围签核和包级标记同步均为9/9、514/514。enabled_packages=0、approved_packages=0、正式命中0。** 原七包依据已有签核登记，R3/R4依据台账第08、09节；#76已完成邮箱href修复和两包标记同步，不能再写成尚未同步。但R3/R4的`technical_review_status`均仍为`pending_group_lead_recheck_after_email_link_repair`，须由组长确认关闭；本轮只记录待办，不关闭或改包。详见[#79放行前技术验收](kb-prerelease-acceptance-report.md)。
+**正式放行与隔离状态（2026-12-04 第一批放行）**：
+- **正式库 `approved/`**：第一批正式放行 **7 包、466 片段**（`competition`、`innovation`、`scholarship`、`college-scholarship`、`xinghuo`、`recommendation`、`retest`），`enabled_packages=7`、`approved_packages=7`，正式检索范围仅限上述 7 包（S4 正式检索命中为 0）。详见 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json) 与 [第一批正式放行验收报告](kb-batch1-release-report.md)。
+- **待审库 `pending-review/`**：全部 9 个候选包原件保持原样、`retrieval_status=blocked`、`temporal_notes.human_approved=true`（9/9、514/514 同步）；其中青禾 R3/R4（48 片段）本轮未放行，继续保持 `blocked`（其 `technical_review_status` 仍为 `pending_group_lead_recheck_after_email_link_repair`）；旧青禾 35 片段混合包继续保持 `blocked` 且 `human_approved=false`，未进入 `approved/`。放行前历史验收快照见 [#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)。
 
 两个manifest分别核对：原8包/501片段批次为7个true（466片段）和旧青禾混合包1个false（35片段）；B8两包/48片段均为true。当前九包只取前者七包加后者两包，旧混合包不纳入，不迁移签核、不重复入库。登记表及原8包manifest里的7是正确的局部计数；它与过时的“九包交接只有7/9同步”含义不同。详见[台账最新状态节](beta-human-review-ledger.md#10-2026-12-04状态核对与当前交接口径)及[逐包交接报告](beta-policy-handoff-validation.json)。
 
@@ -18,13 +20,13 @@
 
 | 场景 | 资料 | 片段 | 时效 | 建议审核优先级 | 人工审核结果 | 审核人 | 审核日期 |
 |---|---|---:|---|---|---|---|---|
-| S1 | [2026竞赛级别认定通知及三份附件](#competition) | 224 | current | P0 | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-24 |
-| S1 | [创新创业实践与素质拓展学分认定办法](#innovation) | 86 | current | P0 | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-24 |
-| S2 | [2026本科生奖学金评定管理办法](#scholarship) | 59 | current | P0 | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-24 |
-| S2 | [计算机学院各类院级奖学金通知](#college-scholarship) | 33 | expired | P1（历史资料） | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-25 |
-| S2 | [2026星火奖教奖学金通知](#xinghuo) | 35 | expired | P1 | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-25 |
-| S3 | [2027届本科推免推荐资格方案](#recommendation) | 20 | expired | P0（先审无争议条款） | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-29 |
-| S3 | [2027年接收直博生及硕士推免复试方案](#retest) | 9 | expired | P1 | 通过（限定范围；检索仍blocked） | 组长 | 2026-11-25 |
+| S1 | [2026竞赛级别认定通知及三份附件](#competition) | 224 | current | P0 | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-24 |
+| S1 | [创新创业实践与素质拓展学分认定办法](#innovation) | 86 | current | P0 | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-24 |
+| S2 | [2026本科生奖学金评定管理办法](#scholarship) | 59 | current | P0 | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-24 |
+| S2 | [计算机学院各类院级奖学金通知](#college-scholarship) | 33 | expired | P1（历史资料） | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-25 |
+| S2 | [2026星火奖教奖学金通知](#xinghuo) | 35 | expired | P1 | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-25 |
+| S3 | [2027届本科推免推荐资格方案](#recommendation) | 20 | expired | P0（先审无争议条款） | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-29 |
+| S3 | [2027年接收直博生及硕士推免复试方案](#retest) | 9 | expired | P1 | 通过（限定范围；第一批已放行至approved/） | 组长 | 2026-11-25 |
 | S4 | [青禾R3：实验室与科研团队](#qinghe-r3) | 24 | expired | P0 | 通过（限定范围；链接已修复，技术复核待组长关闭；检索仍blocked） | 组长 | 2026-11-25 |
 | S4 | [青禾R4：研究方向与公开介绍](#qinghe-r4) | 24 | historical | P0 | 通过（限定历史范围；技术复核待组长关闭；检索仍blocked） | 组长 | 2026-11-25 |
 
