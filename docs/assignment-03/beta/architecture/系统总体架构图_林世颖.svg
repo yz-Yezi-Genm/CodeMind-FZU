@@ -73,7 +73,7 @@
 <text x="1265.0" y="587.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">公开实验室枚举（已实现）</text>
 <text x="1265.0" y="605.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">批次/名录归并 · 联系人提取与冲突校验 · R3/R4 隔离</text>
 <text x="1265.0" y="623.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">版本业务事实归并 · locator 差异不单独冲突（#74）</text>
-<text x="1265.0" y="641.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">双定位保留；B23 实测问名录只枚举 R4</text>
+<text x="1255.0" y="641.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">双定位保留；B23 联系人取 R3、名录取 R4 证据</text>
 <rect x="100" y="668" width="1400" height="96" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
 <text x="800.0" y="690" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="bold" fill="#0d47a1">知识库资料阶段门禁</text>
 <rect x="130" y="708" width="430" height="44" rx="8" fill="#ffffff" stroke="#1976d2" stroke-width="2"/>
@@ -106,7 +106,9 @@
 <rect x="1040" y="894" width="430" height="46" rx="8" fill="#fafafa" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,5"/>
 <text x="1255.0" y="912.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">个人成长档案与长期规划 · ESP32 终端</text>
 <text x="1255.0" y="930.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#757575">后续迭代与可选拓展，不纳入 Beta</text>
-<rect x="100" y="1024" width="1400" height="30" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
-<text x="800.0" y="1043.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">多层测试覆盖（单元/契约/工作流/检索/浏览器回归等）；#86 记录 A4 68 passed / 4 xfailed、S4-08 9 passed；U6 已合入 main；待修仅 D-A4-01/07/08，S4-17 BLOCKED；正式政策资料 E2E 与真实 Qwen 复验尚未完成</text>
-<text x="800.0" y="1066" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 基线：main 394587d（含 #81/#83/#84/#85/#86）；绿色为已实现，橙色为联调中/受限，灰色虚线为规划/本轮不要求</text>
+<rect x="100" y="996" width="1400" height="58" rx="8" fill="#e8f5e9" stroke="#34a853" stroke-width="2"/>
+<text x="800.0" y="1016.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">A4 矩阵 v1.6：代码/测试执行基线 main@394587d；#87 补全量回归，#82 后最新文档状态 main@4508cde，本轮未重跑</text>
+<text x="800.0" y="1034.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">A4 68 passed / 4 xfailed；S4-08 9 passed；全量 829 passed / 3 skipped / 4 xfailed / 477 subtests</text>
+<text x="800.0" y="1050.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">待跟踪 D-A4-01/03/07/08；S4-17 P3 BLOCKED、U4 待裁决；S4-11 P4 BLOCKED；正式资料 E2E 与真实 Qwen 复验未完成</text>
+<text x="800.0" y="1074.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 394587d 为代码/测试执行基线；#87/#82 为合并后最新文档状态；绿色为已实现，橙色为受限，灰色虚线为规划</text>
 </svg>

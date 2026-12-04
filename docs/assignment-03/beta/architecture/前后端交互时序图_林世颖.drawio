@@ -88,7 +88,7 @@
             <mxPoint x="1330" y="378" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10b" value="批次/名录枚举（实现类扩展）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1976d2;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e10b" value="opt [check_public_index] 批次/名录枚举（仅公开实验室相关问题）" style="endArrow=classic;html=1;rounded=0;dashed=1;strokeColor=#1976d2;fontColor=#333333;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1040" y="408" as="sourcePoint" />
             <mxPoint x="1330" y="408" as="targetPoint" />

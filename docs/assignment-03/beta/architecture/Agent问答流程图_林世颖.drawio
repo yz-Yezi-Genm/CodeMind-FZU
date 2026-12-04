@@ -22,7 +22,7 @@
         <mxCell id="n4" value="必要信息是否充分？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="620" y="326" width="360" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="n5" value="步骤 A：BM25 片段检索 retrieve()&#10;top_k 与方向过滤；仅返回 BM25 命中片段" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n5" value="步骤 A：BM25 片段检索 retrieve()&#10;所有请求均执行；top_k 与方向过滤；返回 BM25 命中片段" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="100" y="418" width="440" height="58" as="geometry" />
         </mxCell>
         <mxCell id="n6" value="证据门禁 _eligible：来源/时效/审核/版本身份/R3R4 隔离&#10;具名实验室过滤；批次元数据双签核；版本业务事实归并（#74）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
@@ -73,10 +73,10 @@
             <mxPoint x="800" y="326" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" parent="1">
+        <mxCell id="e4" value="必选 BM25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="800" y="390" as="sourcePoint" />
-            <mxPoint x="800" y="418" as="targetPoint" />
+            <mxPoint x="620" y="358" as="sourcePoint" />
+            <mxPoint x="320" y="418" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f9ab00;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
@@ -136,13 +136,13 @@
         <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 检索/枚举/模型生成/证据裁决为独立步骤；版本按业务事实归并，联系人冲突失败关闭" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="910" width="1000" height="25" as="geometry" />
         </mxCell>
-        <mxCell id="n5b" value="步骤 B：批次/名录枚举（Retriever 实现类扩展）&#10;list_document_metadata / list_parsed_chunks；不替代 BM25 命中" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" edge="0" vertex="1" parent="1">
+        <mxCell id="n5b" value="步骤 B：可选批次/名录枚举&#10;仅 check_public_index 为真；list_document_metadata / list_parsed_chunks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e5f5;strokeColor=#9c27b0;fontColor=#333333;fontSize=11;arcSize=10;" edge="0" vertex="1" parent="1">
           <mxGeometry relative="0" as="geometry" x="580" y="418" width="440" height="58" />
         </mxCell>
-        <mxCell id="e4b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" vertex="0" parent="1">
+        <mxCell id="e4b" value="可选：check_public_index" style="endArrow=classic;html=1;rounded=0;dashed=1;strokeColor=#9c27b0;fontColor=#333333;" edge="1" vertex="0" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="sourcePoint" x="620" y="358" />
-            <mxPoint as="targetPoint" x="320" y="418" />
+            <mxPoint as="sourcePoint" x="980" y="358" />
+            <mxPoint as="targetPoint" x="800" y="418" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e6a" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9c27b0;strokeWidth=2;endArrow=none;" edge="1" vertex="0" parent="1">
