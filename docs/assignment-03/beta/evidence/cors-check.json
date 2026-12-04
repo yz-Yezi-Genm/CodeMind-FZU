@@ -1,0 +1,28 @@
+{
+  "config_file": "backend/test-config.txt (temporary, not committed)",
+  "CORS_ALLOW_ORIGINS": "http://127.0.0.1:5199",
+  "simple_requests": {
+    "http://127.0.0.1:5199": {
+      "status": 200,
+      "allow_origin": "http://127.0.0.1:5199",
+      "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.358671Z\"}"
+    },
+    "http://127.0.0.1:5173": {
+      "status": 200,
+      "allow_origin": null,
+      "body": "{\"status\":\"ok\",\"service\":\"codemind-fzu-api\",\"version\":\"0.1.0\",\"timestamp\":\"2026-12-04T14:07:58.361669Z\"}"
+    }
+  },
+  "options_preflight": {
+    "http://127.0.0.1:5199": {
+      "status": 200,
+      "allow_origin": "http://127.0.0.1:5199",
+      "allow_methods": "GET, POST, PATCH, OPTIONS"
+    },
+    "http://127.0.0.1:5173": {
+      "status": 400,
+      "allow_origin": null,
+      "allow_methods": "GET, POST, PATCH, OPTIONS"
+    }
+  }
+}

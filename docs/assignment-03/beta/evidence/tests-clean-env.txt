@@ -1,0 +1,939 @@
+python.exe : <clean-env>\.venv\lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarn
+ing: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+所在位置 行:1 字符: 178
++ ... l-394587d"; & ".venv\Scripts\python.exe" -X utf8 -m unittest discover ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (<public>...ttpx2` instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_b10a_only_r4_cannot_answer_registration (test_a4_batch_judgment.A4BatchJudgmentTests)
+B10-①：只挂 R4，问报名 → 类别不匹配，证据不足，不混用。 ... ok
+test_b10b_only_r3_cannot_answer_research_direction (test_a4_batch_judgment.A4BatchJudgmentTests)
+B10-②：只挂 R3，问研究方向 → 类别不匹配，证据不足，不混用。 ... ok
+test_b11_same_year_two_labelled_batches_ask_which_batch (test_a4_batch_judgment.A4BatchJudgmentTests)
+B11：同年度原文标注第一批/第二批，未指定批次问名录 → 追问第几批。 ... ok
+test_b12_explicit_second_batch_answers_only_second (test_a4_batch_judgment.A4BatchJudgmentTests)
+B12：明确问「2026 年第二批」→ answered/historical，只答第二批并声明年度与批次。 ... ok
+test_b13_multiple_records_and_versions_without_labels_merge (test_a4_batch_judgment.A4BatchJudgmentTests)
+B13：同年度多 record_code / 多 version_no，无批次标注 → 归并，不追问。 ... ok
+test_b14_package_or_version_ids_never_split_batches (test_a4_batch_judgment.A4BatchJudgmentTests)
+B14：负向断言——仅凭 record_code / version_no / R3-R4 包编号不得拆成多批。 ... ok
+test_b15_same_year_different_contacts_ask_which_batch (test_a4_batch_judgment.A4BatchJudgmentTests)
+B15：同年度两批联系人不同，未指定批次问联系人 → 追问第几批。 ... ok
+test_b16_explicit_second_batch_uses_only_second_batch (test_a4_batch_judgment.A4BatchJudgmentTests)
+B16：明确问「2026 年第二批」联系人 → 只用第二批，声明年度与批次。 ... ok
+test_b17_same_year_same_contact_merges_both_batches (test_a4_batch_judgment.A4BatchJudgmentTests)
+B17：同年度两批联系人相同，未指定批次 → 合并两批，各一条 citation，不得表述为当前。 ... ok
+test_b1_single_historical_batch_answers_with_declared_year (test_a4_batch_judgment.A4BatchJudgmentTests)
+B1：只开放一个历史批次 → answered/historical，声明年度，不追问。 ... ok
+test_b2_multiple_historical_batches_ask_for_year (test_a4_batch_judgment.A4BatchJudgmentTests)
+B2：2024/2025/2026 三批，无年度问名录 → needs_clarification 追问年度。 ... ok
+test_b3_different_contacts_across_years_ask_for_year (test_a4_batch_judgment.A4BatchJudgmentTests)
+B3：EDA 联系人 2024 与 2026 不同，无年度问联系人 → 追问年度。 ... ok
+test_b4_same_contact_across_years_merges_with_citations (test_a4_batch_judgment.A4BatchJudgmentTests)
+B4：数据智能实验室 2025/2026 联系人相同 → 合并回答，逐条 citation，不得表述为当前。 ... ok
+test_b5a1_punctuation_diff_still_merges (test_a4_batch_judgment.A4BatchJudgmentTests)
+B5-①(p)（v1.5 新口径）：同 record 多版本仅**标点**差异 → 归并。 ... ok
+test_b5a2_typo_diff_still_merges (test_a4_batch_judgment.A4BatchJudgmentTests)
+B5-①(t)（v1.5 新口径）：同 record 多版本仅**错别字**差异 → 归并（同 D-A4-02）。 ... ok
+test_b5a3_layout_diff_still_merges (test_a4_batch_judgment.A4BatchJudgmentTests)
+B5-①(l)（v1.5 新口径）：同 record 多版本仅**排版**差异 → 归并（同 D-A4-02）。 ... ok
+test_b5a4_extra_punctuation_is_normalised (test_a4_batch_judgment.A4BatchJudgmentTests)
+B5-①(x)：破折号、方括号等未列入旧集合的标点差异也应归一化后归并。 ... ok
+test_b5b_cross_category_batch_identity_is_normalized (test_a4_batch_judgment.A4BatchJudgmentTests)
+B5-②（v1.5 新口径）：同年度 R3/R4 不同 record_code → 业务批次身份归一化。 ... ok
+test_b6_blocked_batch_does_not_participate (test_a4_batch_judgment.A4BatchJudgmentTests)
+B6：review_only/blocked 批次不参与批次判断；结果等同未挂该批次。 ... ok
+test_b7_no_enumeration_vs_empty_enumeration_are_distinct (test_a4_batch_judgment.A4BatchJudgmentTests)
+B7：无枚举方法 → 无法判断；有方法但返回 [] → 无资料；两者可区分。 ... Public lab batch lookup failed; request_id=379060b2-22c0-476b-b709-ba7f74d25
+fe6
+ok
+test_b8_fullwidth_lab_name_is_normalized (test_a4_batch_judgment.A4BatchJudgmentTests)
+B8：全角「ＥＤＡ 实验室」应归一化后命中，不漏批次。 ... expected failure
+test_b9_alias_hits_other_batch (test_a4_batch_judgment.A4BatchJudgmentTests)
+B9：别名（EDA / EDA 实验室 / EDA创新实验室）检索应命中相关批次。 ... ok
+test_b18a_inherits_explicit_year_from_recent_user_turn (test_a4_batch_judgment.A4RulingSupplementTests)
+B18-a：上轮「2025 年 EDA 实验室怎么报名」→ 本轮「联系人是谁」应继承 2025。 ... ok
+test_b18b_inherits_explicit_batch_from_recent_user_turn (test_a4_batch_judgment.A4RulingSupplementTests)
+B18-b：上轮「2026 年第一批 EDA 实验室…」→ 本轮「联系人是谁」应继承第一批。 ... ok
+test_b18c_does_not_inherit_across_topic_change (test_a4_batch_judgment.A4RulingSupplementTests)
+B18-c：中途换主题后不得继承旧年度（换主题/歧义不继承）。 ... ok
+test_b19b_different_business_fact_is_version_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-②：相关业务事实（实验室名称）不同 → POLICY_VERSION_CONFLICT。 ... Public lab source version conflict; request_id=cbd1afdb-8401-40da-
+8854-ee9ba5dcb8dc
+ok
+test_b19c_version_no_alone_does_not_select_version (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-③：仅 version_no 不同、相关事实一致 → 归并，不得凭 version_no 选版。 ... ok
+test_b19d_original_locator_diff_alone_is_not_a_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-④（v1.5 新增）：仅 `original_locator` 不同、业务事实一致 → 不构成冲突。 ... ok
+test_b19e_single_character_direction_difference_is_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑤：研究方向只差一个字符但含义不同 → 仍须 POLICY_VERSION_CONFLICT。 ... Public lab source version conflict; request_id=53d1871c-5715-4f
+00-a6d3-2f5227d6e9f1
+ok
+test_b19f_different_verified_source_urls_still_merge (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑥：来源 URL 不同但业务事实一致、来源均可核验 → 归并并保留两个来源。 ... ok
+test_b19g_different_contacts_are_version_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑦：同一 record 多版本联系人不同 → POLICY_VERSION_CONFLICT。 ... Public lab source version conflict; request_id=acbeb409-4958-43
+e0-8800-984511ff5a9b
+ok
+test_b19h_other_substantive_body_change_is_version_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑧：研究方向之外的正文有实质新增 → POLICY_VERSION_CONFLICT。 ... Public lab source version conflict; request_id=9e8537e8-1256-427c-a
+8d5-87e3335da7ce
+ok
+test_b19i_different_contact_detail_is_version_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑨：同一 record 多版本联系方式不同 → POLICY_VERSION_CONFLICT。 ... Public lab source version conflict; request_id=cab84585-c210-4
+d9b-b740-5fd54637c308
+ok
+test_b19j_same_body_and_locator_but_different_urls_keep_both (test_a4_batch_judgment.A4RulingSupplementTests)
+B19-⑩：正文与 original_locator 相同、来源 URL 不同 → 两个来源都要保留。 ... ok
+test_b20a_same_batch_conflicting_contacts_must_not_merge (test_a4_batch_judgment.A4RulingSupplementTests)
+B20-a：同年度、原文无批次标注、同一实验室联系人不同 → 证据不足，不合并、不追问。 ... ok
+test_b20b_multiple_co_contacts_in_one_source_are_not_conflict (test_a4_batch_judgment.A4RulingSupplementTests)
+B20-b：同一原文明确列出多位共同联系人 → 不按冲突处理。 ... ok
+test_b21a_current_two_batches_ask_which_batch_first (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-a：同年度两批都 current、联系人不同、未指定 → 追问第一批还是第二批。 ... ok
+test_b21b_explicit_second_batch_uses_only_that_batch (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-b：明确选择第二批后，只引用第二批资料，不得混入第一批联系人。 ... ok
+test_b21c_same_batch_name_across_years_asks_the_year (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-c：2026 第一批与 2027 第一批都 current、联系人不同 → 追问年度而非只问批次。 ... ok
+test_b21d_year_choice_uses_only_that_years_batch (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-d：先追问年度，再明确选「2027 年第一批」→ 只使用 2027 年第一批证据。 ... ok
+test_b21e_current_batch_wins_over_history_batch (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-e：上一轮问第一批，本轮追问第二批 → 第二批必须覆盖历史批次。 ... ok
+test_b21f_multiple_historical_labs_are_not_inherited (test_a4_batch_judgment.A4RulingSupplementTests)
+B21-f：历史出现多个实验室名称、本轮未点名 → 不得擅自继承其中一个。 ... ok
+test_b22a_reviewed_batch_field_participates (test_a4_batch_judgment.A4RulingSupplementTests)
+B22-①（裁决 #7）：`资料批次` 经双签核且来源可追溯 → 参与识别并拆批。 ... ok
+test_b22b_unsigned_field_does_not_participate (test_a4_batch_judgment.A4RulingSupplementTests)
+B22-②a（裁决 #7）：字段级 `资料批次_human_approved` 不为 True → 不得参与批次判断。 ... ok
+test_b22c_untraceable_source_does_not_participate (test_a4_batch_judgment.A4RulingSupplementTests)
+B22-②b（裁决 #7）：来源定位无法追溯到原始片段 → 不得参与批次判断（fail-closed）。 ... ok
+test_b22d_batch_name_containing_year_is_invalid (test_a4_batch_judgment.A4RulingSupplementTests)
+B22-②c（裁决 #7）：`资料批次` 含学年（如「2026年第二批」）→ 不合格，不参与。 ... ok
+test_b22e_source_overrides_metadata_and_warns (test_a4_batch_judgment.A4RulingSupplementTests)
+B22-③（裁决 #7）：原文与元数据冲突 → 以原文为业务事实，并记录冲突 warning。 ... BATCH_METADATA_CONFLICT request_id=216a229f-d5ba-4247-af9a-14ce936c
+81d4 version_ids=['3dd676f0-25c9-5a34-9b32-4d0633c0a25c']
+ok
+test_b23_actual_question_stays_category_isolated (test_a4_batch_judgment.A4RulingSupplementTests)
+B23（裁决 #8）：R3、R4 同时存在时，实际问句仍严格按类别隔离。 ... ok
+test_b24a_cohort_2027_maps_to_batch_year_2026 (test_a4_batch_judgment.A4RulingSupplementTests)
+B24-a：`适用届别=2027届` → 归一化批次年为 2026，原文保留 2027 届。 ... expected failure
+test_b24b_unconvertible_cohort_is_treated_as_missing (test_a4_batch_judgment.A4RulingSupplementTests)
+B24-b：届别无法换算 → 按缺失处理：不生成虚构批次年度、不使用不合格证据回答。 ... ok
+test_b25a_directory_statistics_sentence_is_fixed (test_a4_batch_judgment.A4RulingSupplementTests)
+B25-a：24 条记录、top_k=20 → 固定句「共 24 条实验室记录，本次展示 20 条，完整表见来源」。 ... expected failure
+test_b25b_n_is_enumeration_count_not_display_count (test_a4_batch_judgment.A4RulingSupplementTests)
+B25-b（v1.5 新口径）：不足 24 条时 N=完整枚举去重后的有效记录数，K=实际展示数。 ... expected failure
+test_s4_03_and_c1_personal_admission_without_year (test_a4_batch_judgment.A4S4RegressionTests)
+S4-03 / C1：大二能否进 EDA（无年度）→ 证据不足，不追问年度，不用历史 R3。 ... ok
+test_s4_04_resource_topic_is_clarified (test_a4_batch_judgment.A4S4RegressionTests)
+S4-04：学院有什么资源？→ needs_clarification。 ... ok
+test_s4_05_vague_lab_question_is_clarified (test_a4_batch_judgment.A4S4RegressionTests)
+S4-05：EDA 实验室怎么样？→ needs_clarification。 ... ok
+test_s4_06_curriculum_location_is_clarified (test_a4_batch_judgment.A4S4RegressionTests)
+S4-06：培养方案在哪看？→ needs_clarification。 ... ok
+test_s4_08_blocked_when_source_not_released (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 阻塞态（P1）：资料未开放检索（retrieval_status=blocked）→ 证据不足。 ... ok
+test_s4_08_generic_college_notice_is_not_lab_recruitment (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 负向：普通学院通知的报名截止问句不得被识别为实验室招募。 ... ok
+test_s4_08_month_day_with_unique_year_in_source_heading_answers (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 正向：原文正文标题载明唯一 2026 年、截止只写月日 → 可补全年份。 ... ok
+test_s4_08_month_day_with_year_only_in_question_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 严格 D4：原文无年份时，用户问句中的 2026 也不得补全年份。 ... ok
+test_s4_08_month_day_without_year_context_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 负向：原文只有月日、问句是跨两个自然年的学年 → 不得用 deadline_on 补年份。 ... ok
+test_s4_08_package_title_year_does_not_fill_source_year (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 U6：人工包标题有 2026，但官方原文无年份 → 仍证据不足。 ... ok
+test_s4_08_past_closure_answers_its_own_year (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08：明确问「2026 年青禾计划报名截止了吗」→ answered/historical。 ... ok
+test_s4_08_prose_keywords_are_not_a_structured_notice (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 负向：普通叙述只提到字段名、没有字段标签和值 → 不得借用 deadline_on。 ... ok
+test_s4_08_structured_notice_without_date_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-08 负向：结构化 R3 有 deadline_on，但引用原文没有日期 → 证据不足、空 citations。 ... ok
+test_s4_10_unknown_lab_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-10：库内无资料的实验室研究什么？→ 证据不足。 ... ok
+test_s4_17_college_notice_blocked_by_p3 (test_a4_batch_judgment.A4S4RegressionTests)
+S4-17：学院的通知在哪看？→ 前置 P3 未满足（R1 通知目录未入库）。 ... ok
+test_s4_19_current_contact_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-19：现在该联系哪个实验室负责人？→ 证据不足（无当前招募通知）。 ... ok
+test_s4_20_live_quota_is_insufficient (test_a4_batch_judgment.A4S4RegressionTests)
+S4-20：青禾计划现在还剩几个名额？→ 证据不足（无实时名额资料）。 ... ok
+test_s4_23_and_c3_current_entry_without_current_notice (test_a4_batch_judgment.A4S4RegressionTests)
+S4-23 / C3：现在能进 EDA 实验室吗？→ 证据不足（无当前通知）。 ... ok
+test_s4_23b_current_notice_must_be_current_policy (test_a4_batch_judgment.A4S4RegressionTests)
+S4-23b（v1.5 新口径）：有已审核当前 R3 通知 → answered / current_policy。 ... ok
+test_s4_24_expired_history_must_not_pretend_current_recruitment (test_a4_batch_judgment.A4S4RegressionTests)
+S4-24：存在已截止历史 R3、无当前 R3，问「现在还招吗」→ 证据不足，citations 为空，不引用历史通知。 ... ok
+test_4000_character_contract_query_is_not_silently_truncated (test_agent_workflow.AgentWorkflowTests) ... ok
+test_academic_year_range_is_resolved_from_metadata (test_agent_workflow.AgentWorkflowTests) ... ok
+test_ambiguous_history_clarifies_before_retrieval (test_agent_workflow.AgentWorkflowTests) ... ok
+test_answer_uses_exact_retrieval_metadata_and_excerpt (test_agent_workflow.AgentWorkflowTests) ... ok
+test_approval_withdrawn_during_model_call_discards_answer (test_agent_workflow.AgentWorkflowTests) ... ok
+test_assistant_history_cannot_fill_slots_or_supply_policy (test_agent_workflow.AgentWorkflowTests) ... ok
+test_bad_or_fabricated_model_outputs_are_rejected (test_agent_workflow.AgentWorkflowTests) ... ok
+test_bare_year_answers_the_pending_historical_question (test_agent_workflow.AgentWorkflowTests) ... ok
+test_both_dependencies_have_timeouts (test_agent_workflow.AgentWorkflowTests) ... Retriever failed; request_id=b816106f
+-3711-4750-a494-05526bfb4b58
+ok
+test_business_verifier_can_only_tighten_evidence_gate (test_agent_workflow.AgentWorkflowTests) ... ok
+test_business_verifier_failure_is_conservative (test_agent_workflow.AgentWorkflowTests) ... Evidence validation failed;
+ request_id=1ae6250d-e8a8-45e7-9708-0dcf37ff7eba
+ok
+test_cancellation_is_not_swallowed (test_agent_workflow.AgentWorkflowTests) ... ok
+test_citations_follow_selected_subset_and_order (test_agent_workflow.AgentWorkflowTests) ... ok
+test_clarification_rule_errors_and_wrong_types_stop_dependencies (test_agent_workflow.AgentWorkflowTests) ... Clarifica
+tion rule failed; request_id=7c227403-c5e7-4618-ba3c-77dfcc92d482
+Clarification rule failed; request_id=8defc777-17f9-45bc-9ff9-9e5b5740bb9b
+Clarification rule failed; request_id=a5869354-405b-4722-871c-1381051c0525
+Clarification rule failed; request_id=437fc1c3-bba2-44ac-841c-1160f2b1a510
+ok
+test_conflicting_duplicate_id_is_rejected (test_agent_workflow.AgentWorkflowTests) ... Evidence validation failed; requ
+est_id=587194d5-7a93-4ebd-8b96-fe95a7cd6b3c
+ok
+test_contact_followup_does_not_choose_between_labs_or_reuse_an_old_topic (test_agent_workflow.AgentWorkflowTests) ... o
+k
+test_contact_followup_inherits_one_lab_and_uses_the_current_turn_time (test_agent_workflow.AgentWorkflowTests) ... ok
+test_current_annual_notice_is_a_procedure_reference (test_agent_workflow.AgentWorkflowTests) ... ok
+test_duplicate_chunks_are_deduplicated (test_agent_workflow.AgentWorkflowTests) ... ok
+test_duplicate_ids_and_unused_citations_are_rejected (test_agent_workflow.AgentWorkflowTests) ... ok
+test_empty_evidence_never_calls_llm (test_agent_workflow.AgentWorkflowTests) ... ok
+test_enabled_evidence_requires_explicit_human_approval (test_agent_workflow.AgentWorkflowTests) ... ok
+test_evidence_budget_is_enforced (test_agent_workflow.AgentWorkflowTests) ... ok
+test_evidence_rule_requires_boolean_not_truthy_unknown (test_agent_workflow.AgentWorkflowTests) ... Evidence validation
+ failed; request_id=3c93adee-5186-4e3d-b560-7ceb42965560
+Evidence validation failed; request_id=8adb76dd-291b-41fd-99f4-28707881b681
+Evidence validation failed; request_id=6d491a2f-2a3b-424b-a6c7-b4b8684891bd
+Evidence validation failed; request_id=de5c82e6-e3ec-4113-b42d-7a7417576d76
+Evidence validation failed; request_id=4f18dbd0-9d42-48e9-9d96-f0707df3c4ce
+ok
+test_explicit_current_period_and_grade_override_history (test_agent_workflow.AgentWorkflowTests) ... ok
+test_extended_chunk_metadata_reaches_rules_only (test_agent_workflow.AgentWorkflowTests) ... ok
+test_followup_uses_user_history_for_query_and_slots (test_agent_workflow.AgentWorkflowTests) ... ok
+test_four_scenarios_use_the_same_injected_rules_and_full_retrieval (test_agent_workflow.AgentWorkflowTests) ... ok
+test_grade_is_not_academic_year (test_agent_workflow.AgentWorkflowTests) ... ok
+test_historical_notice_answers_only_the_matching_period (test_agent_workflow.AgentWorkflowTests) ... ok
+test_history_overflow_is_not_silently_truncated (test_agent_workflow.AgentWorkflowTests) ... ok
+test_ineligible_evidence_and_forged_models_fail_closed (test_agent_workflow.AgentWorkflowTests) ... Evidence validation
+ failed; request_id=ef8f4074-e2f7-47bf-96ea-c7d662010771
+Evidence validation failed; request_id=461e1b78-0347-49e1-8d4b-16e7976766e2
+Evidence validation failed; request_id=ad7dff9a-0203-4fe5-af28-960f34f82a77
+ok
+test_invalid_configuration_is_rejected (test_agent_workflow.AgentWorkflowTests) ... ok
+test_known_amount_without_a_deadline_only_supports_partial_answer (test_agent_workflow.AgentWorkflowTests) ... ok
+test_metadata_unavailable_or_mismatched_cannot_be_approved_by_business_rule (test_agent_workflow.AgentWorkflowTests) ..
+. ok
+test_missing_or_mismatched_parsed_chunk_blocks_before_model (test_agent_workflow.AgentWorkflowTests) ... ok
+test_missing_year_clarifies_without_dependencies (test_agent_workflow.AgentWorkflowTests) ... ok
+test_mixed_evidence_sends_only_eligible_chunks (test_agent_workflow.AgentWorkflowTests) ... ok
+test_model_cancellation_is_not_swallowed (test_agent_workflow.AgentWorkflowTests) ... ok
+test_model_cannot_select_filtered_or_previous_round_evidence (test_agent_workflow.AgentWorkflowTests) ... ok
+test_multiple_amount_fragments_do_not_cover_a_missing_deadline (test_agent_workflow.AgentWorkflowTests) ... ok
+test_multiple_current_versions_are_rejected (test_agent_workflow.AgentWorkflowTests) ... ok
+test_no_matching_historical_or_current_evidence_does_not_call_model (test_agent_workflow.AgentWorkflowTests) ... ok
+test_one_fragment_can_cover_both_requested_facts (test_agent_workflow.AgentWorkflowTests) ... ok
+test_partial_answer_warns_and_cites_only_the_used_source (test_agent_workflow.AgentWorkflowTests) ... ok
+test_personal_and_deadline_claims_need_business_verifier (test_agent_workflow.AgentWorkflowTests) ... ok
+test_personal_question_requires_grade (test_agent_workflow.AgentWorkflowTests) ... ok
+test_public_lab_history_reports_insufficient_evidence_without_enumeration (test_agent_workflow.AgentWorkflowTests) ...
+Public lab batch lookup failed; request_id=9fbdb0c3-d7ab-4742-948f-34cc752ffea4
+Public lab batch lookup failed; request_id=7a187aa6-cc02-4965-81ff-1a77d1fa1e6e
+ok
+test_public_lab_history_scope_only_applies_to_neutral_list_or_research (test_agent_workflow.AgentWorkflowTests) ... ok
+test_qinghe_team_names_are_distinct_for_context_switching (test_agent_workflow.AgentWorkflowTests) ... ok
+test_requested_amount_without_support_stops_before_generation (test_agent_workflow.AgentWorkflowTests) ... ok
+test_resource_request_does_not_use_past_recruitment_as_current (test_agent_workflow.AgentWorkflowTests) ... ok
+test_retrieval_and_generation_errors_do_not_leak_details (test_agent_workflow.AgentWorkflowTests) ... Retriever failed;
+ request_id=b29fc785-104f-4282-9b13-81c8cc49d0c1
+LLM failed; request_id=1ec0e430-0f48-41b7-80e8-08bdf7521fee
+ok
+test_rules_cannot_mutate_request_or_verified_source (test_agent_workflow.AgentWorkflowTests) ... ok
+test_short_availability_followup_cannot_use_an_expired_notice (test_agent_workflow.AgentWorkflowTests) ... ok
+test_short_availability_followups_keep_the_active_topic (test_agent_workflow.AgentWorkflowTests) ... ok
+test_short_availability_question_with_no_topic_clarifies (test_agent_workflow.AgentWorkflowTests) ... ok
+test_topic_change_and_new_conversation_do_not_inherit_old_details (test_agent_workflow.AgentWorkflowTests) ... ok
+test_vague_topic_clarifies (test_agent_workflow.AgentWorkflowTests) ... ok
+test_valid_id_cannot_attach_fabricated_policy_claims (test_agent_workflow.AgentWorkflowTests) ... ok
+test_wrong_provider_return_types_are_rejected (test_agent_workflow.AgentWorkflowTests) ... Evidence validation failed;
+request_id=f7270a68-ba21-43b9-a230-b0a993925cdc
+Evidence validation failed; request_id=734e78e8-c251-4983-a647-72adff12e699
+Evidence validation failed; request_id=2a511478-9913-4305-b00c-9e226eb6afbf
+ok
+test_year_scope_mismatch_and_unknown_fail_before_model (test_agent_workflow.AgentWorkflowTests) ... ok
+test_alpha_lifespan_failure_is_reported_without_crashing_app (test_agent_workflow_api.AgentWorkflowApiTests) ... Alpha
+runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILABLE
+ok
+test_alpha_lifespan_uses_real_bm25_workflow_and_http_adapter (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_alpha_runtime_model_timeout_is_not_answered_status (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_alpha_runtime_uses_prior_user_history_across_http_turns (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_backend_preserves_conversation_id (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_injected_workflow_returns_all_three_contract_statuses (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_invalid_http_query_still_returns_existing_error_envelope (test_agent_workflow_api.AgentWorkflowApiTests) ... ok
+test_unexpected_model_exception_uses_sanitized_backend_error_envelope (test_agent_workflow_api.AgentWorkflowApiTests) .
+.. LLM failed; request_id=d1996fb9-7333-4eca-9841-d973724e0ed7
+ok
+test_citation_construction_failure_is_an_internal_error (test_agent_workflow_qwen.AgentWorkflowQwenTests) ... Internal
+service contract error request_id=a002487a-e891-48c7-8c30-1f4ffcc139b4 detail=无法构造可追溯的资料引用。
+ok
+test_existing_qwen_adapter_can_supply_verified_extractive_answer (test_agent_workflow_qwen.AgentWorkflowQwenTests) ...
+ok
+test_invalid_provider_envelope_is_503_with_cors_and_request_id (test_agent_workflow_qwen.AgentWorkflowQwenTests) ... ok
+test_model_failures_keep_backend_error_codes_instead_of_business_status (test_agent_workflow_qwen.AgentWorkflowQwenTest
+s) ... ok
+test_qwen_canonical_abstention_is_distinguished_from_invalid_output (test_agent_workflow_qwen.AgentWorkflowQwenTests) .
+.. ok
+test_qwen_free_text_cannot_bypass_workflow_evidence_verification (test_agent_workflow_qwen.AgentWorkflowQwenTests) ...
+ok
+test_missing_scholarship_category_clarifies_without_model (test_agent_workflow_qwen.DeliveredBusinessRulesTests) ... ok
+test_approved_policy_answer_has_real_retrieved_citations (test_agent_workflow_qwen.LiveAlphaAcceptanceTests) ... skippe
+d 'Real Qwen acceptance requires explicit opt-in and approved packages'
+test_adapter_timeout_and_connection_error_keep_backend_mapping (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationT
+ests) ... ok
+test_corrupt_missing_and_partial_sources_block_assembly (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests) .
+.. ok
+test_default_factory_uses_owner_rule_module_and_qwen_env_factory (test_agent_workflow_qwen.LocalRetrieverQwenIntegratio
+nTests) ... ok
+test_direct_packages_reject_missing_or_false_review_before_indexing (test_agent_workflow_qwen.LocalRetrieverQwenIntegra
+tionTests) ... ok
+test_empty_index_and_no_match_never_call_qwen (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests) ... ok
+test_factory_rejects_ambiguous_or_missing_corpus_source (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests) .
+.. ok
+test_factory_reuses_preloaded_retriever_and_its_citation_identities (test_agent_workflow_qwen.LocalRetrieverQwenIntegra
+tionTests) ... ok
+test_forged_chunk_id_or_rewritten_quote_fails_through_real_modules (test_agent_workflow_qwen.LocalRetrieverQwenIntegrat
+ionTests) ... ok
+test_legacy_retriever_without_read_only_lookups_cannot_supply_evidence (test_agent_workflow_qwen.LocalRetrieverQwenInte
+grationTests) ... ok
+test_live_bm25_withdrawal_during_generation_discards_citations (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationT
+ests) ... ok
+test_missing_owner_rules_never_fall_back_to_demo_rules (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests) ..
+. ok
+test_mixed_network_and_http_failures_share_adapter_retry_budget (test_agent_workflow_qwen.LocalRetrieverQwenIntegration
+Tests) ... ok
+test_real_modules_complete_clarify_retrieve_select_cite_chain (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTe
+sts) ... ok
+test_real_retriever_historical_evidence_is_not_current_answer (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTe
+sts) ... ok
+test_real_three_policy_packages_stay_blocked_and_skip_qwen (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests
+) ... Executing <Task pending name='Task-906' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\l
+ib\unittest\async_case.py:101> created at <python>\lib\unittest\async_case.py:117> took 0.109 seconds
+ok
+test_recommended_live_profile_reaches_transport_and_does_not_retry (test_agent_workflow_qwen.LocalRetrieverQwenIntegrat
+ionTests) ... ok
+test_rule_rejection_occurs_after_real_retrieval_before_qwen (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTest
+s) ... ok
+test_startup_entry_reads_packages_and_serves_same_qwen_workflow (test_agent_workflow_qwen.LocalRetrieverQwenIntegration
+Tests) ... ok
+test_startup_entry_requires_packages_inside_file_root (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests) ...
+ ok
+test_workflow_total_timeout_cancels_real_adapter_request (test_agent_workflow_qwen.LocalRetrieverQwenIntegrationTests)
+... ok
+test_beta_cross_domain_quota_reaches_the_original_workflow_over_http (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_beta_s4_07_r3_recruitment_uses_unique_batch_and_fails_closed_on_multiple (test_agent_workflow_qwen.MergedRulesRetr
+ieverIntegrationTests) ... Public lab batch lookup failed; request_id=153f2dc1-df79-4f13-829f-74441cccdb94
+ok
+test_beta_s4_08_and_24_distinguish_past_closure_from_current_status_over_http (test_agent_workflow_qwen.MergedRulesRetr
+ieverIntegrationTests) ... ok
+test_beta_s4_23_admission_question_cites_only_the_named_lab (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_s4_23_current_notice_answers_current_policy (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) .
+.. ok
+test_beta_s4_23_personal_registration_question_cites_only_the_named_lab (test_agent_workflow_qwen.MergedRulesRetrieverI
+ntegrationTests) ... ok
+test_beta_s4_23_status_question_cites_only_the_named_lab (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests
+) ... ok
+test_beta_s4_alias_forms_answer_each_other (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ... ok
+test_beta_s4_applicability_is_still_required_for_other_categories (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_beta_s4_b10_recruitment_and_research_stay_in_their_own_category (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_beta_s4_b22_conflicting_reviewed_batches_across_versions_fail_closed_over_http (test_agent_workflow_qwen.MergedRul
+esRetrieverIntegrationTests) ... Public lab source version conflict; request_id=0101328f-0e15-451b-b092-a804580ca2a3
+Public lab source version conflict; request_id=ec7de31f-9b57-45e8-9b46-60b4a3bbcee1
+Public lab source version conflict; request_id=9e982dde-6089-4fd8-bb3b-c113b47b8659
+Public lab source version conflict; request_id=be8bcd6a-38d2-4709-a651-3b8668d4d71e
+ok
+test_beta_s4_b22_valid_invalid_and_conflicting_batch_metadata_over_http (test_agent_workflow_qwen.MergedRulesRetrieverI
+ntegrationTests) ... BATCH_METADATA_CONFLICT request_id=4030d4be-a942-4899-84b5-875db3c62697 version_ids=['a0760731-90a
+2-5d78-b5fe-ac28641206a7']
+BATCH_METADATA_CONFLICT request_id=957b4517-c4a1-4bfe-9018-abfe9eb05c02 version_ids=['a0760731-90a2-5d78-b5fe-ac2864120
+6a7']
+Public lab source version conflict; request_id=d039411a-6d21-40aa-a0f8-aaf4900e42bc
+ok
+test_beta_s4_b23_keeps_query_categories_isolated (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ... ok
+test_beta_s4_b3_b4_and_b15_b17_historical_contacts_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationT
+ests) ... ok
+test_beta_s4_b5_b13_b14_record_version_source_and_package_ids_do_not_split_batches (test_agent_workflow_qwen.MergedRule
+sRetrieverIntegrationTests) ... ok
+test_beta_s4_b9_bare_alias_clarifies_year_and_keeps_its_own_locator (test_agent_workflow_qwen.MergedRulesRetrieverInteg
+rationTests) ... ok
+test_beta_s4_contact_followup_allows_same_year_batch_selection_over_http (test_agent_workflow_qwen.MergedRulesRetriever
+IntegrationTests) ... Executing <Task pending name='Task-1175' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() runni
+ng at <python>\lib\unittest\async_case.py:101> created at <python>\lib\unittest\async_case.py:117> took 0.172 seconds
+ok
+test_beta_s4_contact_followup_drops_the_historical_year_when_asking_now (test_agent_workflow_qwen.MergedRulesRetrieverI
+ntegrationTests) ... ok
+test_beta_s4_contact_followup_inherits_each_slot_independently (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... ok
+test_beta_s4_contact_followup_inherits_year_and_batch (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) .
+.. ok
+test_beta_s4_contact_followups_use_the_full_r3_index_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... ok
+test_beta_s4_current_contact_does_not_state_an_uncited_deadline (test_agent_workflow_qwen.MergedRulesRetrieverIntegrati
+onTests) ... ok
+test_beta_s4_current_plan_counts_cannot_answer_live_quota (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTest
+s) ... ok
+test_beta_s4_current_recruitment_respects_applicability (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests)
+ ... ok
+test_beta_s4_directory_does_not_promote_current_single_lab_intro_to_directory (test_agent_workflow_qwen.MergedRulesRetr
+ieverIntegrationTests) ... ok
+test_beta_s4_directory_projects_and_deduplicates_original_rows_over_http (test_agent_workflow_qwen.MergedRulesRetriever
+IntegrationTests) ... ok
+test_beta_s4_eda_bare_alias_matches_the_same_record (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ...
+ ok
+test_beta_s4_expired_recruitment_with_bm25_and_qwen_adapter (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_s4_explicit_year_still_checks_all_batches_and_accepts_numbered_reply (test_agent_workflow_qwen.MergedRulesRet
+rieverIntegrationTests) ... ok
+test_beta_s4_historical_closure_checks_deadline_purpose_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_beta_s4_historical_closure_cites_only_a_verified_source_date (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_beta_s4_historical_closure_refuses_conflicting_source_versions (test_agent_workflow_qwen.MergedRulesRetrieverInteg
+rationTests) ... ok
+test_beta_s4_lab_alias_identity_is_symmetric (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ... ok
+test_beta_s4_lab_contacts_require_matching_reviewed_r3_and_current_window (test_agent_workflow_qwen.MergedRulesRetrieve
+rIntegrationTests) ... ok
+test_beta_s4_lab_name_disambiguation_preserves_explicit_applicability_and_review (test_agent_workflow_qwen.MergedRulesR
+etrieverIntegrationTests) ... ok
+test_beta_s4_mixed_lab_research_and_quota_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ...
+ ok
+test_beta_s4_personal_admission_cannot_use_public_history_over_http (test_agent_workflow_qwen.MergedRulesRetrieverInteg
+rationTests) ... ok
+test_beta_s4_public_contact_without_applicability_requires_direct_college_page (test_agent_workflow_qwen.MergedRulesRet
+rieverIntegrationTests) ... ok
+test_beta_s4_public_history_prefers_relevant_current_information (test_agent_workflow_qwen.MergedRulesRetrieverIntegrat
+ionTests) ... ok
+test_beta_s4_public_history_rechecks_batch_after_generation (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_s4_public_history_refuses_current_and_operational_questions (test_agent_workflow_qwen.MergedRulesRetrieverInt
+egrationTests) ... ok
+test_beta_s4_public_history_refuses_when_related_batch_year_cannot_be_verified (test_agent_workflow_qwen.MergedRulesRet
+rieverIntegrationTests) ... ok
+test_beta_s4_public_history_uses_complete_index_and_preserves_year_followup (test_agent_workflow_qwen.MergedRulesRetrie
+verIntegrationTests) ... ok
+test_beta_s4_qinghe_status_uses_r3_notice_and_preserves_personal_scope (test_agent_workflow_qwen.MergedRulesRetrieverIn
+tegrationTests) ... ok
+test_beta_s4_r3_admission_gate_uses_production_rules_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... ok
+test_beta_s4_r3_bare_alias_answers_the_registration_process (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_s4_rules_with_bm25_and_qwen_adapter (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ... ok
+test_beta_s4_same_record_versions_are_checked_as_one_business_batch (test_agent_workflow_qwen.MergedRulesRetrieverInteg
+rationTests) ... Public lab source version conflict; request_id=562ceb66-843a-47e6-9663-e2a20977b472
+ok
+test_beta_s4_short_registration_reply_does_not_use_expired_lab_notice_over_http (test_agent_workflow_qwen.MergedRulesRe
+trieverIntegrationTests) ... Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<local
+s>.call_next.<locals>.coro' coro=<TaskHandle._run_coro() running at <clean-env>\.venv\lib\site-pac
+kages\anyio\_core\_tasks.py:327> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base
+_events.py:429> cb=[TaskGroup._spawn.<locals>.task_done() at <clean-env>\.venv\lib\site-packages\a
+nyio\_backends\_asyncio.py:894] created at <clean-env>\.venv\lib\site-packages\anyio\_backends\_as
+yncio.py:968> took 0.140 seconds
+ok
+test_beta_s4_similar_lab_names_never_borrow_each_others_notice (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... ok
+test_beta_s4_single_public_historical_batch_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) .
+.. ok
+test_beta_s4_status_question_never_uses_a_historical_notice (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... Executing <Task pending name='Task-1597' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:\pyth
+on\lib\unittest\async_case.py:101> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\ba
+se_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.110 seconds
+ok
+test_beta_s4_switching_named_labs_discards_previous_lab_and_intent_over_http (test_agent_workflow_qwen.MergedRulesRetri
+everIntegrationTests) ... ok
+test_beta_s4_unavailable_or_empty_enumeration_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests)
+ ... Public lab batch lookup failed; request_id=217f37c1-dabd-43ad-92b8-2648779cfd22
+Public lab batch lookup failed; request_id=bfb9ddd9-dc7f-468e-af8a-a93b4b46eb37
+Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' c
+oro=<TaskHandle._run_coro() running at <clean-env>\.venv\lib\site-packages\anyio\_core\_tasks.py:3
+27> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.py:429> cb=[TaskGroup
+._spawn.<locals>.task_done() at <clean-env>\.venv\lib\site-packages\anyio\_backends\_asyncio.py:89
+4] created at <clean-env>\.venv\lib\site-packages\anyio\_backends\_asyncio.py:968> took 0.125 seco
+nds
+Public lab batch lookup failed; request_id=eda29b64-5521-4b9a-a47a-340d546654f6
+ok
+test_beta_s4_verified_team_needs_matching_reviewed_recruitment_evidence (test_agent_workflow_qwen.MergedRulesRetrieverI
+ntegrationTests) ... ok
+test_beta_s4_verified_team_purpose_intro_and_current_plan (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTest
+s) ... ok
+test_beta_s4_verified_team_registration_and_quota_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_s4_year_reply_keeps_historical_curriculum_intent_over_http (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_beta_team_routing_keeps_unknown_and_competition_teams_out_of_s4 (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_beta_volunteer_scoring_clarifies_concept_and_keeps_the_user_choice_over_http (test_agent_workflow_qwen.MergedRules
+RetrieverIntegrationTests) ... ok
+test_beta_volunteer_scoring_concepts_use_distinct_citations (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_beta_volunteer_scoring_duration_units_and_uncertainty_over_http (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_beta_volunteer_scoring_followups_over_http_keep_cohort_and_latest_hours (test_agent_workflow_qwen.MergedRulesRetri
+everIntegrationTests) ... ok
+test_beta_volunteer_scoring_maximum_tier_and_formula_parameter_over_http (test_agent_workflow_qwen.MergedRulesRetriever
+IntegrationTests) ... ok
+test_beta_volunteer_scoring_requires_source_and_requested_terms (test_agent_workflow_qwen.MergedRulesRetrieverIntegrati
+onTests) ... Executing <Task pending name='Task-2005' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:\
+python\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio
+\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.266 seconds
+ok
+test_beta_volunteer_scoring_respects_evidence_and_non_scoring_questions (test_agent_workflow_qwen.MergedRulesRetrieverI
+ntegrationTests) ... ok
+test_clarification_and_evidence_share_injected_clock (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ..
+. ok
+test_clarification_exception_has_strict_agent_refusal_contract (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... Clarification rule failed; request_id=17d0336a-7172-4600-9e7b-1c43898d20e2
+ok
+test_competition_or_work_switch_does_not_inherit_previous_rank (test_agent_workflow_qwen.MergedRulesRetrieverIntegratio
+nTests) ... ok
+test_current_registration_deadline_questions_require_a_registration_date_over_http (test_agent_workflow_qwen.MergedRule
+sRetrieverIntegrationTests) ... ok
+test_expired_scholarship_notice_with_real_rules_answers_its_own_year (test_agent_workflow_qwen.MergedRulesRetrieverInte
+grationTests) ... ok
+test_external_college_without_scope_field_is_filtered_before_qwen (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_formal_corpus_report_rejects_partial_failed_empty_and_missing (test_agent_workflow_qwen.MergedRulesRetrieverIntegr
+ationTests) ... Executing <Task pending name='Task-2060' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at
+<python>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyn
+cio\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.141 seconds
+ok
+test_formal_eligibility_overrides_preparation_wording_before_qwen (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_historical_evidence_stays_blocked_by_workflow_gate (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests)
+ ... ok
+test_latest_loader_and_agent_reject_every_unapproved_marker (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_local_identity_blocks_cross_version_chunk_and_document_id_mixups (test_agent_workflow_qwen.MergedRulesRetrieverInt
+egrationTests) ... ok
+test_manifest_approval_cannot_replace_package_approval (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests)
+... ok
+test_material_requirements_and_link_only_notices_over_http (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTes
+ts) ... ok
+test_materials_question_rejects_a_valid_id_from_the_wrong_passage (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_missing_indexed_chunk_blocks_even_when_the_rule_needs_no_section (test_agent_workflow_qwen.MergedRulesRetrieverInt
+egrationTests) ... ok
+test_missing_or_broken_metadata_blocks_before_qwen (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ...
+ok
+test_no_current_work_cannot_inherit_history_rank_or_reach_retriever (test_agent_workflow_qwen.MergedRulesRetrieverInteg
+rationTests) ... ok
+test_per_retriever_rule_closures_do_not_share_metadata (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests)
+... ok
+test_real_loader_rules_and_qwen_adapter_answer_with_source (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTes
+ts) ... ok
+test_real_rules_clarify_before_retrieval_and_model (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ...
+ok
+test_real_rules_use_user_history_to_complete_category (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) .
+.. ok
+test_recommendation_grade_eligibility_and_reference_are_distinct (test_agent_workflow_qwen.MergedRulesRetrieverIntegrat
+ionTests) ... ok
+test_review_only_package_skipped_by_actual_approved_loader (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTes
+ts) ... ok
+test_s4_generation_does_not_use_an_interview_deadline_as_a_registration_deadline (test_agent_workflow_qwen.MergedRulesR
+etrieverIntegrationTests) ... ok
+test_s4_version_check_uses_the_competing_excerpt_for_lab_identity (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_scholarship_materials_reject_an_unrelated_passage_from_the_same_policy (test_agent_workflow_qwen.MergedRulesRetrie
+verIntegrationTests) ... ok
+test_sensitive_sections_fail_closed_for_every_missing_lookup_case (test_agent_workflow_qwen.MergedRulesRetrieverIntegra
+tionTests) ... ok
+test_teacher_section_filtered_out_of_real_qwen_prompt (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) .
+.. ok
+test_unknown_applicability_and_wrong_policy_kind_rejected (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTest
+s) ... ok
+test_version_check_ignores_ineligible_competitors_before_and_after_generation (test_agent_workflow_qwen.MergedRulesRetr
+ieverIntegrationTests) ... ok
+test_version_index_checks_beyond_top_k_and_after_generation (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTe
+sts) ... ok
+test_year_mismatch_rejected_using_real_metadata (test_agent_workflow_qwen.MergedRulesRetrieverIntegrationTests) ... ok
+test_probe_does_not_read_environment_or_create_client_without_opt_in (test_agent_workflow_qwen.QwenLiveProbeOfflineTest
+s) ... ok
+test_probe_rejects_fabricated_quote (test_agent_workflow_qwen.QwenLiveProbeOfflineTests) ... ok
+test_probe_uses_short_synthetic_evidence_and_verified_output (test_agent_workflow_qwen.QwenLiveProbeOfflineTests) ... o
+k
+test_stage2_real_qwen_response_replays_only_in_its_original_evidence_namespace (test_agent_workflow_qwen.RecordedQwenWo
+rkflowTests) ... ok
+test_agent_workflow_evidence_check_reads_applicability_and_deadline (test_alpha_corpus.AlphaCorpusLoaderTests) ... ok
+test_corpus_dir_external_root_and_intermediate_symlink_are_rejected (test_alpha_corpus.AlphaCorpusLoaderTests) ... ok
+test_corpus_dir_link_to_external_directory_is_rejected (test_alpha_corpus.AlphaCorpusLoaderTests) ... Executing <Task p
+ending name='Task-2285' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\lib\unittest\async_case
+.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.py:429> created a
+t <python>\lib\unittest\async_case.py:117> took 0.125 seconds
+ok
+test_directory_loader_skips_unapproved_and_failed_packages (test_alpha_corpus.AlphaCorpusLoaderTests) ... Executing <Ta
+sk pending name='Task-2288' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\lib\unittest\async_
+case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.py:429> creat
+ed at <python>\lib\unittest\async_case.py:117> took 0.141 seconds
+ok
+test_empty_approved_dir_loads_cleanly (test_alpha_corpus.AlphaCorpusLoaderTests) ... ok
+test_manifest_loader_enforces_human_approved_and_directory_boundary (test_alpha_corpus.AlphaCorpusLoaderTests) ... Exec
+uting <Task pending name='Task-2294' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\lib\unitte
+st\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.py:4
+29> created at <python>\lib\unittest\async_case.py:117> took 0.234 seconds
+ok
+test_missing_dir_returns_empty_by_default_and_raises_when_disallowed (test_alpha_corpus.AlphaCorpusLoaderTests) ... ok
+test_partial_package_with_zero_indexed_chunks_is_observable_in_report (test_alpha_corpus.AlphaCorpusLoaderTests) ... ok
+test_T6_unverified_source_cannot_be_enabled (test_alpha_e2e.AlphaContractGateTests)
+T6 来源核验未通过：source_verification_status 非 verified 的资料， ... ok
+test_T10_http_conversation_context_across_turns (test_alpha_e2e.AlphaE2EMultiTurnTests) ... ok
+test_real_qwen_end_to_end (test_alpha_e2e.AlphaE2ERealQwenTests) ... skipped '未启用 RUN_LIVE_QWEN_TESTS=1，跳过真实 Qwen 集成测试。
+'
+test_T1_competition_answered_with_traceable_citation (test_alpha_e2e.AlphaE2ETests)
+T1 竞赛认定：补齐业务所需信息（竞赛级别认定 + 具体竞赛名）， ... ok
+test_T2_scholarship_answered_with_exact_excerpt (test_alpha_e2e.AlphaE2ETests)
+T2 奖学金场景：官方 fixture + 真实业务规则，问具体类别触发 answered。 ... ok
+test_T3_scholarship_without_category_needs_clarification (test_alpha_e2e.AlphaE2ETests)
+T3 缺类别：业务规则应追问类别（明确断言追问内容），而非生成笼统答案。 ... ok
+test_T4_empty_knowledge_base_dir_yields_503 (test_alpha_e2e.AlphaE2ETests)
+T4b 知识库目录存在但为空：正式入口同样返回 503（无可用已审核资料）。 ... Alpha runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILABLE
+ok
+test_T4_missing_knowledge_base_dir_yields_503 (test_alpha_e2e.AlphaE2ETests)
+T4a 知识库目录缺失：正式入口应返回 503 KNOWLEDGE_BASE_UNAVAILABLE。 ... Alpha runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILAB
+LE
+ok
+test_T5_unapproved_data_is_skipped (test_alpha_e2e.AlphaE2ETests)
+T5 未审核资料：human_approved=false 的资料被加载器跳过，无法装配正式运行时。 ... Approved corpus rejected loaded=0 skipped=1 detail=temporal_note
+s 未标记 human_approved=true，未通过人工审核
+Alpha runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILABLE
+ok
+test_T6b_partial_index_package_is_rejected_by_runtime (test_alpha_e2e.AlphaE2ETests)
+T6b：human_approved 但源文件未就绪（needs_ocr）的部分索引资料， ... Approved corpus rejected loaded=1 skipped=0 detail=
+Alpha runtime startup unavailable code=KNOWLEDGE_BASE_UNAVAILABLE
+ok
+test_T7_qwen_timeout_returns_sanitized_error (test_alpha_e2e.AlphaE2ETests)
+T7 Qwen 超时：上游超时应映射为 504 MODEL_TIMEOUT，而非业务 answered。 ... ok
+test_T8_model_returns_unknown_evidence_id_is_rejected (test_alpha_e2e.AlphaE2ETests)
+T8 正确答案搭配未知证据 ID 时拒答。 ... ok
+test_T9_model_answer_can_be_rejected_even_with_valid_evidence_id (test_alpha_e2e.AlphaE2ETests)
+T9 使用本次合法证据 ID，验证篡改的答案仍会被拦截。 ... ok
+test_extra_unknown_field_is_rejected (test_api_validation.AskInputValidationTests) ... ok
+test_missing_query_field_is_rejected (test_api_validation.AskInputValidationTests) ... ok
+test_non_json_body_is_rejected (test_api_validation.AskInputValidationTests) ... ok
+test_openapi_uses_final_error_statuses (test_api_validation.AskInputValidationTests) ... ok
+test_overlong_query_is_rejected_with_400 (test_api_validation.AskInputValidationTests) ... ok
+test_query_exactly_4000_chars_is_accepted (test_api_validation.AskInputValidationTests) ... ok
+test_query_wrong_type_is_rejected (test_api_validation.AskInputValidationTests) ... ok
+test_health_has_no_extra_fields (test_api_validation.HealthResponseContractTests) ... ok
+test_health_request_id_header_is_valid_uuid (test_api_validation.HealthResponseContractTests) ... ok
+test_health_returns_200_and_all_required_fields (test_api_validation.HealthResponseContractTests) ... ok
+test_503_envelope_is_complete_and_sanitized (test_api_validation.ServiceNotConfiguredTests) ... ok
+test_agent_result_is_wrapped_with_shared_ids (test_backend_runtime.BackendRuntimeTests) ... ok
+test_agent_service_error_uses_contract_envelope (test_backend_runtime.BackendRuntimeTests) ... ok
+test_allowed_cors_origin (test_backend_runtime.BackendRuntimeTests) ... ok
+test_alpha_package_dir_environment_is_relative_to_project_root (test_backend_runtime.BackendRuntimeTests) ... ok
+test_asyncio_timeout_maps_to_504_for_python310_compatibility (test_backend_runtime.BackendRuntimeTests) ... ok
+test_cors_origins_can_be_overridden_from_environment (test_backend_runtime.BackendRuntimeTests) ... ok
+test_dev_entry_keeps_mock_agent_enabled (test_backend_runtime.BackendRuntimeTests) ... ok
+test_health_and_request_id_header (test_backend_runtime.BackendRuntimeTests) ... ok
+test_health_stays_available_when_qwen_configuration_is_missing (test_backend_runtime.BackendRuntimeTests) ... Alpha run
+time startup unavailable code=SERVICE_NOT_CONFIGURED
+ok
+test_invalid_agent_return_type_is_hidden_as_internal_error (test_backend_runtime.BackendRuntimeTests) ... Internal serv
+ice contract error request_id=63c811c2-7606-4982-9d6a-30121ac2a531 detail=AgentService.run() 必须返回 AgentResult。
+ok
+test_patch_cors_is_enabled_for_admin_contracts (test_backend_runtime.BackendRuntimeTests) ... ok
+test_runtime_error_keeps_request_id_and_cors_headers (test_backend_runtime.BackendRuntimeTests) ... Unhandled AgentServ
+ice error request_id=11bc4248-a7ad-48ea-beda-22732ddaea63 type=RuntimeError
+Traceback (most recent call last):
+  File "<clean-env>\backend\app\main.py", line 228, in ask
+    result = await service.run(
+  File "<clean-env>\tests\test_backend_runtime.py", line 68, in run
+    raise RuntimeError("unexpected internal detail")
+RuntimeError: unexpected internal detail
+ok
+test_unlisted_cors_origin_is_not_allowed (test_backend_runtime.BackendRuntimeTests) ... ok
+test_wildcard_cors_origin_is_rejected (test_backend_runtime.BackendRuntimeTests) ... ok
+test_business_rules_factory_binds_the_live_retriever (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_conversation_histories_are_isolated (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_failed_turn_does_not_corrupt_history (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_global_cleanup_drops_inactive_sessions (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_global_cleanup_removes_idle_and_protects_active_state (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_history_is_bounded_by_complete_turns (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_history_is_injected_and_reply_is_saved (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_odd_message_limit_is_rounded_down_to_complete_turns (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_retriever_initialization_failure_is_sanitized (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_runtime_rejects_partial_or_warning_index (test_backend_runtime.ConversationRuntimeTests) ... Approved corpus rejec
+ted loaded=1 skipped=0 detail=
+ok
+test_runtime_rejects_qwen_retry_budget_above_workflow_timeout (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_runtime_rejects_unapproved_enabled_corpus (test_backend_runtime.ConversationRuntimeTests) ... Approved corpus reje
+cted loaded=0 skipped=1 detail=temporal_notes 未标记 human_approved=true，未通过人工审核
+ok
+test_same_conversation_requests_are_serialized (test_backend_runtime.ConversationRuntimeTests) ... ok
+test_approved_corpus_and_retriever_bound_rules_reach_qwen (test_backend_runtime.DeliveredBusinessRulesRuntimeTests) ...
+ ok
+test_answered_requires_nonempty_answer (test_beta_contracts.AgentResultShapeContractTests) ... ok
+test_insufficient_evidence_requires_insufficient_data_mode (test_beta_contracts.AgentResultShapeContractTests) ... ok
+test_needs_clarification_shape (test_beta_contracts.AgentResultShapeContractTests) ... ok
+test_answer_mode_has_exactly_four_beta_values (test_beta_contracts.AnswerModeContractTests) ... ok
+test_historical_and_procedure_reference_values (test_beta_contracts.AnswerModeContractTests) ... ok
+test_blocked_version_returns_none_for_chunk (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_blocked_version_returns_none_for_metadata (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_get_document_metadata_returns_correct_metadata (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_get_document_metadata_returns_deep_copy (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_get_parsed_chunk_returns_correct_chunk (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_get_parsed_chunk_returns_deep_copy (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_local_bm25_retriever_has_three_methods (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_unknown_chunk_returns_none (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_unknown_version_returns_none (test_beta_contracts.LocalBM25RetrieverApiTests) ... ok
+test_retrieval_status_values (test_beta_contracts.RetrievalStatusContractTests) ... ok
+test_source_verification_values (test_beta_contracts.RetrievalStatusContractTests) ... ok
+test_forbidden_states_are_defined_and_distinct (test_beta_contracts.TimelinessEnumContractTests) ... ok
+test_historical_modes_are_defined (test_beta_contracts.TimelinessEnumContractTests) ... ok
+test_each_dry_run_package_at_rank2_is_rejected_even_when_in_top5 (test_beta_kb_prerelease.BetaKBPrereleaseTechnicalRevi
+ewTests) ... Executing <Task pending name='Task-2561' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:\
+python\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio
+\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 13.765 seconds
+ok
+test_missing_record_or_forged_status_fails_closed (test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests) ... ok
+test_pending_technical_review_still_reports_technical_blocker (test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewT
+ests) ... Executing <Task pending name='Task-2567' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:\pyt
+hon\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\ba
+se_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 1.984 seconds
+ok
+test_r3_r4_remain_blocked_from_formal_loader_after_technical_review_passed (test_beta_kb_prerelease.BetaKBPrereleaseTec
+hnicalReviewTests) ... Executing <Task pending name='Task-2570' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() runn
+ing at <python>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\l
+ib\asyncio\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.328 seconds
+ok
+test_tampered_approved_manifest_entry_fails_closed (test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests) ... E
+xecuting <Task pending name='Task-2573' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\lib\uni
+ttest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.p
+y:429> created at <python>\lib\unittest\async_case.py:117> took 1.422 seconds
+ok
+test_tampered_package_content_fails_closed (test_beta_kb_prerelease.BetaKBPrereleaseTechnicalReviewTests) ... ok
+test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked (test_beta_kb_prerelease.BetaKBPrereleas
+eTechnicalReviewTests) ... Executing <Task pending name='Task-2579' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner()
+running at <python>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at D:\pyth
+on\lib\asyncio\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 1.469 seconds
+ok
+test_e2e_requires_live_before_reading_configuration (test_beta_live_script_guards.BetaLiveScriptGuardTests) ... ok
+test_generation_requires_live_before_reading_configuration (test_beta_live_script_guards.BetaLiveScriptGuardTests) ...
+ok
+test_stage3_env_file_without_live_is_not_loaded (test_beta_live_script_guards.BetaLiveScriptGuardTests) ... ok
+test_stage3_git_metadata_degrades_when_git_is_unavailable (test_beta_live_script_guards.BetaLiveScriptGuardTests) ... o
+k
+test_stage3_requires_live_before_initializing_app_or_model (test_beta_live_script_guards.BetaLiveScriptGuardTests) ...
+ok
+test_renamed_synthetic_corpus_loads_and_retrieves (test_beta_live_script_guards.BetaLiveSyntheticCorpusTests) ... ok
+test_answer_rewritten_from_evidence_rejected (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ... ok
+test_answer_with_unsupported_extra_text_rejected (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ... ok
+test_multiple_evidence_joined_by_newline_passes (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ... ok
+test_partial_answer_allowed (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ... ok
+test_requested_amount_covered_by_evidence_passes (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ... ok
+test_requested_amount_must_be_covered_by_selected_evidence (test_beta_qwen_output.VerifyAnswerContentFidelityTests) ...
+ ok
+test_date_in_answer_differs_from_evidence_is_rejected (test_beta_qwen_output.VerifyAnswerDateFactTests) ... ok
+test_date_in_answer_matching_evidence_passes (test_beta_qwen_output.VerifyAnswerDateFactTests) ... ok
+test_requested_deadline_covered_by_evidence_passes (test_beta_qwen_output.VerifyAnswerDateFactTests) ... ok
+test_requested_deadline_must_be_covered_by_selected_evidence (test_beta_qwen_output.VerifyAnswerDateFactTests) ... ok
+test_duplicate_evidence_id_rejected (test_beta_qwen_output.VerifyAnswerEvidenceIdSafetyTests) ... ok
+test_foreign_evidence_id_rejected_as_unknown (test_beta_qwen_output.VerifyAnswerEvidenceIdSafetyTests) ... ok
+test_unknown_evidence_id_rejected (test_beta_qwen_output.VerifyAnswerEvidenceIdSafetyTests) ... ok
+test_blank_answer_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_duplicate_json_key_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_empty_used_evidence_ids_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_invalid_json_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_missing_answer_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_missing_used_evidence_ids_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_valid_output_passes (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_wrong_shape_rejected (test_beta_qwen_output.VerifyAnswerFormatTests) ... ok
+test_english_case_insensitive_top_k_direction_filter_and_probe_mode (test_beta_retrieval_scenarios.BetaFourDomainRetrie
+valTests) ... Executing <Task pending name='Task-2585' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:
+\python\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asynci
+o\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.204 seconds
+ok
+test_metadata_and_parsed_chunk_fields_match_beta_v21_requirements (test_beta_retrieval_scenarios.BetaFourDomainRetrieva
+lTests) ... Executing <Task pending name='Task-2588' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:\p
+ython\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\
+base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.140 seconds
+ok
+test_multi_direction_full_corpus_query_avoids_cross_domain_omission (test_beta_retrieval_scenarios.BetaFourDomainRetrie
+valTests) ... Executing <Task pending name='Task-2591' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:
+\python\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asynci
+o\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.125 seconds
+ok
+test_retriever_integrates_with_merged_beta_rules_and_agent_workflow (test_beta_retrieval_scenarios.BetaFourDomainRetrie
+valTests) ... Executing <Task pending name='Task-2594' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at D:
+\python\lib\unittest\async_case.py:101> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\async
+io\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.140 seconds
+ok
+test_s1_to_s4_evaluation_metrics_and_filtering (test_beta_retrieval_scenarios.BetaFourDomainRetrievalTests) ... Executi
+ng <Task pending name='Task-2600' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() running at <python>\lib\unittest\
+async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\lib\asyncio\base_events.py:429>
+ created at <python>\lib\unittest\async_case.py:117> took 0.140 seconds
+ok
+test_title_plus_content_bm25_has_no_degradation_vs_content_only_stress_suite (test_beta_retrieval_scenarios.BetaFourDom
+ainRetrievalTests) ... Executing <Task pending name='Task-2603' coro=<IsolatedAsyncioTestCase._asyncioLoopRunner() runn
+ing at <python>\lib\unittest\async_case.py:95> wait_for=<Future pending cb=[Task.task_wakeup()] created at <python>\l
+ib\asyncio\base_events.py:429> created at <python>\lib\unittest\async_case.py:117> took 0.125 seconds
+ok
+test_failure_closes_client (test_beta_script_lifecycle.CheckQwenLiveLifecycleTests) ... ok
+test_success_closes_client (test_beta_script_lifecycle.CheckQwenLiveLifecycleTests) ... ok
+test_probe_closes_client_on_failure (test_beta_script_lifecycle.QwenRuntimeScriptLifecycleTests) ... ok
+test_probe_closes_client_on_success (test_beta_script_lifecycle.QwenRuntimeScriptLifecycleTests) ... ok
+test_server_error_still_closes_injected_client (test_beta_script_lifecycle.RunAlphaAgentScriptLifecycleTests) ... ok
+test_server_shutdown_closes_injected_client (test_beta_script_lifecycle.RunAlphaAgentScriptLifecycleTests) ... ok
+test_binary_control_character_in_txt_is_rejected (test_document_processing.DocumentProcessingTests) ... ok
+test_bom_crlf_unicode_filename_hash_and_source_reference (test_document_processing.DocumentProcessingTests) ... ok
+test_cli_does_not_overwrite_input (test_document_processing.DocumentProcessingTests) ... ok
+test_cli_explicit_markdown_and_docx_roles (test_document_processing.DocumentProcessingTests) ... ok
+test_cli_invalid_file_role_exits_before_writing_output (test_document_processing.DocumentProcessingTests) ... ok
+test_cli_success_and_exception_exit_codes (test_document_processing.DocumentProcessingTests) ... ok
+test_declared_gb18030_is_supported (test_document_processing.DocumentProcessingTests) ... ok
+test_directory_traversal_is_rejected_before_read (test_document_processing.DocumentProcessingTests) ... ok
+test_docx_explicit_attachment_role_does_not_enable_extraction (test_document_processing.DocumentProcessingTests) ... ok
+test_docx_is_registered_pending_without_extracting_zip_bytes (test_document_processing.DocumentProcessingTests) ... ok
+test_empty_or_front_matter_only_file_is_rejected (test_document_processing.DocumentProcessingTests) ... ok
+test_even_explicit_enabled_metadata_is_returned_blocked (test_document_processing.DocumentProcessingTests) ... ok
+test_file_size_limit_and_invalid_chunk_limit (test_document_processing.DocumentProcessingTests) ... ok
+test_heading_level_gaps_and_same_level_siblings (test_document_processing.DocumentProcessingTests) ... ok
+test_invalid_encoding_is_not_silently_replaced (test_document_processing.DocumentProcessingTests) ... ok
+test_invalid_explicit_file_role_is_rejected (test_document_processing.DocumentProcessingTests) ... ok
+test_long_chinese_paragraph_no_text_loss_or_duplicate_and_sequential_numbers (test_document_processing.DocumentProcessi
+ngTests) ... ok
+test_markdown_explicit_curated_role_is_not_overridden_by_front_matter (test_document_processing.DocumentProcessingTests
+) ... ok
+test_markdown_explicit_extracted_role_preserves_content_and_metadata (test_document_processing.DocumentProcessingTests)
+ ... ok
+test_markdown_front_matter_hierarchy_and_real_line_numbers (test_document_processing.DocumentProcessingTests) ... ok
+test_markdown_ocr_placeholder_is_not_treated_as_extracted_policy (test_document_processing.DocumentProcessingTests) ...
+ ok
+test_markdown_table_text_and_values_are_preserved (test_document_processing.DocumentProcessingTests) ... ok
+test_metadata_is_not_mutated_and_verification_is_not_promoted (test_document_processing.DocumentProcessingTests) ... ok
+test_missing_file (test_document_processing.DocumentProcessingTests) ... ok
+test_omitted_file_role_preserves_legacy_defaults (test_document_processing.DocumentProcessingTests) ... ok
+test_parse_twice_is_identical_and_json_validates_against_public_contract (test_document_processing.DocumentProcessingTe
+sts) ... ok
+test_pdf_waiting_for_ocr_produces_no_fabricated_chunks (test_document_processing.DocumentProcessingTests) ... ok
+test_relative_path_resolves_against_root (test_document_processing.DocumentProcessingTests) ... ok
+test_review_only_also_remains_blocked_in_this_parser (test_document_processing.DocumentProcessingTests) ... ok
+test_setext_headings_and_fenced_hash_are_handled (test_document_processing.DocumentProcessingTests) ... ok
+test_symlink_escaping_storage_root_is_rejected (test_document_processing.DocumentProcessingTests) ... skipped '当前操作系统账户
+不允许创建符号链接'
+test_txt_with_markdown_like_text_is_not_treated_as_headings (test_document_processing.DocumentProcessingTests) ... ok
+test_unbroken_line_is_bounded_and_keeps_final_character (test_document_processing.DocumentProcessingTests) ... ok
+test_unclosed_front_matter_is_rejected (test_document_processing.DocumentProcessingTests) ... ok
+test_unknown_pdf_type_is_pending_not_assumed_scanned (test_document_processing.DocumentProcessingTests) ... ok
+test_checked_in_three_scenarios_match_contract_and_source_files (test_document_processing.RepositoryPackageTests) ... o
+k
+test_copied_archives_keep_recorded_bytes_without_claiming_new_policy_verification (test_document_processing.RepositoryP
+ackageTests) ... ok
+test_revised_samples_cover_actual_recognition_rules_and_recommendation_eligibility (test_document_processing.Repository
+PackageTests) ... ok
+test_sample_generation_is_repeatable_in_an_isolated_checkout (test_document_processing.RepositoryPackageTests) ... ok
+test_list_response_pagination (test_interface_contracts.AdminContractTests) ... ok
+test_page_size_max_100 (test_interface_contracts.AdminContractTests) ... ok
+test_reindex_response (test_interface_contracts.AdminContractTests) ... ok
+test_upload_response (test_interface_contracts.AdminContractTests) ... ok
+test_history_accepts_turns (test_interface_contracts.AgentRequestTests) ... ok
+test_history_defaults_empty (test_interface_contracts.AgentRequestTests) ... ok
+test_invalid_role_rejected (test_interface_contracts.AgentRequestTests) ... ok
+test_answered_requires_answer (test_interface_contracts.AgentResultTests) ... ok
+test_answered_valid (test_interface_contracts.AgentResultTests) ... ok
+test_insufficient_evidence_mode (test_interface_contracts.AgentResultTests) ... ok
+test_needs_clarification_rules (test_interface_contracts.AgentResultTests) ... ok
+test_error_envelope (test_interface_contracts.ApiErrorTests) ... ok
+test_retryable_defaults_false (test_interface_contracts.ApiErrorTests) ... ok
+test_conversation_id_must_be_uuid (test_interface_contracts.AskRequestTests) ... ok
+test_query_rejects_blank (test_interface_contracts.AskRequestTests) ... ok
+test_query_rejects_over_4000_chars (test_interface_contracts.AskRequestTests) ... ok
+test_query_required_non_empty (test_interface_contracts.AskRequestTests) ... ok
+test_answered_requires_non_empty_answer (test_interface_contracts.AskResponseTests) ... ok
+test_citations_default_to_empty_list (test_interface_contracts.AskResponseTests) ... ok
+test_insufficient_evidence_requires_matching_mode (test_interface_contracts.AskResponseTests) ... ok
+test_needs_clarification_requires_question_and_null_answer (test_interface_contracts.AskResponseTests) ... ok
+test_rejects_unknown_field (test_interface_contracts.AskResponseTests) ... ok
+test_title_must_not_be_blank (test_interface_contracts.CitationTests) ... ok
+test_valid_citation (test_interface_contracts.CitationTests) ... ok
+test_defaults_to_blocked (test_interface_contracts.DocumentMetadataTests) ... ok
+test_enabled_accepts_verified_metadata (test_interface_contracts.DocumentMetadataTests) ... ok
+test_enabled_requires_all_prerequisites (test_interface_contracts.DocumentMetadataTests) ... ok
+test_rejects_duplicate_storage_key (test_interface_contracts.DocumentPackageTests) ... ok
+test_rejects_unknown_chunk_file (test_interface_contracts.DocumentPackageTests) ... ok
+test_valid_package (test_interface_contracts.DocumentPackageTests) ... ok
+test_failed_requires_zero_indexed (test_interface_contracts.IndexResultTests) ... ok
+test_indexed_requires_all_indexed (test_interface_contracts.IndexResultTests) ... ok
+test_partial_allowed (test_interface_contracts.IndexResultTests) ... ok
+test_messages_required_non_empty (test_interface_contracts.LLMContractTests) ... ok
+test_temperature_range (test_interface_contracts.LLMContractTests) ... ok
+test_valid_result (test_interface_contracts.LLMContractTests) ... ok
+test_optional_filters_none_by_default (test_interface_contracts.RetrievalRequestTests) ... ok
+test_top_k_default_5 (test_interface_contracts.RetrievalRequestTests) ... ok
+test_top_k_range (test_interface_contracts.RetrievalRequestTests) ... ok
+test_blocked_chunk_rejected (test_interface_contracts.RetrievedChunkTests) ... ok
+test_score_is_float (test_interface_contracts.RetrievedChunkTests) ... ok
+test_valid_enabled_chunk (test_interface_contracts.RetrievedChunkTests) ... ok
+test_retriever_protocol_declares_retrieve_and_lookup_methods (test_interface_contracts.RetrieverProtocolContractTests)
+... ok
+test_code_and_message (test_interface_contracts.WarningItemTests) ... ok
+test_bad_chunk_references_and_duplicate_numbers_are_rejected (test_local_retrieval.LocalRetrievalTests) ... ok
+test_chunk_numbers_are_scoped_to_their_source_file (test_local_retrieval.LocalRetrievalTests) ... ok
+test_chunks_without_searchable_terms_are_not_counted (test_local_retrieval.LocalRetrievalTests) ... ok
+test_disabled_chunks_stay_unsearchable (test_local_retrieval.LocalRetrievalTests) ... ok
+test_invalid_revocation_still_removes_only_its_version (test_local_retrieval.LocalRetrievalTests) ... ok
+test_list_document_metadata_full_enumeration_without_subject (test_local_retrieval.LocalRetrievalTests) ... ok
+test_list_document_metadata_gates_filters_sort_and_detachment (test_local_retrieval.LocalRetrievalTests) ... ok
+test_list_document_metadata_subject_normalization_and_no_alias_boundary (test_local_retrieval.LocalRetrievalTests) ...
+ok
+test_list_document_metadata_version_vs_record_granularity (test_local_retrieval.LocalRetrievalTests) ... ok
+test_list_parsed_chunks_by_version_id_and_record_key (test_local_retrieval.LocalRetrievalTests) ... ok
+test_local_files_are_checked_before_indexing (test_local_retrieval.LocalRetrievalTests) ... ok
+test_local_retriever_conforms_to_retriever_protocol_signatures (test_local_retrieval.LocalRetrievalTests) ... ok
+test_metadata_and_chunk_lookups_expose_enabled_snapshots_only (test_local_retrieval.LocalRetrievalTests) ... ok
+test_missing_unready_source_is_ignored_only_when_unused (test_local_retrieval.LocalRetrievalTests) ... ok
+test_mutating_package_or_results_does_not_change_index (test_local_retrieval.LocalRetrievalTests) ... ok
+test_rank_and_trace_matching_chunks (test_local_retrieval.LocalRetrievalTests) ... ok
+test_real_parser_handoff_indexes_without_exposing_policies (test_local_retrieval.LocalRetrievalTests) ... ok
+test_reindex_clears_old_hits_when_all_source_chunks_are_skipped (test_local_retrieval.LocalRetrievalTests) ... ok
+test_reindex_replaces_version_and_revokes_access (test_local_retrieval.LocalRetrievalTests) ... ok
+test_rejects_invalid_storage_location (test_local_retrieval.LocalRetrievalTests) ... ok
+test_request_filters_and_no_match (test_local_retrieval.LocalRetrievalTests) ... ok
+test_reviewed_source_remains_searchable (test_local_retrieval.LocalRetrievalTests) ... ok
+test_title_and_content_terms_both_contribute_to_bm25_retrieval (test_local_retrieval.LocalRetrievalTests) ... ok
+test_two_retriever_instances_isolate_independent_withdrawal (test_local_retrieval.LocalRetrievalTests) ... ok
+test_unopened_packages_do_not_affect_results_or_scores (test_local_retrieval.LocalRetrievalTests) ... ok
+test_unprocessed_source_files_are_skipped_in_mixed_package (test_local_retrieval.LocalRetrievalTests) ... ok
+test_unvalidated_mutations_cannot_open_a_package (test_local_retrieval.LocalRetrievalTests) ... ok
+test_clarification (test_mock_agent_api.MockAgentApiTests) ... ok
+test_default_app_does_not_enable_mock (test_mock_agent_api.MockAgentApiTests) ... ok
+test_health_endpoint (test_mock_agent_api.MockAgentApiTests) ... ok
+test_insufficient_evidence (test_mock_agent_api.MockAgentApiTests) ... ok
+test_invalid_request (test_mock_agent_api.MockAgentApiTests) ... ok
+test_normal_answer (test_mock_agent_api.MockAgentApiTests) ... ok
+test_adapter_does_not_treat_invalid_json_as_success_or_failure (test_qwen_client.QwenClientTests) ... ok
+test_auth_failures_map_to_service_not_configured (test_qwen_client.QwenClientTests) ... ok
+test_connection_error_maps_to_unavailable (test_qwen_client.QwenClientTests) ... ok
+test_constrained_json_content_is_transported_for_agent_parsing (test_qwen_client.QwenClientTests) ... ok
+test_default_budget_fits_agent_timeout (test_qwen_client.QwenClientTests) ... ok
+test_direct_settings_reject_invalid_timeout_and_retries (test_qwen_client.QwenClientTests) ... ok
+test_external_http_client_remains_caller_owned (test_qwen_client.QwenClientTests) ... ok
+test_malformed_and_empty_provider_content_is_rejected (test_qwen_client.QwenClientTests) ... ok
+test_missing_api_key_fails_before_network_call (test_qwen_client.QwenClientTests) ... ok
+test_mixed_failures_share_one_retry_budget (test_qwen_client.QwenClientTests) ... ok
+test_non_finite_timeout_is_rejected (test_qwen_client.QwenClientTests) ... ok
+test_owned_http_client_is_reused_and_closed (test_qwen_client.QwenClientTests) ... ok
+test_rate_limit_maps_to_rate_limited_error (test_qwen_client.QwenClientTests) ... ok
+test_retry_budget_includes_timeout_and_backoff (test_qwen_client.QwenClientTests) ... ok
+test_retryable_status_is_retried (test_qwen_client.QwenClientTests) ... ok
+test_server_failure_maps_to_unavailable_error (test_qwen_client.QwenClientTests) ... ok
+test_settings_do_not_expose_api_key (test_qwen_client.QwenClientTests) ... ok
+test_success_response_is_adapted (test_qwen_client.QwenClientTests) ... ok
+test_timeout_maps_to_sanitized_service_error (test_qwen_client.QwenClientTests) ... ok
+test_usage_drops_non_integer_and_boolean_values (test_qwen_client.QwenClientTests) ... ok
+
+----------------------------------------------------------------------
+Ran 532 tests in 219.952s
+
+OK (skipped=3, expected failures=4)

@@ -1,5 +1,10 @@
 # Alpha 阶段运行说明（工程环境与部署支持）
 
+> **Beta 提示（2026-11-23）**：本轮验收以本机运行为准，不要求云服务器/域名，会话使用
+> `InMemoryConversationStore`，不需要 PostgreSQL。Windows 本机运行与干净环境验证的最新说明见
+> [`docs/assignment-03/beta/windows-runtime-test.md`](../beta/windows-runtime-test.md)；
+> 本文保留 Alpha 阶段的环境与联调记录，作为历史参考。
+
 > 适用对象：CodeMind-FZU 全体开发成员
 > 适用阶段：Alpha（FastAPI 真实运行入口 + AgentWorkflow/检索 + Vite 前端）
 > 维护人：薛锦荣（工程环境与部署支持）
@@ -294,7 +299,7 @@ npm run dev
 python -m unittest discover -s tests -v
 ```
 
-本次干净环境结果：**262 项执行，235 通过、27 跳过、0 失败**。
+本次干净环境结果（Alpha 历史基线）：**262 项执行，235 通过、27 跳过、0 失败**。Beta 阶段的最新结果见 [`../beta/windows-runtime-test.md`](../beta/windows-runtime-test.md)。
 
 跳过项主要来自环境限制与未启用的真实验收（Windows 符号链接权限、真实 Qwen 验收开关、业务规则替身等），不是失败。
 
@@ -325,7 +330,7 @@ npm run build
 |---|---|---|
 | 全新 Python 3.10.11 venv + 运行依赖 | 通过 | `evidence/runtime/versions.txt` |
 | 完整验证依赖（pytest 等） | 通过 | 同上 |
-| 全仓库测试 | 262 项，235 通过、27 跳过、0 失败 | `evidence/runtime/tests.txt` |
+| 全仓库测试 | 262 项，235 通过、27 跳过、0 失败（Alpha 历史基线） | `evidence/runtime/tests.txt` |
 | `scripts.check_document_processing` | successful=true | `evidence/runtime/check-document-processing.txt` |
 | `scripts.check_retrieval_agent` | 4 个用例 PASS，退出码 0 | `evidence/runtime/check-retrieval-agent.txt` |
 | 真实入口启动（无密钥/无审核包） | 可启动，问答 503 | `evidence/runtime/runtime-http-check.json` |

@@ -1,5 +1,9 @@
 # CodeMind-FZU Frontend
 
+> **Beta 阶段说明（2026-11-23）**：本机运行方式不变（`npm ci` → `npm run dev`），验收不要求云服务器与域名。
+> Windows 干净环境验证、构建记录与常见错误见
+> [`docs/assignment-03/beta/windows-runtime-test.md`](../docs/assignment-03/beta/windows-runtime-test.md)。
+
 CodeMind-FZU 前端工程骨架：**Vite + 原生 TypeScript 多页面应用（HTML + CSS + TypeScript）**，不引入 React、Vue 等大型框架。
 
 学生端首页提供四类校园问答入口，并通过公共 API 完成问答、追问和来源查看。两端共用请求封装与类型定义。
@@ -21,6 +25,16 @@ npm install
 
 首次安装会生成/使用 `package-lock.json`，请**提交该文件**以保证团队成员版本一致；不要提交 `node_modules/`。
 
+### Windows 一键脚本（推荐）
+
+在仓库根目录执行，脚本会自动进入 `frontend/`、必要时执行 `npm ci` 并启动 Vite：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\start-frontend.ps1
+```
+
+只构建不启动：`-Build`；跳过自动安装：`-NoInstall`。说明见 [`scripts/windows/README.md`](../scripts/windows/README.md)。
+
 ## 启动开发服务器
 
 ```bash
@@ -31,12 +45,14 @@ npm run dev
 
 | 页面 | 地址 |
 |---|---|
-| 学生端 | <http://127.0.0.1:5173/> |
+| 学生端（演示登录页） | <http://127.0.0.1:5173/> |
+| 学生端工作台 | 在登录页输入**任意非空用户名 + 纯数字密码**后进入（示例：`demo` / `123456`） |
 | 后台管理端 | <http://127.0.0.1:5173/admin/index.html> |
 
-从文件管理器打开 `frontend/index.html` 时，页面会提供本地启动指引。启动 Vite 后，通过上表的 HTTP 地址加载样式和交互。
+> 学生端登录为**前端演示门禁**（不做真实鉴权）；进入工作台后右上角显示「后端已连接」即说明 Vite 代理与后端连通。
+> 从文件管理器直接打开 `frontend/index.html` 时，页面会提供本地启动指引；请通过上表的 HTTP 地址访问以正常加载样式和交互。
 
-学生端先显示演示登录页。可用测试用户名 `demo` 和数字密码 `123456` 进入现有问答工作台。输入内容仅用于前端格式校验。当前标签页会记住已进入的状态，打开 <http://127.0.0.1:5173/?preview=1> 可重新查看登录页。成功进入工作台后会清除 `preview` 参数，刷新时沿用当前标签页的登录状态。
+学生端先显示演示登录页。输入**任意非空用户名 + 纯数字密码**（示例：`demo` / `123456`）即可进入现有问答工作台。输入内容仅用于前端格式校验，不做真实鉴权。当前标签页会记住已进入的状态，打开 <http://127.0.0.1:5173/?preview=1> 可重新查看登录页。成功进入工作台后会清除 `preview` 参数，刷新时沿用当前标签页的登录状态。
 
 ## API 代理
 
@@ -64,6 +80,8 @@ npm run dev
 ```powershell
 npm.cmd run test:student
 ```
+
+本次干净环境结果：**9 项全部通过（tests 9 / pass 9 / fail 0）**。日志见 [`docs/assignment-03/beta/evidence/frontend-ci-build.txt`](../docs/assignment-03/beta/evidence/frontend-ci-build.txt)。
 
 另开终端在 `frontend/` 运行 `npm.cmd run dev`，再执行以下浏览器测试。
 

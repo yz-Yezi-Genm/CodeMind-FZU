@@ -1,0 +1,52 @@
+# Failure path: invalid -PipIndexUrl aborts before reporting success
+[1/4] 仓库根目录: <fail-test-dir>
+[2/4] 复用已存在的 .venv
+[2/4] 使用 Python 3.10.11（<fail-test-dir>\.venv\Scripts\python.exe）
+[3/4] 安装后端运行依赖 backend/requirements.txt
+Looking in indexes: http://127.0.0.1:9/simple
+Requirement already satisfied: pip in c:\users\public\cm-setup-fail-test\.venv\lib\site-packages (23.0.1)
+powershell.exe : WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connecti
+on broken by 'NewConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001BCC178ABC0>: Failed
+to establish a new connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/pip/
+所在位置 行:1 字符: 214
++ ... HE_DIR="1"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File " ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Retryi...': /simple/pip/:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001BCC178AF50>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/pip/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001BCC178B160>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/pip/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001BCC178B370>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/pip/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001BCC178B580>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/pip/
+Looking in indexes: http://127.0.0.1:9/simple
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001C530929F90>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/fastapi/
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001C530929FC0>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/fastapi/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001C53092AF80>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/fastapi/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001C53092B190>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/fastapi/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'New
+ConnectionError('<pip._vendor.urllib3.connection.HTTPConnection object at 0x000001C53092B3A0>: Failed to establish a ne
+w connection: [WinError 10061] ����Ŀ�����������ܾ����޷����ӡ�')': /simple/fastapi/
+ERROR: Could not find a version that satisfies the requirement fastapi<1.0,>=0.115 (from versions: none)
+ERROR: No matching distribution found for fastapi<1.0,>=0.115
+后端依赖安装失败，退出码 1
+At <fail-test-dir>\scripts\windows\setup-backend.ps1:103 char:28
++ if ($LASTEXITCODE -ne 0) { throw "后端依赖安装失败，退出码 $LASTEXITCODE" }
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (后端依赖安装失败，退出码 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : 后端依赖安装失败，退出码 1
