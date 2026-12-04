@@ -1,4 +1,6 @@
-# Beta 正式知识库放行前技术验收报告
+# Beta 正式知识库放行前技术验收报告（历史快照）
+
+> **历史时点说明**：本报告与 [kb-prerelease-acceptance-2026-12-04.json](evidence/kb-prerelease-acceptance-2026-12-04.json) 为 **PR #79 合并前（`main@7ad1ecb`、`approved/` 0 包时点）的放行前历史验收快照**，保留原始验收结果不被覆盖。第一批 7 包（466 片段）正式放行后的当前状态、真实加载验收与回滚方案，请见 [第一批正式放行验收报告](kb-batch1-release-report.md) 及 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json)。
 
 - **验收日期**：2026-12-04
 - **验收负责人**：王智洋（数据库与检索负责人）
