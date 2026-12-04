@@ -3130,7 +3130,9 @@ class MergedRulesRetrieverIntegrationTests(unittest.IsolatedAsyncioTestCase):
         for content, expected_deadline in (
             (source_info, None),
             (source_info + "报名截止日期为2026年10月31日。", "2026年10月31日"),
-            (source_info + "请于10月31日前提交报名表。", "2026年10月31日"),
+            # U6: the year exists only in the manual package title, not in the
+            # cited source body, so a month-day deadline must not be completed.
+            (source_info + "请于10月31日前提交报名表。", None),
         ):
             with self.subTest(content=content):
                 self.package.chunks[0].content = content
