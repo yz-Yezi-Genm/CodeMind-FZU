@@ -1,7 +1,20 @@
-# 人工审核通过的正式资料
+# 人工审核通过并获准正式放行的知识库资料
 
-本目录目前**没有正式 DocumentPackage**。本轮候选资料放在相邻 `pending-review/`，不能把工具和AI的来源/版式对照记录当作人工签核。
+本目录存放经组长正式授权放行的 `DocumentPackage`（`retrieval_status=enabled` 且 `temporal_notes.human_approved=true`），统一入口为 [manifest.json](manifest.json)。
 
-团队指定审核者需确认：官方出处及原件哈希、正文和附件完整性、年度/届别/群体、时效、允许用途及已解决的歧义，并留下审核结论和日期。完成后再单独交付审核版本并确定检索权限。
+## 当前放行范围：Beta 第一批（2026-12-04，组长授权）
 
-`review_only`/`blocked`、已过期的年度文件不能被脚本批量改成当前有效。原有样例生成脚本和本轮复核工具均不会在此生成资料、自动批准或启用检索。
+- **已正式放行**：**7 个资料包、466 个片段**（`enabled_packages=7`、`human_approved_packages=7`）
+  - S1（310 片段）：`competition.json`（224，`current`）、`innovation.json`（86，`current`）
+  - S2（127 片段）：`scholarship.json`（59，`current`）、`college-scholarship.json`（33，`expired`）、`xinghuo.json`（35，`expired`）
+  - S3（29 片段）：`recommendation.json`（20，`expired`）、`retest.json`（9，`expired`）
+- **本轮未放行（继续隔离在 `pending-review/` 且保持 `blocked`）**：
+  - `qinghe-b8-2026-11-23/qinghe-r3.json`（24 片段，`expired`）
+  - `qinghe-b8-2026-11-23/qinghe-r4.json`（24 片段，`historical`）
+  - `beta-2026-11-23/qinghe.json`（旧青禾 35 片段混合包，`human_approved=false`，永不进入 `approved/`）
+
+## 边界说明
+
+- 本目录中仅将 `approved/` 副本的 `metadata.retrieval_status` 设为 `enabled`；`pending-review/` 原件及其 `blocked` 状态保持不变。
+- 所有历史资料保留原始 `timeliness_verification_status`（`expired`），不得改写为 `current`。
+- 未经组长另行授权，不得擅自向本目录追加新包或扩大放行范围。

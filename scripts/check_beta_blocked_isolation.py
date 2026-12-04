@@ -41,11 +41,21 @@ DIRECTIONS: tuple[str, ...] = (
     "COLLEGE_RESOURCES",
 )
 
-LOADER_DIRS: tuple[str, ...] = (
+PENDING_LOADER_DIRS: tuple[str, ...] = (
     "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
     "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
-    "knowledge_base/processed/alpha/approved",
 )
+APPROVED_DIR = "knowledge_base/processed/alpha/approved"
+EXPECTED_APPROVED_KEYS: frozenset[str] = frozenset({
+    "competition",
+    "innovation",
+    "scholarship",
+    "college-scholarship",
+    "xinghuo",
+    "recommendation",
+    "retest",
+})
+EXPECTED_APPROVED_CHUNKS = 466
 
 
 async def run_isolation_check() -> dict[str, object]:
@@ -87,14 +97,14 @@ async def run_isolation_check() -> dict[str, object]:
         raise RuntimeError(f"Blocked packages leaked into formal retrieval: {hits}")
 
     loader_checks = []
-    for rel_dir in LOADER_DIRS:
+    for rel_dir in PENDING_LOADER_DIRS:
         _, report = await load_approved_alpha_retriever(
             corpus_dir=PROJECT_ROOT / rel_dir,
             file_root=PROJECT_ROOT,
             allow_missing=False,
         )
         if report.loaded_packages or report.total_indexed_chunks != 0:
-            raise RuntimeError(f"Formal loader accepted unapproved/blocked packages in {rel_dir}")
+            raise RuntimeError(f"Formal loader accepted blocked pending-review packages in {rel_dir}")
         loader_checks.append({
             "directory": rel_dir,
             "loaded": 0,
@@ -102,12 +112,50 @@ async def run_isolation_check() -> dict[str, object]:
             "skipped": len(report.skipped_packages),
         })
 
+    approved_path = PROJECT_ROOT / APPROVED_DIR
+    approved_rel_jsons = sorted(p.relative_to(approved_path).as_posix() for p in approved_path.rglob("*.json"))
+    expected_rel_jsons = sorted(["manifest.json", *(f"{k}.json" for k in EXPECTED_APPROVED_KEYS)])
+    if approved_rel_jsons != expected_rel_jsons:
+        raise RuntimeError(
+            f"Unexpected approved/ JSON inventory: {approved_rel_jsons} != {expected_rel_jsons}"
+        )
+    approved_retriever, approved_report = await load_approved_alpha_retriever(
+        corpus_dir=approved_path,
+        file_root=PROJECT_ROOT,
+        allow_missing=False,
+    )
+    if (
+        len(approved_report.loaded_packages) != len(EXPECTED_APPROVED_KEYS)
+        or approved_report.skipped_packages
+        or approved_report.total_indexed_chunks != EXPECTED_APPROVED_CHUNKS
+    ):
+        raise RuntimeError(
+            f"Approved Batch-1 load mismatch: loaded={len(approved_report.loaded_packages)}, "
+            f"chunks={approved_report.total_indexed_chunks}, skipped={approved_report.skipped_packages}"
+        )
+    approved_s4_hits = len(
+        await approved_retriever.retrieve(
+            RetrievalRequest(query="青禾计划 实验室 研究方向 报名", business_direction_code="COLLEGE_RESOURCES")
+        )
+    )
+    if approved_s4_hits != 0:
+        raise RuntimeError(f"Unreleased S4 packages leaked into approved/: {approved_s4_hits}")
+    loader_checks.append({
+        "directory": APPROVED_DIR,
+        "loaded": len(approved_report.loaded_packages),
+        "indexed_chunks": approved_report.total_indexed_chunks,
+        "skipped": len(approved_report.skipped_packages),
+    })
+
     return {
         "packages": len(SELECTION),
         "chunks": sum(totals.values()),
         "domain_chunks": totals,
         "scoped_human_approved_true_but_blocked": human_approved_true,
-        "enabled_packages": 0,
+        "pending_enabled_packages": 0,
+        "approved_enabled_packages": len(approved_report.loaded_packages),
+        "approved_indexed_chunks": approved_report.total_indexed_chunks,
+        "approved_s4_hits": approved_s4_hits,
         "all_metadata_lookups_none": True,
         "all_chunk_lookups_none": True,
         "formal_hits": hits,
