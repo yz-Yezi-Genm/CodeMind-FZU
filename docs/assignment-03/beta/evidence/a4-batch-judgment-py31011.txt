@@ -1,13 +1,13 @@
-# A4 批次判断专项验收 + S4 回归（v1.5 口径 · 最终验收 2e4d532）
+# A4 批次判断专项验收 + S4 回归（v1.5 口径 · 最终验收 394587d）
 # 环境：Python 3.10.11 / Windows 11 / pytest 9.2.0
 # 命令：python -m pytest tests/test_a4_batch_judgment.py -v
-# 基线：main 2e4d532（#73/#74/#75/#80/#81/#83/#85/#86）
+# 基线：main 394587d（#73/#74/#75/#80/#81/#83/#84/#85/#86）
 # 口径：A4 矩阵 v1.5（#67 b187d3e）+ #75 D4/U5 + #86 U6
 # 日期：2026-12-04
 #
 # 结果：68 passed, 4 xfailed（共 72 个测试方法，0 pytest skip / 0 failed）
-# 基线演进：081eac4 36/1/12 → 718039d 42/11 → fd7abc2 42/11
-#           → ed22c78 60/5 → d3a0c61 67/4 → 2e4d532 68/4
+# 基线演进：081eac4 36/1/12 → 718039d 42/11 → fd7abc2 42/11 → ed22c78 60/5
+#           → d3a0c61 67/4 → 2e4d532 68/4 → 394587d 68/4
 #
 # 累计已修复 8 项（复验 xfail → PASS，勿回退）：
 #   D-A4-02  #74  B5①(p/t/l) + B19①
@@ -16,16 +16,17 @@
 #   D-A4-06  #73  B21-a
 #   D-A4-13  #75 (+#86 U6)  S4-08 及 7 个子场景
 #   D-A4-04  #66/#68  B18-a
-#   D-A4-09  #66/#68  S4-23b
+#   D-A4-09  #66/#68  S4-23b（已返回 answered/current_policy，不再答 procedure_reference）
 #   D-A4-10  #68      B22 五类
 #
 # 保留 4 个 xfail（范围外未修，按组长要求保留，不并入通过）：
 #   B8 (D-A4-01) / B24-a (D-A4-07) / B25-a (D-A4-08) / B25-b (D-A4-08)
 #
 # 业务 BLOCKED：S4-17（P3：R1 通知目录未入库）
-#   #81 放行 7 个正式包（466 片段）但不含青禾 R3/R4 与 R1 → P1/P3 仍未满足
+#   #84 关闭青禾 R3/R4 技术复核标记但保持正式检索 blocked → P1 仍未满足
 #
-# 全量：0 failed + 822 passed + 3 skipped + 4 xfailed + 455 subtests
+# 全量：0 failed + 829 passed + 3 skipped + 4 xfailed + 477 subtests
+#   较上轮（2e4d532）新增 #84 的 tests/test_beta_kb_prerelease.py：7 方法 / 22 子测试
 # ---------------------------------------------------------------------------
 ============================= test session starts =============================
 platform win32 -- Python 3.10.11, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON_HOME>\python.exe
@@ -107,4 +108,4 @@ tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23_and_c3_current_
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_23b_current_notice_must_be_current_policy PASSED [ 98%]
 tests/test_a4_batch_judgment.py::A4S4RegressionTests::test_s4_24_expired_history_must_not_pretend_current_recruitment PASSED [100%]
 
-======================== 68 passed, 4 xfailed in 8.29s ========================
+======================== 68 passed, 4 xfailed in 7.95s ========================

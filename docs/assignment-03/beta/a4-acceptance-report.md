@@ -1,7 +1,7 @@
 # A4 学院资源导航 · 批次判断专项验收报告（v1.5 口径）
 
 > 负责人：颜俊宇（测试与质量保障）　｜　日期：**2026-12-04**（最终验收材料）
-> 测试基线：**`2e4d532`**（main，含 #73/#74/#75/#80/#81/#83/#85/#86）
+> 测试基线：**`394587d`**（main，含 #73/#74/#75/#80/#81/#83/#84/#85/#86）
 > 依据：A4 矩阵 v1.5（#67 `b187d3e`）+ #75 的 D4/U5 + #86 的 U6 裁定
 > 矩阵维护：由林彦翔（#82）与实现侧负责；**本报告不修改矩阵**，只记录实测结果
 > 测试代码：`tests/test_a4_batch_judgment.py`（**72 个方法**）　｜　合成数据：`a4-test-fixtures.md`
@@ -19,7 +19,7 @@
 | 🔒 pytest skip（技术性跳过） | **0** |
 | ⚠️ **业务验收状态 BLOCKED** | **1**（S4-17：P3 前置未满足） |
 | 自动化结果 | `68 passed, 4 xfailed` |
-| 全量 | **0 failed** / 822 passed / 3 skipped / 4 xfailed / 455 subtests |
+| 全量 | **0 failed** / 829 passed / 3 skipped / 4 xfailed / 477 subtests |
 
 > **两种 BLOCKED 口径必须分开看**：
 > - **pytest 层**：`0 skipped` —— 指没有用例被技术性跳过，72 个方法全部实际执行（通过或 xfail）。
@@ -30,7 +30,7 @@
 > **重要**：main 上此前的 `439 passed, 1 skipped` 是 **v1.4 旧口径**结果，不能计入 A4 通过。
 > 本报告的 42 项通过均为**按 v1.5 新口径断言**后得到的。
 
-**结论**（`2e4d532`，2026-12-04）：72 个测试方法中
+**结论**（`394587d`，2026-12-04）：72 个测试方法中
 **68 通过 / 4 xfail / 0 pytest skip / 0 失败**；全量 **0 failed**。
 **业务验收层另有 1 项 BLOCKED（S4-17，P3 前置未满足）**，不因无 pytest skip 视为解除。
 
@@ -121,8 +121,9 @@ A4 仍**不能宣布通过**：4 项范围外缺陷未修 + P1/P3 前置未满�
 | **B25-b** | #6 | N=完整枚举数(5)、K=展示数(5)，不虚报 24、不把 K 当 N | 「已核验 5 条…」文案不符 | ❌ **xfail**（D-A4-08，同 B25-a） |
 | **S4-23b** | #5 | 有 current R3 → `answered` / `current_policy` | answered / current_policy | ✅ **通过**（#66/#68 已修复 D-A4-09） |
 
-> S4-23b 用**合成 current R3**（timeliness=current、deadline 未来）验证代码分支；
-> 正式验收仍待 P1 当前通知入库。缺陷已可确认：current 通知被答成 `procedure_reference`。
+> S4-23b 用**合成 current R3**（timeliness=current、deadline 未来）验证代码分支，实测已返回
+> `answered` / `current_policy`，**D-A4-09 已由 #66/#68 修复**（此前曾答成
+> `procedure_reference`，现不复发）。正式资料验收仍待 P1 当前通知入库。
 
 ---
 
@@ -204,8 +205,8 @@ A4 仍**不能宣布通过**：4 项范围外缺陷未修 + P1/P3 前置未满�
 
 | 项 | 值 |
 | --- | --- |
-| **基线 SHA** | **`2e4d532`**（main） |
-| 该基线包含 | #73 / #74 / #75 / #80 / #81 / #83 / #85 / #86 |
+| **基线 SHA** | **`394587d`**（main） |
+| 该基线包含 | #73 / #74 / #75 / #80 / #81 / #83 / **#84** / #85 / #86 |
 | 环境 | Python 3.10.11 · Windows 11 · pytest 9.2.0 |
 | 执行日期 | 2026-12-04 |
 
@@ -218,7 +219,7 @@ python -m pytest tests/test_a4_batch_judgment.py -v
 
 # ② 全量回归
 python -X utf8 -m pytest tests/ -q
-# → 822 passed, 3 skipped, 4 xfailed, 455 subtests   （0 failed）
+# → 829 passed, 3 skipped, 4 xfailed, 477 subtests   （0 failed）
 ```
 
 | 维度 | 数量 |
@@ -228,7 +229,7 @@ python -X utf8 -m pytest tests/ -q
 | A4 xfailed | 4 |
 | A4 pytest skip | 0 |
 | A4 failed | 0 |
-| 全量 passed | 822 |
+| 全量 passed | 829 |
 | 全量 skipped | 3 |
 | 全量 xfailed | 4 |
 | **全量 failed** | **0** |
@@ -245,9 +246,10 @@ python -X utf8 -m pytest tests/ -q
 ### 6.4 基线演进（历史保留，不作当前结论）
 
 `081eac4` 36/1/12 → `718039d` 42/11 → `fd7abc2`（#65 合并）42/11
-→ `ed22c78`（#73/#74）60/5 → `d3a0c61`（#75/#80/#81）67/4 → **`2e4d532`（#86）68/4**
+→ `ed22c78`（#73/#74）60/5 → `d3a0c61`（#75/#80/#81）67/4 → `2e4d532`（#86）68/4
+→ **`394587d`（#84）68/4，全量 829 passed / 477 subtests**
 
-> 旧基线结果不得直接充当最新结论；本轮全部在 `2e4d532` 上重跑。
+> 旧基线结果不得直接充当最新结论；本轮全部在 `394587d` 上重跑。
 
 ## 7. 与 #59 同 PR 测试的关系
 
@@ -279,7 +281,7 @@ python -m pytest tests/test_a4_batch_judgment.py -v
 
 ```bash
 python -X utf8 -m pytest tests/ -q
-# → 822 passed, 3 skipped, 4 xfailed, 455 subtests（main@2e4d532）
+# → 829 passed, 3 skipped, 4 xfailed, 477 subtests（main@394587d）
 ```
 
 全量**无 failed**。此前 `test_agent_workflow_qwen.py` 中两个 `human_approved` 断言
@@ -295,12 +297,15 @@ A4 自身的 4 个 xfail 见 §6.3，均为范围外未修项，不是失败。
 
 ## 9. 下一步
 
-1. **P1 级缺陷**（D-A4-02、D-A4-05、D-A4-06、D-A4-12、**D-A4-13**）修复后，
-   移除对应 `expectedFailure` 并复测。D-A4-13 是 #66 引入的**回归**，建议优先处理
-   （`_PUBLIC_LAB_UNSAFE` 需放行「已截止」类历史状态问句）。
-2. `D-A4-01`（全角归一化）、`D-A4-07`（届别换算）、`D-A4-08`（统计句文案）随后修复。
-3. **P1 资料签核后**补 S4-01/02/07/13/18/22 真实资料验收；S4-08 正式资料验收同样待 P1，
-   但 D-A4-13 的合成回归**已独立成立**，不因 P1 而豁免。
-4. **矩阵执行表待另行同步**：main 中的 A4 矩阵 §6 目前仍保留 B18-a 失败、B22 BLOCKED、
-   S4-23b 失败等**旧结果**（矩阵于 #67 合入时尚未包含 #68 复验结论），与本报告 §6 不一致。
-   本 PR 不改矩阵；待实现侧修复 D-A4-13 等缺陷后，由矩阵负责人按本报告 §6 一并回填。
+**已无待修 P1 缺陷。** 原 D-A4-02 / D-A4-05 / D-A4-06 / D-A4-12 / D-A4-13
+均已在 #73 / #74 / #75（+#86）修复并经复验转 PASS，见 §5.1。
+
+1. **剩余范围外缺陷（4 个 xfail，按组长要求保留）**：
+   `D-A4-01`（B8 全角 NFKC）、`D-A4-07`（B24-a 届别换算）、
+   `D-A4-08`（B25-a/b 统计句 N/K）。这三项不在本轮验收范围内，修复后我再逐项复验。
+2. **P1 正式资料验收**：青禾 R3/R4 目前仍 `blocked`（#84 关闭技术复核标记但保持 blocked），
+   待其入 `approved/` 且 `retrieval_status=enabled` 后，补 S4-01/02/07/08/13/18/22 的
+   真实资料验收。S4-08 的合成回归已通过，不因 P1 而回退。
+3. **P3 正式资料验收**：S4-17 需 R1 通知目录入库后重新验收，当前保持业务 BLOCKED。
+4. **矩阵同步**：`a4-acceptance-matrix.md` 由林彦翔（#82）与实现侧维护，本 PR 不修改。
+   待矩阵 §6 与本报告 §6 结论合并后，由矩阵负责人按本报告实测结果回填。
