@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-04",
+  "reviewer": "组长",
+  "decision": "passed",
+  "baseline_commit": "ea30d7c337a0dd7fe83a95bb175c2e6f8a7bbad0",
+  "formal_retrieval_release": false,
+  "content_digest_spec": {
+    "algorithm": "sha256",
+    "canonicalization": "UTF-8 JSON; ensure_ascii=false; sort_keys=true; separators=(',', ':'); no trailing newline",
+    "excluded_json_pointers": [
+      "/metadata/temporal_notes/technical_review_status"
+    ]
+  },
+  "statement": "R3、R4技术复核通过；技术复核通过不等于正式检索放行。",
+  "packages": {
+    "R3": {
+      "package_path": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+      "baseline_package_sha256": "a74cb3c2d4a776c9cd2edf6b2bc45566e6ff3a170e2718fb0a2b2d43e7d155c4",
+      "technical_review_status": "passed",
+      "content_sha256": "d2425fc8dfc02ed3cfd5c5e5a006a0c432b290359d0f494f5d8a9d040c2a798f"
+    },
+    "R4": {
+      "package_path": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+      "baseline_package_sha256": "56b452722183fd844f1f5cbd702bb5e087002c30418591587b425cc77f81a870",
+      "technical_review_status": "passed",
+      "content_sha256": "ecac61942fb92a7b10845cad615f990dfac7cbbf3f767c88a98dafa5dade2bf9"
+    }
+  }
+}

@@ -1,28 +1,32 @@
-"""Read-only pre-release technical acceptance audit for the 9 Beta KB packages (514 chunks).
+"""Read-only technical acceptance audit for the 9 Beta KB packages (514 chunks).
 
 NEVER modifies any package, manifest, or directory on disk, and NEVER enables
-production retrieval or writes to knowledge_base/processed/alpha/approved/.
+R3/R4 production retrieval or writes to knowledge_base/processed/alpha/approved/.
 
-Verifies all 6 pre-release technical acceptance items:
+Verifies all post-Batch-1 technical acceptance items:
 1. Manifest consistency, file SHA-256 integrity, and original source locators (514/514 chunks).
-2. Total chunk count == 514 across S1 (310), S2 (127), S3 (29), S4 (48).
+2. Total pending-review candidate chunk count == 514 across S1 (310), S2 (127), S3 (29), S4 (48).
 3. Legacy 35-chunk mixed Qinghe package is excluded and never double-loaded.
 4. Qinghe R3 / R4 are independently registered, preserve expired/historical timeliness,
-   and contain zero unrepaired ``http://<email>`` hrefs.
-5. Current blocked isolation (approved=0, enabled=0, formal hits=0) AND an in-memory
+   contain zero unrepaired ``http://<email>`` hrefs, and pass fail-closed validation
+   against ``qinghe-technical-review.json`` while remaining blocked / unreleased.
+5. Current disk state (pending-review 9 candidates all blocked; approved/ contains exact
+   Batch-1 7 packages / 466 chunks with 0 COLLEGE_RESOURCES hits) AND an in-memory
    dry-run simulation of BM25 loading, indexing, batch enumeration, retrieval, and
    Citation DTO construction for all 9 packages.
 
 Run from repository root:
-    python -X utf8 -m scripts.check_beta_kb_prerelease
+    python -B -X utf8 -m scripts.check_beta_kb_prerelease
 """
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import sys
 
 from backend.contracts import (
     Citation,
@@ -32,11 +36,25 @@ from backend.contracts import (
 )
 from backend.retrieval.alpha_corpus import PROJECT_ROOT, load_approved_alpha_retriever
 from backend.retrieval.local import LocalBM25Retriever
+from knowledge_base.processing import build_qinghe_b8 as qinghe_b8
+from scripts.verify_beta_kb_batch1_release import run_batch1_release_verification
 
 BETA_DIR = Path("knowledge_base/processed/alpha/pending-review/beta-2026-11-23")
 QINGHE_DIR = Path("knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23")
 APPROVED_DIR = Path("knowledge_base/processed/alpha/approved")
 LEGACY_QINGHE_PATH = BETA_DIR / "qinghe.json"
+PENDING_TECHNICAL_REVIEW = qinghe_b8.PENDING_TECHNICAL_REVIEW
+QINGHE_CATEGORIES: dict[str, str] = {"qinghe-r3": "R3", "qinghe-r4": "R4"}
+APPROVED_BATCH1_KEYS: frozenset[str] = frozenset({
+    "competition",
+    "innovation",
+    "scholarship",
+    "college-scholarship",
+    "xinghuo",
+    "recommendation",
+    "retest",
+})
+APPROVED_BATCH1_CHUNKS = 466
 
 # (domain, key, rel_path, expected_chunks, expected_timeliness, dry_run_query, direction_code)
 SELECTION: tuple[tuple[str, str, str, int, str, str, str], ...] = (
@@ -138,6 +156,70 @@ def _sha256_file(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
+def _verify_qinghe_technical_review(
+    key: str,
+    rel_path: str,
+    record_code: str,
+    raw_package: dict[str, object],
+    tech_review_status: object,
+) -> tuple[bool, dict[str, object] | None]:
+    """Validate Qinghe R3/R4 technical_review_status fail-closed against the leader record.
+
+    Returns ``(is_technical_blocker, verified_entry_or_none)``.
+    - ``PENDING_TECHNICAL_REVIEW`` remains a technical review blocker.
+    - ``"passed"`` closes the technical review blocker ONLY when the independent
+      leader review record exists, passes strict header/identity/reviewer/date
+      checks, and matches both the baseline SHA-256 and canonical content digest.
+    - Any missing/tampered record, digest mismatch, or forged status raises.
+    """
+    category = QINGHE_CATEGORIES[key]
+    if tech_review_status == PENDING_TECHNICAL_REVIEW:
+        return True, None
+    if tech_review_status != "passed":
+        raise RuntimeError(
+            f"Unrecognized or forged technical_review_status for {key}: {tech_review_status!r}"
+        )
+    try:
+        review_record = qinghe_b8.load_technical_review()
+        snapshot = deepcopy(raw_package)
+        snapshot["metadata"]["temporal_notes"]["technical_review_status"] = PENDING_TECHNICAL_REVIEW
+        baseline_raw = (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        actual_baseline_sha = sha256(baseline_raw).hexdigest()
+        actual_content_sha = qinghe_b8.content_digest(raw_package)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError(f"Qinghe technical review verification failed for {key}: {exc}") from exc
+
+    pkg_entry = review_record["packages"][category]
+    expected_record_code = f"计算机学院-2026-青禾计划-{category}"
+    if (
+        review_record.get("reviewer") != "组长"
+        or not isinstance(review_record.get("reviewed_on"), str)
+        or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", review_record["reviewed_on"])
+        or review_record.get("decision") != "passed"
+        or review_record.get("formal_retrieval_release") is not False
+        or pkg_entry.get("package_path") != rel_path
+        or pkg_entry.get("technical_review_status") != "passed"
+        or actual_baseline_sha != pkg_entry.get("baseline_package_sha256")
+        or actual_content_sha != pkg_entry.get("content_sha256")
+        or record_code != expected_record_code
+    ):
+        raise RuntimeError(f"Qinghe technical review record identity/status/digest mismatch for {key}")
+
+    return False, {
+        "category": category,
+        "record_path": qinghe_b8.TECHNICAL_REVIEW.as_posix(),
+        "reviewer": review_record["reviewer"],
+        "reviewed_on": review_record["reviewed_on"],
+        "decision": review_record["decision"],
+        "formal_retrieval_release": review_record["formal_retrieval_release"],
+        "statement": review_record["statement"],
+        "package_path": pkg_entry["package_path"],
+        "baseline_package_sha256": pkg_entry["baseline_package_sha256"],
+        "content_sha256": pkg_entry["content_sha256"],
+        "technical_review_status": "passed",
+    }
+
+
 def _check_manifest_and_legacy_exclusion() -> dict[str, object]:
     beta_manifest = json.loads((PROJECT_ROOT / BETA_DIR / "manifest.json").read_bytes())
     qinghe_manifest = json.loads((PROJECT_ROOT / QINGHE_DIR / "manifest.json").read_bytes())
@@ -212,12 +294,14 @@ async def run_prerelease_audit() -> dict[str, object]:
     seen_version_ids: set[str] = set()
     package_reports: list[dict[str, object]] = []
     loaded_dry_run_packages: dict[str, tuple[DocumentPackage, str, str, str]] = {}
+    qinghe_technical_review_entries: dict[str, dict[str, object]] = {}
 
     for domain, key, rel_path, expected_chunks, expected_timeliness, query, direction in SELECTION:
         pkg_path = PROJECT_ROOT / rel_path
         raw_bytes = pkg_path.read_bytes()
         pkg_sha256 = sha256(raw_bytes).hexdigest()
-        pkg = DocumentPackage.model_validate_json(raw_bytes)
+        raw_package = json.loads(raw_bytes.decode("utf-8"))
+        pkg = DocumentPackage.model_validate(raw_package)
         meta = pkg.metadata
         tn = meta.temporal_notes or {}
 
@@ -333,8 +417,25 @@ async def run_prerelease_audit() -> dict[str, object]:
         domain_chunks[domain] += expected_chunks
 
         tech_review_status = tn.get("technical_review_status")
-        blockers: list[str] = ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked）"]
-        if tech_review_status:
+        approved_in_batch1 = key in APPROVED_BATCH1_KEYS
+        blockers: list[str] = (
+            []
+            if approved_in_batch1
+            else ["尚未获组长最终正式放行授权（当前仍位于 pending-review/ 且 retrieval_status=blocked，未进入 approved/）"]
+        )
+        if key in QINGHE_CATEGORIES:
+            is_tech_blocker, verified_entry = _verify_qinghe_technical_review(
+                key=key,
+                rel_path=rel_path,
+                record_code=meta.record_code,
+                raw_package=raw_package,
+                tech_review_status=tech_review_status,
+            )
+            if is_tech_blocker:
+                blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
+            elif verified_entry is not None:
+                qinghe_technical_review_entries[QINGHE_CATEGORIES[key]] = verified_entry
+        elif tech_review_status is not None:
             blockers.insert(0, f"temporal_notes.technical_review_status={tech_review_status}（待组长复核确认关闭）")
 
         package_reports.append({
@@ -352,6 +453,7 @@ async def run_prerelease_audit() -> dict[str, object]:
             "extraction_status": meta.extraction_status.value,
             "v1_inclusion_status": meta.v1_inclusion_status.value,
             "retrieval_status_on_disk": meta.retrieval_status.value,
+            "approved_in_batch1": approved_in_batch1,
             "human_approved": tn.get("human_approved"),
             "technical_review_status": tech_review_status,
             "files_verified": verified_files,
@@ -377,17 +479,42 @@ async def run_prerelease_audit() -> dict[str, object]:
     if any(blocked_hits.values()) or blocked_store.list_document_metadata():
         raise RuntimeError("Blocked store leaked hits or enumerated metadata")
 
-    # Verify formal approved/ directory still has 0 packages and no manifest.json
-    approved_json_files = [
-        p.name for p in (PROJECT_ROOT / APPROVED_DIR).rglob("*.json")
-    ]
-    _, approved_report = await load_approved_alpha_retriever(
-        corpus_dir=PROJECT_ROOT / APPROVED_DIR,
+    # Verify pending-review/ directories load 0 packages via formal loader
+    for pending_dir in (BETA_DIR, QINGHE_DIR):
+        _, pending_report = await load_approved_alpha_retriever(
+            corpus_dir=PROJECT_ROOT / pending_dir,
+            file_root=PROJECT_ROOT,
+            allow_missing=False,
+        )
+        if pending_report.loaded_packages or pending_report.total_indexed_chunks != 0:
+            raise RuntimeError(f"Formal loader accepted blocked pending-review packages in {pending_dir}")
+
+    # Verify formal approved/ directory matches exact Batch-1 release (per-package
+    # manifest keys, record_code, chunk_count, SHA-256, 1-field diff, real BM25 & S4=0)
+    batch1_result = await run_batch1_release_verification()
+    approved_root = PROJECT_ROOT / APPROVED_DIR
+    approved_retriever, approved_report = await load_approved_alpha_retriever(
+        corpus_dir=approved_root,
         file_root=PROJECT_ROOT,
         allow_missing=False,
     )
-    if approved_json_files or approved_report.loaded_packages or approved_report.total_indexed_chunks != 0:
-        raise RuntimeError(f"approved/ directory is unexpectedly non-empty: {approved_json_files}")
+    if (
+        batch1_result["loaded_packages"] != len(APPROVED_BATCH1_KEYS)
+        or batch1_result["total_indexed_chunks"] != APPROVED_BATCH1_CHUNKS
+        or len(approved_report.loaded_packages) != len(APPROVED_BATCH1_KEYS)
+        or approved_report.skipped_packages
+        or approved_report.total_indexed_chunks != APPROVED_BATCH1_CHUNKS
+        or any(res.status.value != "indexed" or res.warnings for res in approved_report.index_results)
+    ):
+        raise RuntimeError(f"approved/ Batch-1 load mismatch: {approved_report}")
+    approved_s4_metas = approved_retriever.list_document_metadata(business_direction_code="COLLEGE_RESOURCES")
+    approved_s4_hits = len(
+        await approved_retriever.retrieve(
+            RetrievalRequest(query="青禾计划 实验室 研究方向 报名", business_direction_code="COLLEGE_RESOURCES")
+        )
+    )
+    if approved_s4_hits != 0 or approved_s4_metas:
+        raise RuntimeError("Unreleased S4 Qinghe packages leaked into approved/ retrieval")
 
     # Verify dry-run store batch enumeration & BM25 retrieval + Citation construction for all 9 packages
     enum_metas = dry_run_store.list_document_metadata()
@@ -428,6 +555,9 @@ async def run_prerelease_audit() -> dict[str, object]:
         matched_hit = next((h for h in hits if str(h.version_id) == expected_vid), None)
         if matched_hit is None:
             raise RuntimeError(f"Dry-run BM25 failed to retrieve {key} in Top-5 for query={query!r}")
+        rank = next(idx for idx, h in enumerate(hits, 1) if str(h.version_id) == expected_vid)
+        if rank != 1:
+            raise RuntimeError(f"Dry-run BM25 requires Rank #1 for {key}, got rank={rank} for query={query!r}")
 
         # Construct strict Citation DTO from RetrievedChunk
         citation = Citation(
@@ -461,7 +591,6 @@ async def run_prerelease_audit() -> dict[str, object]:
         ):
             raise RuntimeError(f"Dry-run Citation/lookup check failed for {key}")
 
-        rank = next(idx for idx, h in enumerate(hits, 1) if str(h.version_id) == expected_vid)
         report_row["dry_run_bm25_rank"] = rank
         report_row["dry_run_bm25_score"] = round(matched_hit.score, 4)
         report_row["dry_run_citation_valid"] = True
@@ -482,8 +611,13 @@ async def run_prerelease_audit() -> dict[str, object]:
         "packages_selected": len(package_reports),
         "total_chunks": sum(domain_chunks.values()),
         "domain_chunks": domain_chunks,
-        "approved_dir_packages_on_disk": len(approved_json_files),
-        "enabled_packages_on_disk": 0,
+        "approved_dir_packages_on_disk": len(approved_report.loaded_packages),
+        "approved_indexed_chunks_on_disk": approved_report.total_indexed_chunks,
+        "approved_s4_hits_on_disk": approved_s4_hits,
+        "approved_s4_enumerated_on_disk": len(approved_s4_metas),
+        "enabled_packages_on_disk": len(approved_report.loaded_packages),
+        "pending_enabled_packages_on_disk": 0,
+        "r3_r4_released_on_disk": False,
         "human_approved_packages_on_disk": sum(1 for r in package_reports if r["human_approved"] is True),
         "blocked_formal_hits": blocked_hits,
         "manifest_and_legacy_exclusion": manifest_info,
@@ -497,11 +631,21 @@ async def run_prerelease_audit() -> dict[str, object]:
             "r4_timeliness": r4_enum[0].timeliness_verification_status.value,
             "r4_chunks": 24,
         },
+        "qinghe_technical_review": {
+            "record_path": qinghe_b8.TECHNICAL_REVIEW.as_posix(),
+            "technical_review_passed": (
+                len(qinghe_technical_review_entries) == 2
+                and all(e["technical_review_status"] == "passed" for e in qinghe_technical_review_entries.values())
+            ),
+            "formal_retrieval_release": False,
+            "packages": qinghe_technical_review_entries,
+        },
         "dry_run_summary": {
             "enumerated_packages": len(enum_metas),
             "enumerated_chunks": enum_total_chunks,
             "legacy_qinghe_loaded": False,
             "packages_retrieved_in_top5": len(dry_run_citation_checks),
+            "packages_retrieved_at_rank1": len(dry_run_citation_checks),
             "citations_validated": len(dry_run_citation_checks),
         },
         "dry_run_citation_checks": dry_run_citation_checks,
@@ -511,7 +655,7 @@ async def run_prerelease_audit() -> dict[str, object]:
 
 def main() -> None:
     report = asyncio.run(run_prerelease_audit())
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    sys.stdout.buffer.write((json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":
