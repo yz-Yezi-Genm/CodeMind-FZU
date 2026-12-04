@@ -16,7 +16,7 @@
         <mxCell id="n2" value="阶段② 技术处理：片段/元数据构建与校验&#10;SHA-256、original_file_key / original_locator 完整性核对" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="272" width="480" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="n3" value="阶段③ 人工审核：限定范围签核与门禁标记&#10;human_approved 标记；当前 9 包仍 blocked、未达 ENABLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
+        <mxCell id="n3" value="阶段③ 人工审核与 #81 放行：&#10;7 包 466 片段 ENABLED；R3/R4 与旧混合包 blocked 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">
           <mxGeometry x="560" y="348" width="480" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n4" value="阶段④ approved 加载：alpha_corpus 校验加载&#10;拒符号链接/目录外引用/重复版本；输出加载报告" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#34a853;fontColor=#333333;fontSize=11;arcSize=10;" vertex="1" parent="1">

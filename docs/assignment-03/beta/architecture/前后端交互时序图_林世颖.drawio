@@ -58,7 +58,7 @@
             <mxPoint x="480" y="150" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="POST /ask（query, conversation_id）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
+        <mxCell id="e6" value="POST /api/v1/ask（query, conversation_id）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#34a853;strokeWidth=2;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="200" y="200" as="sourcePoint" />
             <mxPoint x="480" y="200" as="targetPoint" />
@@ -124,7 +124,7 @@
             <mxPoint x="200" y="760" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#71 浏览器回归为契约模拟+离线替身，非真实 Qwen" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+        <mxCell id="note" value="编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#83/#71 浏览器回归为契约模拟+离线替身；#85/#72 为合成资料真实 Qwen，非正式资料 E2E" style="text;html=1;align=center;verticalAlign=middle;fontSize=11;fontColor=#666666;fillColor=none;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="300" y="890" width="1000" height="25" as="geometry" />
         </mxCell>
       </root>

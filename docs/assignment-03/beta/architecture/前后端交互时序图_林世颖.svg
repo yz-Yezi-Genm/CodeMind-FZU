@@ -11,7 +11,7 @@
 <text x="340.0" y="150.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">GET /api/v1/health 探测</text>
 <line x1="200" y1="200" x2="480" y2="200" stroke="#34a853" stroke-width="2"/>
 <polygon points="480.0,200.0 470.9,204.1 470.9,195.9" fill="#34a853"/>
-<text x="340.0" y="200.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">POST /ask（query, conversation_id）</text>
+<text x="340.0" y="200.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">POST /api/v1/ask（query, conversation_id）</text>
 <line x1="480" y1="250" x2="740" y2="250" stroke="#34a853" stroke-width="2"/>
 <polygon points="740.0,250.0 730.9,254.1 730.9,245.9" fill="#34a853"/>
 <text x="610.0" y="250.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#333333">读取历史</text>
@@ -54,5 +54,5 @@
 <text x="1040.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">AgentWorkflow</text>
 <rect x="1200" y="60" width="260" height="44" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
 <text x="1330.0" y="86.0" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" font-weight="bold" fill="#333333">Retriever / 枚举 / Qwen</text>
-<text x="800.0" y="902" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#71 浏览器回归为契约模拟+离线替身，非真实 Qwen</text>
+<text x="800.0" y="902" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="11" fill="#666666">编制：林世颖 | 日期：2026-12-04 | 前端只传 query 与会话标识；历史由后端注入；#83/#71 浏览器回归为契约模拟+离线替身；#85/#72 为合成资料真实 Qwen，非正式资料 E2E</text>
 </svg>
