@@ -394,10 +394,27 @@ def _bare_lab_acronym(text: str) -> str | None:
     return subject if subject not in _GENERIC_LAB_NAMES else None
 
 
+# An explicit "was the registration closed in <year>" question is a lab-recruitment
+# topic even though it carries the words 报名/截止 that _PUBLIC_LAB_UNSAFE blocks for
+# R4 public-history parsing.  Keep the two apart: status questions ("现在还招吗")
+# stay out, and PublicLabQuestion still refuses the unsafe wording.  A generic
+# college notice ("学院通知") is not a lab subject on its own.
+_LAB_RECRUITMENT_SUBJECT = re.compile(r"实验室|科研团队|课题组|青禾计划")
+
+
+def _historical_closure_question(text: str) -> bool:
+    return bool(
+        _HISTORICAL_CLOSURE.search(text.strip())
+        and _explicit_periods(text)
+        and _topics(text) == {3}
+        and (_LAB_RECRUITMENT_SUBJECT.search(text) or _named_labs(text))
+    )
+
+
 def _lab_question(text: str) -> bool:
-    """A lab question, including a bare-acronym one that names no "实验室"."""
+    """A lab question, including a bare-acronym or a past-closure one."""
     return bool(PublicLabQuestion.parse(text) or LabContactQuestion.parse(text)
-                or LabRecruitmentQuestion.parse(text))
+                or LabRecruitmentQuestion.parse(text) or _historical_closure_question(text))
 
 
 def _clean_lab_label(text: str) -> str:
