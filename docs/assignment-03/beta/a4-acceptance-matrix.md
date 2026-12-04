@@ -179,7 +179,8 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 | S4-08 无正文日期 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 结构化 R3 有 deadline_on 但原文无日期→不补日期 | 通过（#75） | `test_s4_08_structured_notice_without_date_...` |
 | S4-08 仅月日、年度不明 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 原文仅「10月31日」、问句为跨年学年→不得用 deadline_on 补年份 | 通过（#75） | `test_s4_08_month_day_without_year_context_...` |
 | S4-08 仅月日、问句有年度 | 2026-12-04 | insufficient_evidence | insufficient_data | 0 | 原文无年份、`deadline_on` 有完整日期，即使问句写 2026 也不得补年份 | 通过（#75） | `test_s4_08_month_day_with_year_only_in_question_...` |
-| S4-08 标题唯一 2026 年度 | 2026-12-04 | answered | historical | 1 | 原文标题载明唯一 2026、正文仅月日→可补全并回答 | 通过（#75） | `test_s4_08_month_day_with_unique_year_in_title_...` |
+| S4-08 原文正文标题唯一 2026 年度 | 2026-12-04 | answered | historical | 1 | 被引原文正文标题载明唯一 2026、截止仅月日→可补全并回答 | 通过（#75/#U6） | `test_s4_08_month_day_with_unique_year_in_source_heading_...` |
+| S4-08 人工包标题有年度 | 2026-12-04 | insufficient_evidence | insufficient_data | 0 | 官方原文无年份、人工包标题有 2026、deadline_on 完整→仍证据不足 | 通过（U6） | `test_s4_08_package_title_year_does_not_fill_source_year` |
 | S4-08 普通叙述 | 2026-12-03 | insufficient_evidence | insufficient_data | 0 | 只提字段名、无字段值→不借用 deadline_on | 通过（#75） | `test_s4_08_prose_keywords_...` |
 | S4-08 普通学院通知 | 2026-12-03 | needs_clarification | null | 0 | 不误识别为实验室招募 | 通过（#75） | `test_s4_08_generic_college_...` |
 | S4-08 阻塞态 | 2026-11-29 | insufficient_evidence | insufficient_data | 0 | 资料未开放检索（P1） | 通过（状态正确） | `test_s4_08_blocked_...` |
@@ -194,9 +195,9 @@ S4-24 的负向回归需要先构造「历史 R3 已审核已开放且已截止 
 
 ---
 
-## 7. 已确认规则但实现待验收的差异（U1—U3、U5）与待裁决项（U4）
+## 7. 已确认规则但实现待验收的差异（U1—U3、U6）与待裁决项（U4）
 
-U1—U3、U5 的业务规则文本已经明确，当前差异属于 **main 实现缺口或待合入 PR**，不是业务决策缺口；按“规则已确认、实现待复审验收”管理，不改变 A4 已写的目标结果。U4 仍需单独裁决。
+U1—U3、U6 的业务规则文本已经明确，当前差异属于 **main 实现缺口或待合入 PR**，不是业务决策缺口；按“规则已确认、实现待复审验收”管理，不改变 A4 已写的目标结果。U5 已按 D4 实现并随 #75 合入 main；U4 仍需单独裁决。
 
 | 编号 | 差异 | 业务规则状态 | 当前 main 实现 | 处理 |
 | --- | --- | --- | --- | --- |
@@ -204,4 +205,5 @@ U1—U3、U5 的业务规则文本已经明确，当前差异属于 **main 实�
 | U2 | S4-22/C2 未提供专业时是否仍回答接收条件 | 已确认：未提供专业时仍回答通知规定的接收条件与适用范围，不追问专业，不判个人录取资格（§7.2/§7.5） | 已实现（PR #66）：资料自身具备适用年级与专业即可回答，用户明确提供专业时才核对匹配 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U3 | B9 裸 `EDA` 是否作为正式别名 | 已确认：设计 §3.7 将 `EDA` 列为别名 | 已实现（PR #66）：裸大写缩写解析为实验室别名，小写英文词与任意前缀不解析 | 规则已确认，实现已由 #66 提交，待复审验收 |
 | U4 | S4-17 是否纳入本轮 A4 | 未确认：§2 目标已改为待确认，§6 不纳入正式验收；业务规则 §7.5 写待 R1 入库 | P3 未满足 | 待组长裁决；未确认前目标不写死，只能记 insufficient/BLOCKED |
-| U5 | 截止日期事实源 | 已按 D4 确认（2026-12-04 组长裁决，严格 D4）：截止日期年份必须来自被引原文标题或正文，问句年度和 `deadline_on` 均不得补全；`deadline_on` 仅用于核对；原文年份缺失或冲突时证据不足 | main 尚未合入 #75；本 PR 已删除 metadata/问句补年份路径，待复审验收 | 已按 D4 确认，代码实现待复审；PR 合并前不标记为 main 已实现 |
+| U5 | 截止日期事实源 | 已按 D4 确认（2026-12-04 组长裁决，严格 D4）：截止日期年份必须来自被引原文正文中的标题或正文，问句年度和 `deadline_on` 均不得补全；`deadline_on` 仅用于核对；原文年份缺失或冲突时证据不足 | #75 已实现并合入 main（`affb298`）：删除 metadata/问句补年份路径；U6 的人工包标题来源问题由 #86 修复，待验收 | U5 已实现；U6 由 #86 修复待验收；正式资料仍 P1 BLOCKED |
+| U6 | 截止日期年份的标题来源 | 已确认（2026-12-04 林彦翔核验）：只有可追溯的原文正文（含其自身标题）可以补年份；人工填写的资料包标题及其 `RetrievedChunk.title` 副本不得作为依据 | #86 已基于最新 main 改为仅使用被引 chunk 正文，待复审 | 已确认，代码由 #86 修复待验收；不修改公共 DTO，不改变 D4 其他口径 |
