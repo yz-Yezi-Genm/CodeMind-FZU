@@ -1,0 +1,40 @@
+{
+  "packages": 9,
+  "chunks": 514,
+  "domain_chunks": {
+    "S1": 310,
+    "S2": 127,
+    "S3": 29,
+    "S4": 48
+  },
+  "scoped_human_approved_true_but_blocked": 9,
+  "enabled_packages": 0,
+  "all_metadata_lookups_none": true,
+  "all_chunk_lookups_none": true,
+  "formal_hits": {
+    "COMPETITION_RESEARCH": 0,
+    "POLICY_AFFAIRS": 0,
+    "EDUCATION_CAREER": 0,
+    "COLLEGE_RESOURCES": 0
+  },
+  "loader_checks": [
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+      "loaded": 0,
+      "indexed_chunks": 0,
+      "skipped": 8
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+      "loaded": 0,
+      "indexed_chunks": 0,
+      "skipped": 2
+    },
+    {
+      "directory": "knowledge_base/processed/alpha/approved",
+      "loaded": 0,
+      "indexed_chunks": 0,
+      "skipped": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\22120\Desktop\软件工程团队实践\CodeMind-FZU\.venv\Scripts\python.exe
+rootdir: C:\Users\22120\Desktop\软件工程团队实践\CodeMind-FZU
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+tests/test_beta_live_script_guards.py::BetaLiveScriptGuardTests::test_e2e_requires_live_before_reading_configuration PASSED [ 20%]
+tests/test_beta_live_script_guards.py::BetaLiveScriptGuardTests::test_generation_requires_live_before_reading_configuration PASSED [ 40%]
+tests/test_beta_live_script_guards.py::BetaLiveScriptGuardTests::test_stage3_env_file_without_live_is_not_loaded PASSED [ 60%]
+tests/test_beta_live_script_guards.py::BetaLiveScriptGuardTests::test_stage3_requires_live_before_initializing_app_or_model PASSED [ 80%]
+tests/test_beta_live_script_guards.py::BetaLiveSyntheticCorpusTests::test_renamed_synthetic_corpus_loads_and_retrieves PASSED [100%]
+
+============================== 5 passed in 0.53s ==============================
