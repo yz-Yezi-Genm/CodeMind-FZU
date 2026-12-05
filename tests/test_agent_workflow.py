@@ -804,3 +804,87 @@ class AgentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_emergency_scholarship_followup_context():
+    from backend.services.agent_policy_context import contextual_request
+    from backend.contracts.models import AgentRequest, ConversationTurn, LLMRole
+    for query in ("申请条件", "所需材料", "评定时间"):
+        topic = ConversationTurn(role=LLMRole.USER, content="国家奖学金")
+        result = contextual_request(AgentRequest(request_id=__import__("uuid").uuid4(), conversation_id=__import__("uuid").uuid4(), query=query, history=[topic]))
+        assert [t.content for t in result.history] == ["国家奖学金"]
+        assert not contextual_request(AgentRequest(request_id=__import__("uuid").uuid4(), conversation_id=__import__("uuid").uuid4(), query=query)).history
+        newer = ConversationTurn(role=LLMRole.USER, content="转专业")
+        result = contextual_request(AgentRequest(request_id=__import__("uuid").uuid4(), conversation_id=__import__("uuid").uuid4(), query=query, history=[topic, newer]))
+        assert all("奖学金" not in t.content for t in result.history)
+
+
+def test_emergency_generation_prompt_preserves_heading():
+    from backend.services.agent_generation import generation_request
+    prompt = generation_request("评定依据", [], {})
+    assert "完整复制所选 evidence.content" in prompt.messages[0].content
+    assert "不得删除" in prompt.messages[0].content
+
+
+def test_scholarship_selection_rejects_wrong_or_forged_evidence():
+    from types import SimpleNamespace
+    from backend.services.agent_generation import verify_selection, scholarship_selection_fact, requested_facts, supports_fact
+    import pytest
+    import json
+    fact = scholarship_selection_fact("福州大学优秀学生综合奖学金每年什么时候评定？")
+    text = "## 来源单元0038\n\n（六）优秀学生综合奖学金每学期评定一次，于每年4月、10月进行。"
+    evidence = {"E1": SimpleNamespace(chunk=SimpleNamespace(content=text)),
+                "E2": SimpleNamespace(chunk=SimpleNamespace(content="国家奖学金评定办法另行制定。"))}
+    answer, selected, partial = verify_selection('{"selected_evidence_ids":["E1"]}', evidence, fact)
+    assert answer == text and selected == [evidence["E1"]] and not partial
+    for ids in (["E1", "E1"], ["unknown"], ["E2"], ["E1", "E2"], [1]):
+        with pytest.raises(ValueError):
+            verify_selection(json.dumps({"selected_evidence_ids": ids}), evidence, fact)
+    with pytest.raises(ValueError):
+        verify_selection('{"selected_evidence_ids":["E1"],"answer":"编造"}', evidence, fact)
+    facts = requested_facts("国家奖学金 申请条件")
+    assert facts and not any(supports_fact(f, evidence["E2"].chunk.content) for f in facts)
+
+
+def test_scholarship_complete_articles_and_missing_facts():
+    import asyncio
+    import json
+    from pathlib import Path
+    from uuid import uuid4
+    from backend.services.agent_workflow import create_alpha_workflow
+    from backend.services.alpha_runtime import InMemoryConversationStore
+    from backend.contracts.models import AgentRequest, LLMResult
+
+    class OfflineSelector:
+        omit = False
+        async def generate(self, request):
+            entries = json.loads(request.messages[-1].content)["evidence"]
+            ids = [e["evidence_id"] for e in entries]
+            return LLMResult(content=json.dumps({"selected_evidence_ids": [ids[0].removesuffix("-bundle")] if self.omit else ids}), model="offline-selection-fixture")
+
+    async def check():
+        llm = OfflineSelector()
+        workflow = await create_alpha_workflow(file_root=Path.cwd(), llm_client=llm)
+        store = InMemoryConversationStore()
+        async def ask(query, cid):
+            return await store.run(cid, AgentRequest(request_id=uuid4(), conversation_id=cid, query=query), workflow)
+        cid = uuid4()
+        assert (await ask("我想查询奖学金", cid)).status.value == "needs_clarification"
+        assert (await ask("校级优秀学生综合奖学金", cid)).status.value == "needs_clarification"
+        result = await ask("申请条件", cid)
+        assert result.status.value == "answered"
+        for unit in [*range(16,24),26,*range(30,33),*range(34,38)]:
+            assert f"来源单元{unit:04d}" in result.answer
+        assert all(c.excerpt in result.answer for c in result.citations)
+        for query in ("优秀学生综合奖学金需要满足什么条件？", "优秀学生综合奖学金的参评标准和资格要求有哪些？"):
+            assert (await ask(query, uuid4())).answer == result.answer
+        llm.omit = True
+        assert (await ask("优秀学生综合奖学金申请条件", uuid4())).status.value == "insufficient_evidence"
+        llm.omit = False
+        for topic, detail in (("国家奖学金", "申请条件"), ("优秀学生综合奖学金", "所需材料")):
+            cid = uuid4()
+            await ask(topic, cid)
+            rejected = await ask(detail, cid)
+            assert rejected.status.value == "insufficient_evidence" and not rejected.citations
+        assert (await ask("申请条件", uuid4())).status.value == "needs_clarification"
+    asyncio.run(check())

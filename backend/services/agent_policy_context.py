@@ -23,7 +23,7 @@ _TOPICS = tuple(map(re.compile, (
 _FOLLOW_UP = re.compile(r"^(?:那|那么|这个|这项|它|该|上述|上面|同一|还有|还需要|再问|改成|改问|更正|补充)|呢[？?。]*$")
 _MISSING_TOPIC = re.compile(
     r"^(?:(?:请问|所以)[，,]?\s*)?(?:怎么办|怎么(?:申请|办理|报名)|要什么条件|需要什么材料|"
-    r"截止时间|什么时候截止|多少钱|哪些条件|还(?:能|可以)(?:申请|报名|办理|提交))"
+    r"申请条件|参评条件|评定标准|需要满足什么条件|所需材料|评定时间|截止时间|什么时候截止|多少钱|哪些条件|还(?:能|可以)(?:申请|报名|办理|提交))"
 )
 _NEW_TOPIC = re.compile(r"换[个一]?(?:话题|问题)|改问|另一个|另外想问|不问.+了")
 _PERIOD = re.compile(
@@ -266,8 +266,9 @@ def _slot_matches(text: str) -> dict[re.Pattern[str], list[re.Match[str]]]:
 def recruitment_rule_request(
     request: AgentRequest, metadata: DocumentMetadata, content: str,
 ) -> AgentRequest:
-    """Keep words inside a verified R3 subject out of student applicability rules."""
-    if not _is_college_resource(metadata, _R3_CATEGORY) or _topics(request.query) != {3}:
+    """Keep verified lab names out of student applicability rules."""
+    if not (_is_college_resource(metadata, _R3_CATEGORY)
+            or _is_college_resource(metadata, _R4_CATEGORY)) or _topics(request.query) != {3}:
         return request
     match = _LAB_SUBJECT.match(request.query.lstrip())
     if not match or not (label := _LAB_KIND.search(match["name"])):
@@ -455,6 +456,22 @@ def _resolve_lab_contact(follow_up: re.Match[str], topic: str, query: str) -> st
 def contextual_request(request: AgentRequest) -> AgentRequest:
     """Keep one recent user topic and the latest values of recognized slots."""
     query = request.query.strip()
+    row_reply = re.fullmatch(r"(?:第)?([0-9]{1,3})(?:号|条)?[？?。]?", query)
+    turns = request.history
+    prefix = "历史资料中有多个匹配记录，请指定原表序号："
+    if row_reply and turns and turns[-1].role == LLMRole.ASSISTANT and turns[-1].content.startswith(prefix):
+        choices = {int(value) for value in re.findall(r"(?:：|；)([0-9]+)：", turns[-1].content)}
+        for prior in reversed(turns[:-1]):
+            if prior.role != LLMRole.USER:
+                continue
+            if re.fullmatch(r"(?:第)?[0-9]{1,3}(?:号|条)?[？?。]?", prior.content.strip()):
+                continue
+            original = prior.content.strip()
+            if "EDA" not in original.upper() or not (PublicLabQuestion.parse(original) or LabRecruitmentQuestion.parse(original)):
+                break
+            number = int(row_reply[1])
+            suffix = f"（原表序号{number}）" if number in choices else ""
+            return request.model_copy(update={"query": original + suffix, "history": []})
     if contact := _CONTACT_FOLLOW_UP.fullmatch(query):
         topic = _previous_lab_topic(request.history)
         if topic:
@@ -681,7 +698,8 @@ class LabContactQuestion:
     def includes(self, metadata: DocumentMetadata, content: str) -> bool:
         if self.subject == _QINGHE_LABS:
             return (_QINGHE in metadata.title and _QINGHE in content
-                    and not (_LAB_NAME_FIELD.search(content) or _LAB_HEADING.search(content)))
+                    and (not (_LAB_NAME_FIELD.search(content) or _LAB_HEADING.search(content))
+                         or "本批报名及选拔流程（官方通知原文，历史流程）：" in content))
         names = _lab_names(metadata, content)
         return len(names) == 1 and _matches_lab(self.subject, names)
 
@@ -694,7 +712,9 @@ class LabRecruitmentQuestion:
 
     @classmethod
     def parse(cls, query: str) -> LabRecruitmentQuestion | None:
-        if not _LAB_RECRUITMENT_PROCESS.search(query):
+        if not (_LAB_RECRUITMENT_PROCESS.search(query) or (
+                _PERIOD.search(query) and re.search(r"接收条件|当时.*条件", query)
+                and not _LAB_ELIGIBILITY_PERSONAL.search(query))):
             return None
         # Verified R3 team names keep their dedicated registration path; do not
         # duplicate them into the ordinary-lab R3 enumeration here.
@@ -724,7 +744,8 @@ class LabRecruitmentQuestion:
     def includes(self, metadata: DocumentMetadata, content: str) -> bool:
         if self.subject == _QINGHE_LABS:
             return (_QINGHE in metadata.title and _QINGHE in content
-                    and not (_LAB_NAME_FIELD.search(content) or _LAB_HEADING.search(content)))
+                    and (not (_LAB_NAME_FIELD.search(content) or _LAB_HEADING.search(content))
+                         or "本批报名及选拔流程（官方通知原文，历史流程）：" in content))
         names = _lab_names(metadata, content)
         return len(names) == 1 and _matches_lab(self.subject, names)
 
@@ -817,7 +838,7 @@ class PolicyScope:
 
     @classmethod
     def from_request(cls, request: AgentRequest, today: date) -> PolicyScope:
-        text = request.query
+        text = re.sub(r"（原表序号[0-9]+）$", "", request.query)
         fact_question = text
         reply = text.strip().rstrip("呢。.!？?")
         inherited_lab = None

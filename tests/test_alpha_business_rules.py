@@ -2566,3 +2566,14 @@ def test_s4_superseded_plan_rejected_for_current_question() -> None:
     assert check(
         _request("2024年旧版培养方案有哪些课程？"), superseded_plan
     ) is True
+
+
+def test_emergency_volunteer_natural_prefix():
+    from backend.services.alpha_business_rules import contextual_volunteer_request
+    from backend.contracts.models import AgentRequest, ConversationTurn, LLMRole
+    topic = ConversationTurn(role=LLMRole.USER, content="按照计算机与大数据学院2027届推免推荐资格方案，45小时志愿服务可以获得多少原始分？")
+    result = contextual_volunteer_request(AgentRequest(request_id=__import__("uuid").uuid4(), conversation_id=__import__("uuid").uuid4(), query="那如果是75小时呢？", history=[topic]))
+    assert result is not None
+    assert "75小时" in result.query and "原始" in result.query
+    assert result.history == [topic]
+    assert contextual_volunteer_request(AgentRequest(request_id=__import__("uuid").uuid4(), conversation_id=__import__("uuid").uuid4(), query="那如果是75小时呢？")) is None
