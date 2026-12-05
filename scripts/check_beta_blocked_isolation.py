@@ -1,4 +1,4 @@
-"""Read-only verification of pending-review blocked isolation and Batch-1 approved/ release.
+"""Read-only verification of pending-review blocked isolation and Batch-2 approved/ release.
 
 Verifies without modifying any policy files or approval flags:
 1. All 9 pending-review candidate packages (514 chunks) remain blocked and index
@@ -7,8 +7,8 @@ Verifies without modifying any policy files or approval flags:
    and get_parsed_chunk(), and formal retrieve() returns 0 hits across all 4 directions.
 3. load_approved_alpha_retriever() loads 0 packages from pending-review/
    (beta-2026-11-23 and qinghe-b8-2026-11-23).
-4. load_approved_alpha_retriever() loads the exact Batch-1 authorized corpus
-   (7 packages, 466 chunks) from approved/ with 0 COLLEGE_RESOURCES hits.
+4. load_approved_alpha_retriever() loads the exact Batch-2 authorized corpus
+   (9 packages, 514 chunks) from approved/ with historical COLLEGE_RESOURCES hits.
 
 Run from repository root:
     python -B -X utf8 -m scripts.check_beta_blocked_isolation
@@ -53,9 +53,9 @@ EXPECTED_APPROVED_KEYS: frozenset[str] = frozenset({
     "college-scholarship",
     "xinghuo",
     "recommendation",
-    "retest",
+    "retest", "qinghe-r3", "qinghe-r4",
 })
-EXPECTED_APPROVED_CHUNKS = 466
+EXPECTED_APPROVED_CHUNKS = 514
 
 
 async def run_isolation_check() -> dict[str, object]:
@@ -130,7 +130,7 @@ async def run_isolation_check() -> dict[str, object]:
         or approved_report.total_indexed_chunks != EXPECTED_APPROVED_CHUNKS
     ):
         raise RuntimeError(
-            f"Approved Batch-1 load mismatch: loaded={len(approved_report.loaded_packages)}, "
+            f"Approved Batch-2 load mismatch: loaded={len(approved_report.loaded_packages)}, "
             f"chunks={approved_report.total_indexed_chunks}, skipped={approved_report.skipped_packages}"
         )
     approved_s4_hits = len(
@@ -138,8 +138,8 @@ async def run_isolation_check() -> dict[str, object]:
             RetrievalRequest(query="青禾计划 实验室 研究方向 报名", business_direction_code="COLLEGE_RESOURCES")
         )
     )
-    if approved_s4_hits != 0:
-        raise RuntimeError(f"Unreleased S4 packages leaked into approved/: {approved_s4_hits}")
+    if approved_s4_hits == 0:
+        raise RuntimeError(f"Released historical S4 packages missing from approved/: {approved_s4_hits}")
     loader_checks.append({
         "directory": APPROVED_DIR,
         "loaded": len(approved_report.loaded_packages),

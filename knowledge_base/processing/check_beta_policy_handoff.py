@@ -1,12 +1,12 @@
-"""Read-only check of Beta pending-review isolation and Batch-1 approved/ release.
+"""Read-only check of Beta pending-review isolation and Batch-2 approved/ release.
 
 python -m knowledge_base.processing.check_beta_policy_handoff
 Verifies that:
 - All 9 Beta pending-review candidates (514 chunks) remain blocked and load 0
   packages via load_approved_alpha_retriever(); the legacy 35-chunk Qinghe mixed
   package remains a source baseline, not a handoff or approved item.
-- knowledge_base/processed/alpha/approved/ contains and loads the exact Batch-1
-  authorized corpus (7 packages, 466 chunks) with 0 COLLEGE_RESOURCES hits.
+- knowledge_base/processed/alpha/approved/ contains and loads the exact Batch-2
+  authorized corpus (9 packages, 514 chunks) with historical COLLEGE_RESOURCES hits.
 """
 import asyncio
 import inspect
@@ -27,16 +27,16 @@ SELECTION = (
     ("S4", "qinghe-r3", 24), ("S4", "qinghe-r4", 24),
 )
 
-APPROVED_BATCH1_KEYS = frozenset({
+APPROVED_BATCH2_KEYS = frozenset({
     "competition",
     "innovation",
     "scholarship",
     "college-scholarship",
     "xinghuo",
     "recommendation",
-    "retest",
+    "retest", "qinghe-r3", "qinghe-r4",
 })
-APPROVED_BATCH1_CHUNKS = 466
+APPROVED_BATCH2_CHUNKS = 514
 
 
 def selected_packages():
@@ -98,21 +98,21 @@ async def check():
                               "skipped_packages": len(report.skipped_packages)})
     approved = baseline.ROOT / "knowledge_base/processed/alpha/approved"
     approved_rel_jsons = sorted(p.relative_to(approved).as_posix() for p in approved.rglob("*.json"))
-    expected_rel_jsons = sorted(["manifest.json", *(f"{k}.json" for k in APPROVED_BATCH1_KEYS)])
+    expected_rel_jsons = sorted(["manifest.json", *(f"{k}.json" for k in APPROVED_BATCH2_KEYS)])
     if approved_rel_jsons != expected_rel_jsons:
         raise ValueError(
-            f"Expected exact Batch-1 approved JSON inventory {expected_rel_jsons}, got {approved_rel_jsons}"
+            f"Expected exact Batch-2 approved JSON inventory {expected_rel_jsons}, got {approved_rel_jsons}"
         )
     approved_retriever, approved_report = await load_approved_alpha_retriever(
         corpus_dir=approved, file_root=baseline.ROOT, allow_missing=False
     )
     if (
-        len(approved_report.loaded_packages) != len(APPROVED_BATCH1_KEYS)
+        len(approved_report.loaded_packages) != len(APPROVED_BATCH2_KEYS)
         or approved_report.skipped_packages
-        or approved_report.total_indexed_chunks != APPROVED_BATCH1_CHUNKS
+        or approved_report.total_indexed_chunks != APPROVED_BATCH2_CHUNKS
     ):
         raise ValueError(
-            f"Batch-1 approved corpus mismatch: loaded={len(approved_report.loaded_packages)}, "
+            f"Batch-2 approved corpus mismatch: loaded={len(approved_report.loaded_packages)}, "
             f"chunks={approved_report.total_indexed_chunks}, skipped={approved_report.skipped_packages}"
         )
     approved_s4_hits = len(
@@ -120,8 +120,8 @@ async def check():
             RetrievalRequest(query="青禾计划 实验室 研究方向 报名", business_direction_code="COLLEGE_RESOURCES")
         )
     )
-    if approved_s4_hits != 0:
-        raise ValueError("Unreleased S4 Qinghe packages leaked into approved/ retrieval")
+    if approved_s4_hits == 0:
+        raise ValueError("Released historical S4 packages missing from approved/ retrieval")
     loader_checks.append({
         "directory": approved.relative_to(baseline.ROOT).as_posix(),
         "loaded_packages": len(approved_report.loaded_packages),

@@ -294,7 +294,9 @@ class QingheStagedBuildTests(unittest.TestCase):
         baseline_text = subprocess.check_output(
             ["git", "show", f"809d5c8:{path}"], cwd=b8.ROOT).decode("utf-8-sig").replace("\r\n", "\n")
         current = (b8.ROOT / b8.APPROVAL_LEDGER).read_text(encoding="utf-8-sig")
-        self.assertEqual(current.split("## 11 ", 1)[1], baseline_text.split("## 11 ", 1)[1])
+        # Compare the historical section itself, excluding the separately appended Batch-2 record.
+        section_11 = current.split("## 11 ", 1)[1].split("\n\n## 12 ", 1)[0]
+        self.assertEqual(section_11, baseline_text.split("## 11 ", 1)[1])
 
 
 if __name__ == "__main__":

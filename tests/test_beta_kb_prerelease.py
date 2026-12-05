@@ -14,6 +14,29 @@ from scripts import check_beta_kb_prerelease as prerelease
 
 
 class BetaKBPrereleaseTechnicalReviewTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        # Historical prerelease tests run against the preserved Batch-1 snapshot,
+        # not the live Batch-2 inventory. Candidate/source checks remain real.
+        import tempfile
+        import shutil
+        from scripts import verify_beta_kb_batch1_release as batch1
+        folder = tempfile.TemporaryDirectory(prefix="batch1-test-", dir=PROJECT_ROOT)
+        self.addCleanup(folder.cleanup)
+        corpus = Path(folder.name)
+        manifest = PROJECT_ROOT / "tests/fixtures/beta-batch1-manifest.json"
+        snapshot = json.loads(manifest.read_bytes())
+        for entry in snapshot["packages"]:
+            destination = corpus / Path(entry["package"]).name
+            shutil.copyfile(PROJECT_ROOT / entry["package"], destination)
+            # Only relocate fixture paths; preserve historical contents and hashes.
+            entry["package"] = destination.relative_to(PROJECT_ROOT).as_posix()
+        (corpus / "manifest.json").write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+        for target, key, value in ((prerelease, "APPROVED_DIR", corpus.relative_to(PROJECT_ROOT)),
+                                   (batch1, "DEFAULT_APPROVED_DIR", corpus)):
+            patcher = patch.object(target, key, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     async def test_valid_technical_review_closes_r3_r4_blocker_while_keeping_release_blocked(self):
         report = await prerelease.run_prerelease_audit()
 
