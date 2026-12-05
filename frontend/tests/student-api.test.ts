@@ -1,6 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiError, ask, fetchHealth } from '../src/shared/api.ts';
+import { displayAnswer } from '../src/student/answer-display.ts';
+
+test('正文展示只隐藏自动来源单元标题，保留普通标题和政策正文', () => {
+  const heading = '## 福州大学本科生奖学金评定管理办法 | 第三章 | 来源单元0026';
+  const body = '## 申请条件\n(一)不含校选课成绩。\n正文提及 | 来源单元0026\n## 来源说明 | 来源单元0026不是编号\n### 普通标题 | 来源单元0026';
+  assert.equal(displayAnswer(`${heading}\n\n${body}`), `\n${body}`);
+  assert.equal(displayAnswer(`${heading}\r\n正文\r\n${heading}`), '正文\r\n');
+  assert.equal(displayAnswer(body), body);
+});
+
+test('展示过滤不改变 API 原始 answer 或引用详情', async t => {
+  const original = '## 政策 | 第三章 | 来源单元0026\n\n完整政策正文。';
+  const payload = { ...answer, answer: original, citations: [{ ...citation, excerpt: original }] };
+  t.mock.method(globalThis, 'fetch', async () => Response.json(payload));
+  const response = await ask({ query });
+  assert.equal(displayAnswer(response.answer!), '\n完整政策正文。');
+  assert.equal(response.answer, original);
+  assert.equal(response.citations[0].excerpt, original);
+});
 
 const conversationId = '550e8400-e29b-41d4-a716-446655440001';
 const createdAt = '2026-11-24T02:00:00Z';
