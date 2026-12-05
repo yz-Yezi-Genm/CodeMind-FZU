@@ -888,3 +888,57 @@ def test_scholarship_complete_articles_and_missing_facts():
             assert rejected.status.value == "insufficient_evidence" and not rejected.citations
         assert (await ask("申请条件", uuid4())).status.value == "needs_clarification"
     asyncio.run(check())
+
+
+def test_formal_s4_rows_and_source_deadline_guard():
+    import asyncio
+    import json
+    from pathlib import Path
+    from uuid import uuid4
+    from backend.services.agent_workflow import create_alpha_workflow
+    from backend.contracts.models import AgentRequest, LLMResult
+    class OfflineSelector:
+        async def generate(self, request):
+            entries = json.loads(request.messages[-1].content)["evidence"]
+            return LLMResult(content=json.dumps({"selected_evidence_ids": [entries[0]["evidence_id"]]}), model="offline-s4-fixture")
+    async def check():
+        w = await create_alpha_workflow(file_root=Path.cwd(), llm_client=OfflineSelector())
+        async def ask(q):
+            return await w.run(AgentRequest(request_id=uuid4(), conversation_id=uuid4(), query=q))
+        directory = await ask("学院有哪些实验室？")
+        assert "24 条" in directory.answer and len(directory.citations) == 5
+        assert all("R4" in c.locator for c in directory.citations)
+        for q in ("EDA创新实验室主要研究什么？", "2026年EDA创新实验室的接收条件是什么？"):
+            assert (await ask(q)).status.value == "needs_clarification"
+        for q in ("网络空间安全实验室主要研究什么？", "复杂网络大数据分析实验室主要研究什么？"):
+            research = await ask(q)
+            assert research.status.value == "answered" and research.answer_mode.value == "historical"
+            assert all("R4" in c.locator and c.excerpt in research.answer for c in research.citations)
+        process = await ask("2026年青禾计划怎么报名？")
+        assert process.status.value == "answered" and process.answer_mode.value == "historical"
+        assert all("R3" in c.locator for c in process.citations)
+        from backend.services.alpha_runtime import InMemoryConversationStore
+        store = InMemoryConversationStore()
+        async def turn(q, cid):
+            return await store.run(cid, AgentRequest(request_id=uuid4(), conversation_id=cid, query=q), w)
+        for topic, category in (("EDA创新实验室主要研究什么？", "R4"),
+                                ("2026年EDA创新实验室的接收条件是什么？", "R3")):
+            for reply in ("14", "14号", "第14条"):
+                cid = uuid4()
+                assert (await turn(topic, cid)).status.value == "needs_clarification"
+                assert (await turn("99", cid)).status.value == "needs_clarification"
+                chosen = await turn(reply, cid)
+                assert chosen.status.value == "answered" and len(chosen.citations) == 1
+                assert f"{category}·实验室序号14·" in chosen.citations[0].excerpt
+                assert chosen.answer_mode.value == "historical"
+        assert (await turn("14", uuid4())).status.value != "answered"
+        cid = uuid4()
+        await turn("EDA创新实验室主要研究什么？", cid)
+        await turn("我想查询奖学金", cid)
+        assert (await turn("14", cid)).status.value != "answered"
+        deadline = await ask("2026年青禾计划报名截止了吗？")
+        assert deadline.status.value == "insufficient_evidence" and not deadline.citations
+        for q in ("现在EDA创新实验室还招人吗？", "我现在能进入这个实验室吗？", "EDA实验室目前的研究方向是否已经变化？"):
+            r = await ask(q)
+            assert r.status.value != "answered" and not r.citations
+    asyncio.run(check())

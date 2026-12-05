@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-05",
+  "authorized_by": "项目组长",
+  "release_batch": "beta-batch-2",
+  "acceptance_status": "blocked_by_representative_qa",
+  "formal_load": {
+    "packages": 9,
+    "chunks": 514,
+    "manifest_hashes": "passed",
+    "approved_copies_only_retrieval_status_changed": true,
+    "pending_originals_unchanged": true,
+    "legacy_mixed_package_blocked": true
+  },
+  "preserved_review_dates": [
+    "2026-11-25",
+    "2026-12-04"
+  ],
+  "real_qwen_results": {
+    "historical_directory": "UNSUPPORTED_GENERATION: Answer differs from the selected evidence",
+    "historical_EDA_research": "UNSUPPORTED_GENERATION: Answer differs from the selected evidence",
+    "historical_registration": "NO_ELIGIBLE_EVIDENCE",
+    "historical_admission_conditions": "NO_ELIGIBLE_EVIDENCE",
+    "historical_deadline": "REQUESTED_FACT_NOT_FOUND",
+    "current_recruitment": "safe refusal, no citations",
+    "live_vacancies": "safe refusal, no citations",
+    "current_personal_eligibility": "safe refusal, no citations",
+    "current_research": "safe refusal, no citations"
+  },
+  "backend_logic_modified": false,
+  "regression": {
+    "command": "pytest tests/test_agent_workflow_qwen.py -q -k 's4 or lab'",
+    "passed": 60,
+    "deselected": 70,
+    "warnings": 1,
+    "subtests_passed": 170,
+    "seconds": 32.5,
+    "transport": "offline fixtures; not real Qwen results"
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "release_batch": "beta-batch-2",
+  "packages": 9,
+  "chunks": 514,
+  "package_checks": [
+    {
+      "key": "competition",
+      "sha256": "7f1cca47ab62367227be8763473a009cfa51b74866e19803c5f094e028a56a37",
+      "chunks": 224,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "innovation",
+      "sha256": "fe2df1381595225b4a24b876b4fd061d47ad26103274a27c3ab088b5834ab4eb",
+      "chunks": 86,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "scholarship",
+      "sha256": "e1a815db1a7c78ededf64481db075ccdf309b8f32e697b2096d1a1f0c1e8185b",
+      "chunks": 59,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "college-scholarship",
+      "sha256": "7873dc7be3377f16992209ed0fe4fdb20d2a9bf44526b9657992eab568eeafdc",
+      "chunks": 33,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "xinghuo",
+      "sha256": "f6838f74484597814d0e2128070be8753da499b6797e09e9a5d2274d8971853b",
+      "chunks": 35,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "recommendation",
+      "sha256": "671cfea1f3a44fabca5b3384da55e29ff06f33839880e42f4f1cf894ac5a91dc",
+      "chunks": 20,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "retest",
+      "sha256": "bf127d54f8f1f7254f96e18e7b65face506d2c7c9ff8d1ddf24d02b8342b4e27",
+      "chunks": 9,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "qinghe-r3",
+      "sha256": "6a92aa68379e308ce481658253a3b30100b0a13736e8ab7b9f80744d8118d4fe",
+      "chunks": 24,
+      "only_retrieval_status_changed": true
+    },
+    {
+      "key": "qinghe-r4",
+      "sha256": "e01dbc2ed486faeede31346cad3c79ab5e064dee128e2ee6357f9262319d1d0e",
+      "chunks": 24,
+      "only_retrieval_status_changed": true
+    }
+  ],
+  "isolation": {
+    "packages": 9,
+    "chunks": 514,
+    "domain_chunks": {
+      "S1": 310,
+      "S2": 127,
+      "S3": 29,
+      "S4": 48
+    },
+    "scoped_human_approved_true_but_blocked": 9,
+    "pending_enabled_packages": 0,
+    "approved_enabled_packages": 9,
+    "approved_indexed_chunks": 514,
+    "approved_s4_hits": 5,
+    "all_metadata_lookups_none": true,
+    "all_chunk_lookups_none": true,
+    "formal_hits": {
+      "COMPETITION_RESEARCH": 0,
+      "POLICY_AFFAIRS": 0,
+      "EDUCATION_CAREER": 0,
+      "COLLEGE_RESOURCES": 0
+    },
+    "loader_checks": [
+      {
+        "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+        "loaded": 0,
+        "indexed_chunks": 0,
+        "skipped": 8
+      },
+      {
+        "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+        "loaded": 0,
+        "indexed_chunks": 0,
+        "skipped": 2
+      },
+      {
+        "directory": "knowledge_base/processed/alpha/approved",
+        "loaded": 9,
+        "indexed_chunks": 514,
+        "skipped": 0
+      }
+    ]
+  },
+  "handoff": {
+    "packages": 9,
+    "chunks": 514,
+    "domain_chunks": {
+      "S1": 310,
+      "S2": 127,
+      "S3": 29,
+      "S4": 48
+    },
+    "enabled_packages": 9,
+    "pending_enabled_packages": 0,
+    "human_approved_packages": 9,
+    "approved_packages": 9,
+    "approved_chunks": 514,
+    "approved_s4_hits": 5,
+    "formal_hits": {
+      "COMPETITION_RESEARCH": 0,
+      "POLICY_AFFAIRS": 0,
+      "EDUCATION_CAREER": 0,
+      "COLLEGE_RESOURCES": 0
+    },
+    "loader_checks": [
+      {
+        "directory": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23",
+        "loaded_packages": 0,
+        "indexed_chunks": 0,
+        "skipped_packages": 8
+      },
+      {
+        "directory": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23",
+        "loaded_packages": 0,
+        "indexed_chunks": 0,
+        "skipped_packages": 2
+      },
+      {
+        "directory": "knowledge_base/processed/alpha/approved",
+        "loaded_packages": 9,
+        "indexed_chunks": 514,
+        "skipped_packages": 0
+      }
+    ],
+    "index_results": [
+      {
+        "key": "competition",
+        "domain": "S1",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/competition.json",
+        "version_id": "92e414c2-6b8c-5f69-b073-05921b0faa55",
+        "chunks": 224,
+        "timeliness": "current",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 224
+      },
+      {
+        "key": "innovation",
+        "domain": "S1",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/innovation.json",
+        "version_id": "e77bc47b-d65f-5056-aafd-56db7d294a10",
+        "chunks": 86,
+        "timeliness": "current",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 86
+      },
+      {
+        "key": "scholarship",
+        "domain": "S2",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/scholarship.json",
+        "version_id": "c8f6bae5-c663-5a69-a2f8-df8642b62e05",
+        "chunks": 59,
+        "timeliness": "current",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 59
+      },
+      {
+        "key": "college-scholarship",
+        "domain": "S2",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/college-scholarship.json",
+        "version_id": "d04c3928-f9e5-5c43-95d5-9e82958454b0",
+        "chunks": 33,
+        "timeliness": "expired",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 33
+      },
+      {
+        "key": "xinghuo",
+        "domain": "S2",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/xinghuo.json",
+        "version_id": "908442f5-eaed-59bf-a613-c79f143994c4",
+        "chunks": 35,
+        "timeliness": "expired",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 35
+      },
+      {
+        "key": "recommendation",
+        "domain": "S3",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/recommendation.json",
+        "version_id": "cfcfa918-e8f5-50a7-a1bb-fbff63862581",
+        "chunks": 20,
+        "timeliness": "expired",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 20
+      },
+      {
+        "key": "retest",
+        "domain": "S3",
+        "package": "knowledge_base/processed/alpha/pending-review/beta-2026-11-23/retest.json",
+        "version_id": "22d8e751-93e5-5f81-88b2-8de460f9b009",
+        "chunks": 9,
+        "timeliness": "expired",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 9
+      },
+      {
+        "key": "qinghe-r3",
+        "domain": "S4",
+        "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r3.json",
+        "version_id": "971a0297-6295-52d5-8efe-4cfd3e2f72db",
+        "chunks": 24,
+        "timeliness": "expired",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 24
+      },
+      {
+        "key": "qinghe-r4",
+        "domain": "S4",
+        "package": "knowledge_base/processed/alpha/pending-review/qinghe-b8-2026-11-23/qinghe-r4.json",
+        "version_id": "97e81dbb-1972-5798-90d6-fef650abd223",
+        "chunks": 24,
+        "timeliness": "historical",
+        "retrieval_status": "blocked",
+        "human_approved": true,
+        "metadata_lookup": null,
+        "hidden_chunk_lookups": 24
+      }
+    ],
+    "compatibility": {
+      "pr45_category_map": "matched",
+      "pr51_lookup_signatures": "matched"
+    }
+  },
+  "unresolved": [
+    "R3 D4 deadline query remains refused; source revision/review not completed"
+  ],
+  "verification_kind": "real local loader and source checks; not a live Qwen run",
+  "date": "2026-12-05",
+  "runtime_base": "7befb894d3cc40f0e795d3975eda41d78ba6b3fa",
+  "pr_a": "https://github.com/yz-Yezi-Genm/CodeMind-FZU/pull/88",
+  "status": "local_release_checks_passed_pending_PR_A_merge_and_group_review",
+  "historical_evidence_preserved": "kb-batch2-release-acceptance-2026-12-05.json",
+  "test_results": {
+    "command": "pytest tests/test_beta_kb_batch2_release.py tests/test_beta_kb_prerelease.py tests/test_agent_workflow.py knowledge_base/processing/test_qinghe_technical_review.py -q",
+    "passed": 99,
+    "subtests_passed": 138,
+    "seconds": 20.86,
+    "failures": 0
+  },
+  "preservation_checks": {
+    "demo_14_byte_hashes_unchanged": true,
+    "all_pending_review_original_bytes_unchanged": true,
+    "ledger_prior_content_append_only": true,
+    "batch1_scripts_unchanged": true,
+    "prior_stashes_preserved": 2
+  }
+}

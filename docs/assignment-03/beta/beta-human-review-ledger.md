@@ -195,3 +195,14 @@
 - **正式检索范围**：仅限第一批 7 包（S1=310、S2=127、S3=29），S4（`COLLEGE_RESOURCES`）正式检索命中为 0。
 - **历史审核说明口径**：`approved/*.json` 内 `inclusion_reason`、`verification_note` 仍保留原签核时“正式检索尚未放行”“`retrieval_status` 继续 `blocked`”等历史审核表述（未改写原签核文本以保持副本可追溯一致）；**当前正式放行与启用状态以 [approved/manifest.json](../../../knowledge_base/processed/alpha/approved/manifest.json) 及各 `approved/*.json` 包内 `metadata.retrieval_status=enabled` 为准**。
 - 关联文档：放行前历史快照见 [#79 放行前技术验收报告](kb-prerelease-acceptance-report.md)；第一批正式放行实测与回滚方案见 [第一批正式放行验收报告](kb-batch1-release-report.md)。
+
+
+## 12 2026-12-05第二批正式放行记录（9包、514片段）
+
+授权人：项目组长。本次授权在当前会话明确给出，仅新增R3/R4各24片段的历史检索；正式库累计9包514片段。原第01—09节、固定哈希和2026-12-04技术复核记录保持不变，本节不形成新的技术复核通过结论。
+
+R3保持expired、截止日期2026-10-31，仅解释2026—2027学年历史招募、报名流程、当时接收条件、计划人数及联系人；R4保持historical，仅解释2026年10月历史名录、研究方向及公开介绍。所有原签核特殊限制继续有效。禁止确认当前招募、实时名额、当前个人接收资格和现行研究方向。
+
+正式副本与候选包仅metadata.retrieval_status不同；全部pending-review原件保持blocked，旧35片段混合包保持human_approved=false且不进入正式库。新版本原文证据修订未完成，R3截止日期查询保留D4拒答。
+
+第一批与修复前第二批验收快照不覆盖。当前复验使用scripts.verify_beta_kb_batch2_release；最终复验另存kb-batch2-final-reverification-2026-12-05.json。PR B基于PR A合并后的main提交审查，不自动合并。
