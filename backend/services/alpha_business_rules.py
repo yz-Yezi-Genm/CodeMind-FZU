@@ -286,7 +286,7 @@ _ELIGIBILITY_QUESTION = re.compile(r"没有资格|不具备资格|不能申请|�
 _NO_ELIGIBILITY = re.compile(r"没有资格|不具备资格|不能申请|取消资格")
 _DISQUALIFYING_SITUATION = re.compile(r"挂科|挂了|不及格|处分|休学|保留学籍|重修|补考")
 _SCHOLARSHIP_DIMENSION = re.compile(
-    r"条件|要求|资格|金额|多少钱|名额|材料|时间|什么时候|截止|流程|怎么申请|比例"
+    r"条件|要求|资格|标准|依据|根据|金额|多少钱|多少元|等级|分几等|名额|材料|时间|什么时候|何时|几月|多久|截止|流程|怎么申请|比例"
 )
 
 _RECOMMENDATION_REVIEW = re.compile(r"复试|面试|机试|材料|招生|名额|招多少|录取|直博|专业")
@@ -345,7 +345,7 @@ _INEXACT_VOLUNTEER_HOURS = re.compile(
     rf"|(?:{_HOUR_VALUE}|[零〇一二两三四五六七八九十百千万]+)\s*(?:个\s*)?半\s*{_HOUR_UNIT}"
 )
 _VOLUNTEER_HOURS_REPLY = re.compile(
-    rf"(?:那(?:么)?[，,]?\s*)?(?:(?:{_INEXACT_HOUR_PREFIX})\s*)?"
+    rf"(?:那(?:么)?[，,]?\s*)?(?:如果是\s*)?(?:(?:{_INEXACT_HOUR_PREFIX})\s*)?"
     rf"(?:{_DURATION_RANGE}|{_DURATION_TERM}(?:\s*(?:{_HOUR_VALUE}\s*分钟|半))?)"
     rf"(?:\s*(?:\(\s*)?(?:{_INEXACT_HOUR_SUFFIX})\)?)?"
     r"(?:\s*(?:呢|(?:是|能加|可以加|算|计)?(?:多少|几)分))?[？?。！!]*"

@@ -22,7 +22,7 @@ from backend.contracts.models import (
 from backend.contracts.protocols import LLMClient, Retriever
 from backend.retrieval import local as local_retrieval
 from backend.services.agent_generation import (
-    Evidence, GenerationAbstained, generation_request, requested_facts, supports_fact, verify_answer,
+    scholarship_conditions, scholarship_selection_fact, selection_request, verify_selection, Evidence, GenerationAbstained, generation_request, requested_facts, supports_fact, verify_answer,
 )
 from backend.services.agent_policy_context import (
     PolicyScope, _R3_CATEGORY, _R4_CATEGORY, contextual_request, recruitment_excerpt_deadlines,
@@ -306,6 +306,13 @@ class AgentWorkflow:
                 if directory:
                     result = self._answer_public_lab_directory(public_batch, public_evidence)
                     return result.model_copy(update={"warnings": [*result.warnings, *batch_warnings]})
+                subject = getattr(scope.lab_recruitment or scope.public_lab, "subject", None)
+                rows = {match.group(1): match.group(2) for item in public_evidence
+                        if (match := re.match(r"## R[34]·实验室序号(\d+)·([^\n]+)", item.chunk.content))}
+                if subject and subject != "青禾计划实验室" and len(rows) > 1:
+                    return AgentResult(status=AnswerStatus.NEEDS_CLARIFICATION,
+                                       clarifying_question="历史资料中有多个匹配记录，请指定原表序号：" +
+                                       "；".join(f"{number}：{name}" for number, name in sorted(rows.items())))
                 for item in public_evidence[:self.top_k]:
                     if evidence_chars + len(item.chunk.content) > self.max_evidence_chars:
                         break
@@ -313,6 +320,21 @@ class AgentWorkflow:
                     evidence_chars += len(item.chunk.content)
                 if not evidence:
                     return _insufficient("EVIDENCE_BUDGET_EXCEEDED", "实验室资料片段超出证据预算，请缩小问题范围后重试。")
+
+        complete_scholarship = scholarship_conditions(context)
+        if complete_scholarship:
+            try:
+                evidence = self._scholarship_condition_evidence(request, scope)
+            except Exception:
+                return _insufficient("REQUESTED_FACT_NOT_FOUND", "无法核验完整参评条款，暂无法确认申请条件。")
+
+        dimension = scholarship_selection_fact(context)
+        if dimension is not None and not complete_scholarship and isinstance(self.retriever, local_retrieval.LocalBM25Retriever):
+            try:
+                expanded = self._scholarship_condition_evidence(request, scope)
+                evidence = [item for item in expanded if supports_fact(dimension, item.chunk.content)]
+            except Exception:
+                return _insufficient("REQUESTED_FACT_NOT_FOUND", "无法核验对应奖项的完整政策来源，暂无法确认。")
 
         if not evidence:
             if closed_notices:
@@ -323,7 +345,10 @@ class AgentWorkflow:
             return _insufficient("POLICY_VERSION_CONFLICT", "同一文档有多个符合时间范围的版本，需核对版本关系后才能回答。")
         if volunteer:
             return self._answer_volunteer_scoring(request, volunteer, evidence)
-        facts = requested_facts(scope.fact_question, recruitment_deadline=scope.asks_recruitment_deadline)
+        fact_question = scope.fact_question
+        if any("国家奖学金" in turn.content for turn in request.history):
+            fact_question = "国家奖学金 " + fact_question
+        facts = requested_facts(fact_question, recruitment_deadline=scope.asks_recruitment_deadline)
         if facts and not any(supports_fact(fact, item.chunk.content) for fact in facts for item in evidence):
             return _insufficient("REQUESTED_FACT_NOT_FOUND", "通过审核的资料未载明所询问的具体信息，暂无法确认。")
 
@@ -332,6 +357,21 @@ class AgentWorkflow:
         namespace = uuid4().hex
         evidence_by_id = {f"E{index}-{namespace}": item for index, item in enumerate(evidence, 1)}
         prompt = generation_request(request.query, [turn.content for turn in request.history], evidence_by_id)
+        selection_fact = scholarship_selection_fact(context)
+        # The structured row schema supplies a field-level coverage check, while
+        # the public index has already enforced category, batch and lab identity.
+        if selection_fact is None and check_public_index and evidence:
+            if scope.public_lab is not None and scope.public_lab.subject is not None:
+                selection_fact = re.compile(r"实验室简介[^\n]*[：:]\s*\n(?!无(?:\s|$))\S")
+            elif scope.lab_recruitment is not None:
+                selection_fact = (re.compile(r"计划接收人数 接收条件[^\n]*[：:]\s*\n(?!无(?:\s|$))\S")
+                                  if re.search(r"接收条件|当时.*条件", request.query)
+                                  else re.compile(r"本批报名及选拔流程（官方通知原文，历史流程）：[\s\S]*报名方式[：:][^\n]+"))
+            if selection_fact is not None and not all(supports_fact(selection_fact, item.chunk.content) for item in evidence):
+                selection_fact = None
+
+        if selection_fact is not None:
+            prompt = selection_request(prompt, complete_bundle=complete_scholarship)
         try:
             generated = await asyncio.wait_for(
                 self.llm_client.generate(prompt), self.timeout_seconds,
@@ -349,11 +389,29 @@ class AgentWorkflow:
             if not isinstance(generated, LLMResult):
                 raise ValueError("LLMClient must return LLMResult")
             generated = LLMResult.model_validate(generated.model_dump())
-            answer, selected, partial = verify_answer(generated.content, evidence_by_id, facts)
+            answer, selected, partial = (verify_selection(generated.content, evidence_by_id, selection_fact, facts, complete_bundle=complete_scholarship)
+                                         if selection_fact is not None else verify_answer(generated.content, evidence_by_id, facts))
         except GenerationAbstained:
             return _insufficient("NO_ELIGIBLE_EVIDENCE", "未找到能直接支持本次问题答案的资料，暂无法确认。")
-        except (ValueError, TypeError, RecursionError):
+        except (ValueError, TypeError, RecursionError) as exc:
+            reasons = {"Answer differs from the selected evidence", "Invalid generation shape",
+                       "Unknown or repeated evidence ID", "Answer contains unsupported extra text",
+                       "Selected evidence does not cover the requested facts",
+                       "Expected a new line between answer passages", "No usable evidence IDs",
+                       "Blank or invalid answer", "Repeated JSON key"}
+            reason = str(exc) if type(exc) is ValueError and str(exc) in reasons else "invalid_generation_payload"
+            kind = "ValueError" if isinstance(exc, ValueError) else "TypeError" if isinstance(exc, TypeError) else "RecursionError"
+            logger.warning("Generation rejected; request_id=%s exception_type=%s reason=%s",
+                           request.request_id, kind, reason)
             return _insufficient("UNSUPPORTED_GENERATION", "模型未返回能由本次资料核对的答案和有效引用，暂时无法确认。")
+
+        if complete_scholarship:
+            try:
+                fresh_bundle = self._scholarship_condition_evidence(request, PolicyScope.from_request(request, self.today()))
+                if fresh_bundle != selected:
+                    return _insufficient("EVIDENCE_APPROVAL_CHANGED", "完整参评条款已改变，本次不生成政策答案。")
+            except Exception:
+                return _insufficient("EVIDENCE_APPROVAL_CHANGED", "完整参评条款无法复核，本次不生成政策答案。")
 
         # Recheck the same index and rule after the await. A review can be
         # withdrawn or a notice can close while the model is running.
@@ -565,6 +623,10 @@ class AgentWorkflow:
             version_sources.setdefault(chunk.version_id, []).append(item.parsed)
             version = versions.setdefault(item.metadata.record_code, {}).setdefault(item.metadata.version_no, [])
             related = question.includes(item.metadata, item.chunk.content)
+            row = re.search(r"（原表序号([0-9]+)）$", request.query)
+            if row:
+                source_row = re.match(r"## R[34]·实验室序号([0-9]+)·", item.chunk.content)
+                related = bool(related and source_row and int(source_row[1]) == int(row[1]))
             if related is None:
                 unknown |= item.mode == AnswerMode.HISTORICAL
             elif related:
@@ -606,6 +668,48 @@ class AgentWorkflow:
             for batch, items in sorted(groups.items(), key=lambda entry: (entry[0].year or 0, entry[0].name or ""))
             if batch.name or batch.year not in labelled_years
         }
+
+    def _scholarship_condition_evidence(self, request: AgentRequest, scope: PolicyScope) -> list[Evidence]:
+        """Expand complete semantic articles from one approved policy version."""
+        bundles = []
+        for metadata in self.retriever.list_document_metadata():
+            if "奖学金" not in metadata.title:
+                continue
+            chunks = indexed_version_chunks(self.retriever, self.retriever.list_parsed_chunks, metadata)
+            groups = []
+            current = []
+            for chunk in chunks:
+                body = re.sub(r"^## [^\n]*\n+", "", chunk.content).strip()
+                if re.match(r"第[一二三四五六七八九十百]+条", body):
+                    if current:
+                        groups.append(current)
+                    current = []
+                current.append((chunk, body))
+            if current:
+                groups.append(current)
+            selected = []
+            kinds = set()
+            for group in groups:
+                heading = group[0][1]
+                kind = ("basic" if "基本条件" in heading and "奖学金" in heading else
+                        "excluded" if "不具备" in heading and "奖学金" in heading else
+                        "award" if re.fullmatch(r"第[一二三四五六七八九十百]+条\s*优秀学生综合奖学金", heading) else None)
+                if kind:
+                    kinds.add(kind)
+                    selected.extend(chunk for chunk, _ in group)
+            if kinds != {"basic", "excluded", "award"}:
+                continue
+            eligible = [self._eligible(request, chunk, scope) for chunk in selected]
+            if any(item is None or item.recruitment_closed for item in eligible):
+                continue
+            if not any("评定标准" in item.chunk.content for item in eligible):
+                continue
+            if sum(len(item.chunk.content) for item in eligible) > self.max_evidence_chars:
+                raise ValueError("Incomplete evidence budget")
+            bundles.append(eligible)
+        if len(bundles) != 1:
+            raise ValueError("Missing or ambiguous complete policy")
+        return bundles[0]
 
     def _local_version_conflict(self, request: AgentRequest, scope: PolicyScope, evidence: list[Evidence]) -> bool:
         if not isinstance(self.retriever, local_retrieval.LocalBM25Retriever):
@@ -677,8 +781,12 @@ class AgentWorkflow:
                 if not item.period:
                     continue
                 recorded = item.metadata.deadline_on
-                default_year = self._deadline_year_context(item.chunk.content)
-                dates = recruitment_excerpt_deadlines(item.chunk.content, default_year)
+                source_body = item.chunk.content
+                marker = "本批报名及选拔流程（官方通知原文，历史流程）："
+                if marker in source_body:
+                    source_body = source_body.split(marker, 1)[1]
+                default_year = self._deadline_year_context(source_body)
+                dates = recruitment_excerpt_deadlines(source_body, default_year)
                 if dates and (len(dates) != 1 or (recorded is not None and dates != {recorded})):
                     raise ValueError("Recruitment deadline disagrees with the indexed source")
                 if dates:

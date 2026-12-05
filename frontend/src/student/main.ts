@@ -1,5 +1,6 @@
 import '../shared/styles.css';
 import './student.css';
+import { displayAnswer } from './answer-display';
 import { ApiError, ask, fetchHealth } from '../shared/api';
 import type { StudentAskResponse } from '../shared/api';
 import { escapeHtml, requireElement } from '../shared/dom';
@@ -91,7 +92,7 @@ function renderResult(query: string, response: StudentAskResponse): void {
   };
   const content = response.status === 'needs_clarification'
     ? response.clarifying_question
-    : response.answer;
+    : response.answer === null ? null : displayAnswer(response.answer);
   const answerLines = new Set(content?.split(/\r?\n/).map(line => line.trim()));
   const warnings = response.warnings
     .filter(({ code, message }) => !(response.answer_mode === 'historical'
